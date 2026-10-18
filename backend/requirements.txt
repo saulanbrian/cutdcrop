@@ -1,0 +1,18 @@
+# system deps (not pip): poppler-utils — pdftotext, pdfinfo, pdftoppm (via pdf2image)
+fastapi[standard]
+uvicorn[standard]
+arq
+redis
+python-dotenv
+pydantic
+httpx
+openai
+tenacity
+tiktoken
+google-genai
+supabase
+rapidocr-onnxruntime
+opencv-python-headless
+numpy<2.0.0
+pdf2image
+Pillow

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules established for this repo. Only the frontend has agreed conventions so far; the Django backend has none yet — do not infer frontend rules onto it.
+Rules established for this repo. The frontend conventions are below; the backend (`backend/`, FastAPI) follows `backend/AGENTS.md` — do not infer frontend rules onto it, or vice versa.
 
 ## Frontend (`frontend/`)
 

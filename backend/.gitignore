@@ -1,6 +1,10 @@
 .env
+.zed/
 env/
+.venv/
 db.sqlite3
 **/__pycache__/
+.mypy_cache/
+.pytest_cache/
 dump.rdb
 *.pyc

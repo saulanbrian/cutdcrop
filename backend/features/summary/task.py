@@ -5,7 +5,6 @@ it with Supabase persistence (PENDING → SUCCESS/ERROR).
 """
 
 import logging
-import time
 from typing import Any
 
 from features.summary.models import SummaryStatus, SummaryUpdate
@@ -26,12 +25,13 @@ class SupabaseSummarizer(Summarizer):
         update_summary(self.summary_id, SummaryUpdate(status=SummaryStatus.PENDING))
         try:
             result = super().run()
+            update_summary(
+                self.summary_id,
+                SummaryUpdate(status=SummaryStatus.SUCCESS, content=result),
+            )
         except Exception:
             update_summary(self.summary_id, SummaryUpdate(status=SummaryStatus.ERROR))
             raise
-        update_summary(
-            self.summary_id, SummaryUpdate(status=SummaryStatus.SUCCESS, content=result)
-        )
         return result
 
 
@@ -51,18 +51,7 @@ async def summary_task(ctx: dict[str, Any], summary_id: str) -> None:
         return
 
     summarizer = SupabaseSummarizer(summary_id, summary.document_url)
-    started = time.perf_counter()
     try:
         summarizer.run()
     except Exception:
-        logger.exception(
-            "Summarization failed for summary %s after %.1fs",
-            summary_id,
-            time.perf_counter() - started,
-        )
-    else:
-        logger.info(
-            "summary %s done in %.1fs",
-            summary_id,
-            time.perf_counter() - started,
-        )
+        logger.exception("Summarization failed for summary %s", summary_id)

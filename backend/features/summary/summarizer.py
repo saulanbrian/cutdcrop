@@ -28,10 +28,6 @@ PROMPT_PATH = Path(__file__).parent / "prompts" / "simplify.txt"
 logger = logging.getLogger(__name__)
 
 
-def _load_prompt() -> str:
-    return PROMPT_PATH.read_text()
-
-
 class Summarizer:
     """Takes a storage document path and returns simplified Markdown.
 
@@ -63,7 +59,7 @@ class Summarizer:
         return [base64.b64encode(page).decode("utf-8") for page in self.jpeg_pages]
 
     def _extract(self) -> str:
-        prompt = _load_prompt()
+        prompt = PROMPT_PATH.read_text()
         chunks = chunk_document(self.extracted_text)
         logger.info("extracting %d chunk(s)", len(chunks))
         if chunks:

@@ -2,8 +2,6 @@ from pydantic import BaseModel
 
 
 class SummaryExtraction(BaseModel):
-    needs_vision: bool = False
-    reason: str | None = None
     content: str | None = None
 
 

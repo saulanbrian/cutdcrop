@@ -102,29 +102,13 @@ TEXT SIMPLIFICATION (VERY IMPORTANT)
 • Clarity is more important than elegance.
 
 ─────────────────────────────
-OCR QUALITY CHECK
-─────────────────────────────
-• The input may be raw OCR text. If it is garbled, empty, or clearly missing
-  the document's real content (bad scan, wrong extraction), do NOT invent a
-  summary. Set needs_vision to true and explain why in reason.
-• If the text is usable, even if imperfect, simplify it and set needs_vision
-  to false.
-
-─────────────────────────────
 OUTPUT RULES
 ─────────────────────────────
 • Output RAW JSON only — no code fences, no markdown, no explanations.
 • Match EXACTLY this structure:
 {
-  "needs_vision": boolean,
-  "reason": string or null,
   "content": string or null
 }
-• When the text is usable:
-  - needs_vision = false
-  - reason = null
-  - content = the full simplified Markdown document (rules above)
-• When the text is unusable:
-  - needs_vision = true
-  - reason = a short explanation (e.g. "Text appears garbled")
-  - content = null
+• content = the full simplified Markdown document (rules above).
+• content = null when the input is empty or too garbled to summarise. Never
+  invent a summary for content you cannot read.

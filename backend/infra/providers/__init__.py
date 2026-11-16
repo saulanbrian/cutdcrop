@@ -69,8 +69,10 @@ def call_llm(
                 result = _call_groq(config, messages, response_format)
             elif config.provider == "gemini":
                 result = _call_gemini(config, messages, response_format)
-            else:
+            elif config.provider == "openrouter":
                 result = _call_openrouter(config, messages, response_format)
+            else:
+                raise ValueError(f"unknown provider: {config.provider}")
             logger.info("llm ok via %s (%s)", config.model, config.provider)
             return result, config
         except Exception as e:

@@ -29,8 +29,3 @@ def groq_client() -> OpenAI:
 @lru_cache(maxsize=1)
 def gemini_client() -> genai.Client:
     return genai.Client(api_key=require_env("GEMINI_API_KEY"))
-
-
-@lru_cache(maxsize=1)
-def ollama_settings() -> tuple[str, str]:
-    return require_env("OLLAMA_URL"), require_env("OLLAMA_API_KEY")

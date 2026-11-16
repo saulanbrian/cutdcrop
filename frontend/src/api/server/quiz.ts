@@ -1,19 +1,25 @@
 import { AxiosError } from "axios";
 import { createAxiosInstance } from "./client";
-import { markQuizError } from "@/src/api/services/quiz";
 
-export async function processQuiz(id: string) {
-  const api = createAxiosInstance({})
+const ERROR_MESSAGES: Record<number, string> = {
+  404: "summary not found",
+  409: "summary has no content yet",
+  503: "couldn't queue the quiz, try again",
+};
+
+export async function createQuiz(summaryId: string): Promise<string> {
+  const api = createAxiosInstance({});
   try {
-    const res = await api.post("quiz/generate_quiz", {
-      quiz_id: id
-    })
-    if (res.status !== 200) {
-      throw new AxiosError("Processing summary failed")
-    }
+    const { data } = await api.post("quiz/generate_quiz", {
+      summary_id: summaryId,
+    });
+    return data.quiz_id as string;
   } catch (e) {
-    console.log("processing summary failed: ", e)
-    await markQuizError(id)
+    if (e instanceof AxiosError && e.response?.status) {
+      throw new Error(
+        ERROR_MESSAGES[e.response.status] ?? "generating quiz failed",
+      );
+    }
+    throw e;
   }
-
 }

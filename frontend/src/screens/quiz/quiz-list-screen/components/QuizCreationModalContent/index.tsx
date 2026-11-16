@@ -42,7 +42,7 @@ function QuizCreationModalContent({
         onPress={() => modalRef.current?.toggle()}
       />
       <GenerateQuizButton
-        summaryId={selectedSummary?.id}
+        summary={selectedSummary}
         onSettled={toggleSelf}
       />
       <View>

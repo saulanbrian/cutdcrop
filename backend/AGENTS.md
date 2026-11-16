@@ -12,8 +12,10 @@ backend/
 ├── domain/                 # Pydantic models, shared schemas (no business logic)
 │   └── schemas.py
 ├── infra/                  # External service clients
-│   ├── db.py               # supabase-py client (lazy, call-time guard)
-│   ├── llm.py              # provider client factories (openrouter / gemini / ollama)
+│   ├── db.py               # supabase-py clients (lazy, call-time guard):
+│   │                       #   supabase_client() = publishable key (reads)
+│   │                       #   supabase_admin_client() = service key (writes, bypasses RLS)
+│   ├── llm.py              # provider client factories (groq / gemini / openrouter)
 │   ├── llm_pool.py         # Redis-backed model availability (busy-key pool, fail-open)
 │   ├── ocr.py              # RapidOCR wrapper
 │   ├── worker.py           # ARQ WorkerSettings (registers every background task)
@@ -21,21 +23,21 @@ backend/
 │       ├── __init__.py     # call_llm() + TEXT_FALLBACK_CHAIN + VISION_FALLBACK_CHAIN
 │       ├── models.py       # ModelConfig dataclass
 │       ├── utils.py        # _strip_markdown_json
-│       ├── openrouter.py   # _call_openrouter
 │       ├── groq.py         # _call_groq
 │       ├── gemini.py       # _call_gemini
-│       └── ollama.py       # _call_ollama
+│       └── openrouter.py   # _call_openrouter
 ├── services/               # Database / storage operations, one file per resource
 │   ├── summaries.py        # get_summary, update_summary
+│   ├── quizzes.py          # get_quiz, get_or_create_quiz, update_quiz_status, save_questions
 │   └── summary_bucket.py   # download_document (storage bucket)
 ├── features/               # Feature modules (routes + background tasks)
 │   └── <feature>/
 │       ├── router.py       # FastAPI router
 │       ├── task.py         # background task(s) + Supabase-aware subclass
-│       ├── summarizer.py   # feature orchestrator (class + decision tree)
+│       ├── models.py       # feature-only Pydantic models (quiz: Question/Option/Quiz)
+│       ├── summarizer.py   # feature orchestrator (class + decision tree) — `quizmaker.py` for quiz
 │       ├── steps/          # pipeline steps, one file per concern (see below)
 │       └── prompts/        # LLM prompt files (*.txt)
-├── tests/
 ├── main.py · Procfile · start.sh · requirements.txt · pyrightconfig.json
 ```
 
@@ -61,7 +63,15 @@ The frontend (`frontend/src/api/server/*.ts`) asserts these exact paths, payload
 | Method | Path                 | Body               | Success | Response |
 |--------|----------------------|--------------------|---------|----------|
 | POST   | `summary/request_summary` | `{id}`        | **202** | `{"data": "summary for <id> is being processed"}` |
-| POST   | `quiz/generate_quiz`     | `{quiz_id}`   | **200** | `{"success": "generating questions for quiz: <quiz_id>"}` |
+| POST   | `quiz/generate_quiz`     | `{summary_id}` | **200** | `{"success": "<message>: <quiz_id>", "quiz_id": "<quiz_id>"}` |
+
+The quiz endpoint **creates the quiz row itself** — the frontend never inserts
+into `quizzes` — and is **idempotent**: `services.get_or_create_quiz` returns
+the summary's existing quiz instead of erroring, so a repeat POST answers 200
+with the same `quiz_id` and enqueues nothing (the job runs only when the row was
+just created). Errors on top of 422: **404** unknown summary, **409** summary
+has no content yet, **503** the job could not be enqueued (the row is marked
+`error` first, so it is never left `pending`).
 
 Invalid/missing body → FastAPI **422** (automatic Pydantic validation).
 
@@ -76,7 +86,8 @@ Invalid/missing body → FastAPI **422** (automatic Pydantic validation).
 ### LLM providers
 
 - One file per provider in `infra/providers/`, each exposing a single function:
-  `_call_openrouter(config, messages, response_format) -> T` (same for `gemini`, `ollama`).
+  `_call_openrouter(config, messages, response_format) -> T` (same for
+  `gemini`, `groq`).
 - Shared entry point: `call_llm(response_format, messages, chain=None)` in
   `infra/providers/__init__.py` — walks the chain, `logger.warning` per failure,
   `RuntimeError` if every model fails; returns `(result, winning_model)` so
@@ -121,11 +132,40 @@ Invalid/missing body → FastAPI **422** (automatic Pydantic validation).
 - On failure `run()` **re-raises**; `summary_task` catches and
   `logger.exception`s. Never swallow errors inside steps.
 - Text-first, vision only when needed: `_extract` tries `simplify_chunks`
-  (`SummaryExtraction {needs_vision, reason, content}`); if no chunk produced
-  content it falls back to `simplify_pages` (base64 page images), then to the
-  raw extracted text.
+  (`SummaryExtraction {content}`); if no chunk produced content it falls back
+  to `simplify_pages` (base64 page images, one call per page), then to the raw
+  extracted text.
 - Prompts are files in `features/<feature>/prompts/*.txt`, loaded via
   `Path(__file__).parent` — never inline strings.
+
+### QuizMaker object (quiz feature pattern)
+
+`features/quiz/quizmaker.py` is the second instance of the same shape, and the
+one to copy for "text in, structured model out" features:
+
+- `QuizMaker(text, question_count=None).run() -> Quiz`. The base class never
+  touches the database; `SupabaseQuizMaker` in `task.py` overrides `run()` to
+  write PENDING, `save_questions(...)`, then SUCCESS (ERROR + `raise` on
+  failure) — same contract as `SupabaseSummarizer`.
+- The **router** owns row creation: it validates the summary (exists, has
+  content) and calls `services.get_or_create_quiz` before enqueuing
+  `quiz_task(quiz_id)`. `task.py` therefore stays keyed on `quiz_id` and only
+  resolves the text through `quizzes.ref` → `summaries.content`. A repeat
+  request for the same summary returns the existing quiz, not a new one —
+  `uq_quizzes_ref` is the hard guarantee.
+- Feature-only models live in `features/<feature>/models.py` (not `domain/`):
+  `Option`, `Question`, `Quiz`, plus `QuizQuestions` — the last one is only the
+  `call_llm` `response_format`, kept separate so the LLM is never asked for ids
+  or `position`. Identity and ordering are the database's job.
+- `steps/` is two pure-ish steps: `generate.py` (one `call_llm` on
+  `TEXT_FALLBACK_CHAIN`, input capped by `MAX_INPUT_CHARS`) → `validate.py`
+  (shape rules only: option bounds, exactly one correct answer, `MAX_QUESTIONS`
+  cap). Question uniqueness is the **prompt's** job, not a filter —
+  `validate.py` has no I/O.
+- `question_count=None` means "as many distinct questions as the text
+  supports"; the prompt carries the count, `validate` enforces it.
+- Writes need `supabase_admin_client()` (service key): `questions`/`options`
+  have owner-only RLS policies, so the publishable key cannot insert into them.
 
 ### One function per concern
 
@@ -156,6 +196,10 @@ Use `logger.exception()` for errors. Never `traceback.print_exc()` or bare `prin
 System dependency: `poppler-utils` (`pdftotext`, `pdfinfo`, `pdftoppm` via
 pdf2image) — `apt install poppler-utils`. Not pip-installable; if missing,
 text extraction fails soft to the render + OCR path.
+
+Environment: `SUPABASE_URL`, `SUPABASE_KEY` (publishable — reads) and
+`SUPABASE_SERVICE_KEY` (secret — all server-side writes; `questions` and
+`options` are RLS-protected, so the publishable key is rejected there).
 
 ```sh
 cd backend

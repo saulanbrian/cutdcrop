@@ -26,7 +26,7 @@ src/api/
 - **Table names are authoritative** (plural, as in the DB). Confirm from `frontend/supabase/migrations/` or `frontend/supabase/types/supabase.data.types.ts` before naming a file (tables: `profiles`, `summaries`, `quizzes`; bucket: `summary_bucket`). **Filenames take the singular** of the table across `api/` (`summaries` → `services/summary.ts`, `queries/summary.ts`), consistent with `server/` and `types/`.
 - **Layer dependencies** (no cycles):
   - `queries` → `services` | `storage` | `server`
-  - `server` → `services` only, for the error-status fallback (`markSummaryError` / `markQuizError`)
+  - `server` → `services` only, for the error-status fallback (`markSummaryError`)
   - `services` ✗ `storage` ✗ `server`
 - **Named exports only** in `src/api/` — no default exports.
 - Supabase fallback writes belong in `services/` (`markSummaryError(id)`), never inline in `server/` request functions.

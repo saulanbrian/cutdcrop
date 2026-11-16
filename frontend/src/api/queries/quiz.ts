@@ -16,6 +16,13 @@ export const useGetInfiniteQuiz = () => {
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => lastPage.next,
+    // quizzes are generated in the background, so poll while one is pending
+    refetchInterval: (query) =>
+      query.state.data?.pages.some((page) =>
+        page.results.some((quiz) => quiz.status === "pending"),
+      )
+        ? 3000
+        : false,
   });
 };
 

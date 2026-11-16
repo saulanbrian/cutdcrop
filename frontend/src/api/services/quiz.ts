@@ -97,16 +97,6 @@ export async function getQuizBySummaryId(summaryId: string) {
     .single();
 }
 
-export async function createQuiz(summaryId: string) {
-  return await supabase
-    .from("quizzes")
-    .insert({
-      ref: summaryId,
-    })
-    .select("*,summaries(title)")
-    .single();
-}
-
 export async function updateQuiz({
   id,
   updateFields,
@@ -124,11 +114,4 @@ export async function updateQuiz({
 
 export async function deleteQuiz(id: string) {
   return await supabase.from("quizzes").delete().eq("id", id);
-}
-
-export async function markQuizError(id: string) {
-  return await supabase
-    .from("quizzes")
-    .update({ status: "error" })
-    .eq("id", id);
 }

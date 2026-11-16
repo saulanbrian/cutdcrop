@@ -1,19 +1,19 @@
 import useQueryUpdater from "@/src/api/hooks/use-query-updater";
-import { createQuiz } from "@/src/api/services/quiz";
-import { processQuiz } from "@/src/api/server/quiz";
+import { createQuiz } from "@/src/api/server/quiz";
 import { QuizListItem } from "@/src/api/types/quiz";
+import { Summary } from "@/src/api/types/summary";
 import { ActionButton, ActionButtonProps } from "@/src/components/ui";
 import { useMutation } from "@tanstack/react-query";
 import Toast from "react-native-toast-message";
 
 
 type GenerateQuizButtonProps = Omit<ActionButtonProps, 'disabled' | 'title' | 'status'> & {
-  summaryId?: string,
+  summary?: Summary,
   onSettled: () => void;
 }
 
 function GenerateQuizButton({
-  summaryId,
+  summary,
   onSettled,
   ...props
 }: GenerateQuizButtonProps) {
@@ -22,21 +22,19 @@ function GenerateQuizButton({
 
   const { status, mutate } = useMutation<QuizListItem>({
     mutationFn: async () => {
-      if (summaryId) {
-        const { data, error } = await createQuiz(summaryId)
-        if (error) throw error
-        const { content, summaries, ...quiz } = data
-        return {
-          ...quiz,
-          summaryTitle: summaries.title,
-          // freshly created quizzes have no questions yet —
-          // the backend generates them async via processQuiz
-          questionCount: 0,
-          // and no attempts yet
-          score: null
-        }
-      } else {
+      if (!summary) {
         throw new Error("No selected Summary")
+      }
+      // the backend creates the quiz row and generates the questions async
+      const quizId = await createQuiz(summary.id)
+      return {
+        id: quizId,
+        ref: summary.id,
+        status: "pending",
+        created_at: new Date().toISOString(),
+        summaryTitle: summary.title,
+        questionCount: 0,
+        score: null
       }
     },
     onError: e => {
@@ -47,7 +45,6 @@ function GenerateQuizButton({
       })
     },
     onSuccess: (quiz) => {
-      processQuiz(quiz.id)
       insertIntoInfiniteQuery({ newData: quiz, queryKey: ["quizzes"] })
     },
     onSettled
@@ -57,7 +54,7 @@ function GenerateQuizButton({
     title={"Generate Quiz"}
     onPress={() => mutate()}
     status={status}
-    disabled={!summaryId}
+    disabled={!summary}
     {...props}
   />
 }

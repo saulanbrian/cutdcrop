@@ -20,23 +20,17 @@ function SubmitButton({
   return (
     <AnimatedActionButton
       status={status}
-      title={"submit"}
+      title={"Create summary"}
       onPress={onSubmit}
       disabled={!document || !title.trim() || status === "pending"}
-      textStyle={styles.buttonText}
       style={styles.submitButton}
     />
   );
 }
 
 const styles = StyleSheet.create(theme => ({
-  buttonText: {
-    fontSize: theme.fontSize.lg,
-    fontWeight: "bold"
-  },
   submitButton: {
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg
+    marginTop: theme.space.sm,
   },
 }));
 

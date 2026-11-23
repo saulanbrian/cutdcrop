@@ -1,19 +1,25 @@
 import { useAuth } from "@/src/api/hooks/auth/use-auth";
-import { ThemedText, ThemedTextInput, ActionButton, AnimatedThemedView } from "@/src/components/ui";
+import {
+  ActionButton,
+  AnimatedThemedView,
+  PressableScale,
+  ThemedText,
+  ThemedTextInput,
+} from "@/src/components/ui";
 import GoogleButton from "./GoogleButton";
-import { darkColors } from "@/src/constants/ui/colors";
 import { AuthStackNavigationProp } from "@/src/navigation/auth/types";
 import { supabase } from "@/supabase/client";
 import { useNavigation } from "@react-navigation/native";
 import { AuthError } from "@supabase/supabase-js";
 import { MutationStatus } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { useAnimatedKeyboard, useAnimatedStyle, withSpring } from "react-native-reanimated";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 
 function SignInForm() {
 
+  const { theme } = useUnistyles()
   const { saveUserId } = useAuth()
   const keyboard = useAnimatedKeyboard()
   const [email, setEmail] = useState('')
@@ -55,56 +61,56 @@ function SignInForm() {
 
   return (
     <AnimatedThemedView
+      level="raised"
       style={[styles.actionsContainer, rStyles]}
     >
-      <ThemedText
-        style={styles.titleText}
-        size={"lg"}
-        fw={"semiBold"}
-      >
+      <ThemedText variant="title2" style={styles.titleText}>
         Sign in to your account
       </ThemedText>
       <ThemedTextInput
         placeholder={"example@email.com"}
         value={email}
         onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        textContentType="emailAddress"
       />
       <ThemedTextInput
-        placeholder={"password"}
+        placeholder={"Password"}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
+        textContentType="password"
       />
       <ActionButton
-        title={"Sign In"}
+        title={"Sign in"}
         status={status}
         onPress={hanldeSignIn}
-        pendingText={"signing in..."}
+        pendingText={"Signing in..."}
         disabled={!email || !password}
+        style={styles.submitButton}
       />
       <SignupAnchor />
       {authError && (
-        <ThemedText color={"error"}>
+        <ThemedText variant="subhead" tone="danger" style={styles.error}>
           {authError.message}
         </ThemedText>
       )}
-      <MethodSeparator />
-      <GoogleButton style={styles.googleButton} />
+      <MethodSeparator color={theme.colors.border} />
+      <GoogleButton />
     </AnimatedThemedView>
   )
 }
 
-const MethodSeparator = () => {
+const MethodSeparator = ({ color }: { color: string }) => {
 
   return (
     <View style={styles.separator}>
-      <View style={styles.separatorLine} />
-      <ThemedText
-        style={styles.separatorText}
-      >
+      <View style={[styles.separatorLine, { backgroundColor: color }]} />
+      <ThemedText variant="caption" tone="tertiary" style={styles.separatorText}>
         or
       </ThemedText>
-      <View style={styles.separatorLine} />
+      <View style={[styles.separatorLine, { backgroundColor: color }]} />
     </View>
   )
 }
@@ -118,53 +124,58 @@ const SignupAnchor = () => {
   }, [navigation])
 
   return (
-    <TouchableOpacity onPress={handlePress}>
-      <ThemedText
-        size={"xs"}
-        style={styles.signUpAnchor}
-      >
-        don&apos;t have an account? signup instead
+    <PressableScale
+      accessibilityRole="button"
+      haptic="none"
+      onPress={handlePress}
+      style={styles.anchorButton}
+    >
+      <ThemedText variant="subhead" tone="brand">
+        Don&apos;t have an account? Sign up
       </ThemedText>
-    </TouchableOpacity>
+    </PressableScale>
   )
 }
 
 const styles = StyleSheet.create(theme => ({
-  separator: {
-    marginVertical: theme.spacing.md,
+  anchorButton: {
+    minHeight: theme.size.hit,
+    justifyContent: "center",
     alignItems: "center",
-    flexDirection: "row"
+  },
+  error: {
+    marginTop: theme.space.xs,
+  },
+  separator: {
+    marginVertical: theme.space.md,
+    alignItems: "center",
+    flexDirection: "row",
+    gap: theme.space.sm,
   },
   separatorLine: {
     flex: 1,
-    backgroundColor: darkColors.textSecondary,
-    height: StyleSheet.hairlineWidth
+    height: theme.border.hairline,
   },
   separatorText: {
-    color: darkColors.textSecondary,
-    marginHorizontal: theme.spacing.xs
+    marginHorizontal: theme.space.xs
   },
   actionsContainer: {
-    backgroundColor: theme.colors.primaryDark,
-    borderTopRightRadius: theme.radii.lg,
-    borderTopLeftRadius: theme.radii.lg,
-    borderBottomWidth: 0,
-    borderColor: darkColors.textPrimary,
+    borderTopRightRadius: theme.radius.xl,
+    borderTopLeftRadius: theme.radius.xl,
+    borderTopWidth: theme.border.hairline,
+    borderColor: theme.colors.border,
     marginTop: "auto",
-    padding: theme.spacing.lg,
-    paddingBottom: theme.spacing.lg * 1.5,
-    gap: theme.spacing.xs,
-    zIndex: 999
+    padding: theme.space.xl,
+    paddingBottom: theme.space.xxl,
+    gap: theme.space.sm,
+    zIndex: 999,
+    boxShadow: theme.elevation.overlay,
   },
-  googleButton: {
-    marginBottom: theme.spacing.lg
-  },
-  signUpAnchor: {
-    color: theme.colors.warning
+  submitButton: {
+    marginTop: theme.space.xs,
   },
   titleText: {
-    color: darkColors.textPrimary,
-    marginVertical: theme.spacing.md,
+    marginBottom: theme.space.md,
     alignSelf: "center"
   }
 }))

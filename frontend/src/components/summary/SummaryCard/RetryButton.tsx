@@ -16,7 +16,7 @@ function RetryButton({
   modalDismissFn: () => void
 }) {
 
-  const { colors } = useUnistyles().theme
+  const { theme } = useUnistyles()
   const { id, status } = useSummary()
 
   const handleRetry = useCallback(async () => {
@@ -38,14 +38,14 @@ function RetryButton({
     >
       <Ionicons
         name={"reload"}
-        size={24}
-        color={colors.warning}
+        size={theme.size.icon.lg}
+        color={theme.colors.warning}
       />
       <ThemedText
-        color={"warning"}
-        size={"xxs"}
+        tone="warning"
+        variant="caption"
       >
-        retry
+        Retry
       </ThemedText>
     </ModalActionButton>
   )

@@ -1,7 +1,7 @@
-import { ThemedView, ThemedText } from "@/src/components/ui";
-import { StyleSheet } from "react-native-unistyles";
+import { ThemedText } from "@/src/components/ui";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Image } from "expo-image"
-import { ActivityIndicator, ViewProps } from "react-native";
+import { ActivityIndicator, View, ViewProps } from "react-native";
 import { useGetProfile } from "@/src/api/queries/profile";
 
 function UserCard({
@@ -9,14 +9,14 @@ function UserCard({
   ...props
 }: Omit<ViewProps, "children">) {
 
+  const { theme } = useUnistyles()
   const { data: profile, isLoading } = useGetProfile()
 
-  if (isLoading) return <ActivityIndicator />
+  if (isLoading) return <ActivityIndicator color={theme.colors.brand} />
 
   return (
-    <ThemedView
+    <View
       style={[styles.container, style]}
-      surface
       {...props}
     >
       <Image
@@ -25,28 +25,30 @@ function UserCard({
         contentFit={"cover"}
       />
       <ThemedText
+        variant="title3"
+        numberOfLines={1}
         style={styles.email}
-        fw="bold"
       >
         {profile?.display_name}
       </ThemedText>
-    </ThemedView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create(theme => ({
   container: {
-    padding: 8,
+    paddingHorizontal: theme.space.md,
+    paddingVertical: theme.space.md,
     flexDirection: "row",
     alignItems: "center",
-    gap: 4
+    gap: theme.space.md,
   },
   email: {
-    fontWeight: '700'
+    flexShrink: 1,
   },
   image: {
-    borderRadius: theme.radii.pill,
-    height: 44,
+    borderRadius: theme.radius.full,
+    height: theme.size.control.lg,
     aspectRatio: 1
   }
 }))

@@ -1,10 +1,8 @@
-import { ActivityIndicator, Dimensions, Modal, ModalProps, TouchableOpacity, View } from "react-native";
-import { S } from "@/src/constants/styles";
-import { StyleSheet } from "react-native-unistyles";
+import { Dimensions, Modal, ModalProps, View } from "react-native";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import ThemedText from "./ThemedText";
 import ThemedView from "./ThemedView";
 import ThemedButton from "./ThemedButton";
-import { darkColors } from "@/src/constants/ui/colors";
 
 
 type AlertAction = {
@@ -33,6 +31,8 @@ function ThemedAlert({
   ...props
 }: ThemedAlertProps) {
 
+  const { theme } = useUnistyles()
+
   return (
     <Modal
       transparent
@@ -41,113 +41,67 @@ function ThemedAlert({
       animationType={"fade"}
       {...props}
     >
-      <View style={[S.centerContainer, styles.container]}>
-        <ThemedView style={styles.card} elevated>
-          <TextsContainer
-            text={text}
-            title={title}
-          />
-          <ActionsContainer
-            primaryAction={primaryAction}
-            secondaryAction={secondaryAction}
-          />
+      <View style={[styles.container, { backgroundColor: theme.colors.scrim }]}>
+        <ThemedView style={styles.card} level="raised">
+          <View style={styles.textsContainer}>
+            {title && (
+              <ThemedText variant="title3">
+                {title}
+              </ThemedText>
+            )}
+            <ThemedText variant="subhead" tone="secondary">
+              {text}
+            </ThemedText>
+          </View>
+          <View style={styles.actionsContainer}>
+            <ThemedButton
+              title={primaryAction.isPending ? undefined : primaryAction.title}
+              variant={primaryAction.warning ? "danger" : "primary"}
+              loading={primaryAction.isPending}
+              disabled={primaryAction.isPending}
+              onPress={primaryAction.onDispatch}
+              style={styles.action}
+            />
+            {secondaryAction && (
+              <ThemedButton
+                title={secondaryAction.title}
+                variant="quiet"
+                onPress={secondaryAction.onDispatch}
+                style={styles.action}
+              />
+            )}
+          </View>
         </ThemedView>
       </View>
     </Modal>
   )
 }
 
-
-const TextsContainer = ({
-  text,
-  title
-}: {
-  title?: string;
-  text: string
-}) => {
-  return (
-    <View style={styles.textsContainer}>
-      {title && (
-        <ThemedText fw={"semiBold"} >
-          {title}
-        </ThemedText>
-      )}
-      <ThemedText
-        color={"disabled"}
-        size={"sm"}
-      >
-        {text}
-      </ThemedText>
-    </View>
-  )
-}
-
-const ActionsContainer = ({
-  primaryAction,
-  secondaryAction
-}: Actions) => {
-
-  styles.useVariants({ isPending: primaryAction.isPending })
-
-  return (
-    <View style={styles.actionsContainer}>
-      <ThemedButton
-        style={styles.primaryActionBtn}
-        title={primaryAction.title}
-        color={primaryAction.warning ? "error" : "primary"}
-        onPress={primaryAction.onDispatch}
-        {...(primaryAction.isPending && { disabled: primaryAction.isPending })}
-      >
-        {primaryAction.isPending ? (
-          <ActivityIndicator color={darkColors.textPrimary} />
-        ) : (
-          <ThemedText style={styles.primaryActionBtnText}>
-            {primaryAction.title}
-          </ThemedText>
-        )}
-      </ThemedButton>
-      {secondaryAction && (
-        <TouchableOpacity onPress={secondaryAction.onDispatch}>
-          <ThemedText>{secondaryAction.title}</ThemedText>
-        </TouchableOpacity>
-      )}
-    </View>
-  )
-}
-
 const styles = StyleSheet.create(theme => ({
-  actionsContainer: {
-    flexDirection: "row-reverse",
-    gap: theme.spacing.sm,
+  container: {
+    flex: 1,
+    justifyContent: "center",
     alignItems: "center",
   },
-  container: {
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  },
   card: {
-    width: Dimensions.get("screen").width * 0.8,
-    padding: theme.spacing.lg,
-    borderRadius: theme.radii.md,
-    gap: theme.spacing.lg
-  },
-  primaryActionBtn: {
-    borderRadius: theme.radii.pill,
-    variants: {
-      isPending: {
-        true: {
-          opacity: 0.7
-        }
-      }
-    }
-  },
-  primaryActionBtnText: {
-    color: darkColors.textPrimary
-  },
-  text: {
+    width: Math.min(Dimensions.get("screen").width * 0.85, 360),
+    padding: theme.space.xl,
+    borderRadius: theme.radius.lg,
+    borderCurve: "continuous",
+    gap: theme.space.xl,
+    boxShadow: theme.elevation.overlay,
   },
   textsContainer: {
-    gap: theme.spacing.xs
-  }
+    gap: theme.space.sm
+  },
+  actionsContainer: {
+    flexDirection: "row-reverse",
+    gap: theme.space.sm,
+    alignItems: "center",
+  },
+  action: {
+    flex: 1,
+  },
 }))
 
 export default ThemedAlert

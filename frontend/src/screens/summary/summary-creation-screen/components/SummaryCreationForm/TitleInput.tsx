@@ -1,5 +1,4 @@
 import { ThemedTextInput } from "@/src/components/ui";
-import { StyleSheet } from "react-native-unistyles";
 
 type TitleInputProps = {
   value: string;
@@ -8,31 +7,13 @@ type TitleInputProps = {
 
 function TitleInput({ value, onChange }: TitleInputProps) {
 
-  styles.useVariants({ empty: !value })
-
   return <ThemedTextInput
     value={value}
-    style={[styles.input, styles.requiredInput]}
     onChangeText={onChange}
-    placeholder={"title of the summmary"}
+    placeholder={"Title of the summary"}
     autoFocus={true}
+    returnKeyType="next"
   />
 }
-
-const styles = StyleSheet.create(theme => ({
-  input: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: theme.spacing.sm,
-  },
-  requiredInput: {
-    variants: {
-      empty: {
-        true: {
-          borderColor: theme.colors.error
-        }
-      }
-    }
-  },
-}))
 
 export default TitleInput

@@ -1,73 +1,60 @@
-import {
-  QuestionType,
-  QuestionWithOptions,
-  ResponseWithAnswers,
-} from "@/src/api/types/quiz";
+import { QuestionType, QuestionWithOptions } from "@/src/api/types/quiz";
 import { ThemedText } from "@/src/components/ui";
+import QuizOption from "./QuizOption";
 import { View } from "react-native";
-import Option from "./Option";
-import OptionBase from "./OptionBase";
+import { StyleSheet } from "react-native-unistyles";
 
-type QuizFormProps =
-  | {
-      mode: "answer";
-      question: QuestionWithOptions | undefined;
-      onPick: (optionId: string) => void;
-    }
-  | {
-      mode: "review";
-      questions: QuestionWithOptions[];
-      response: ResponseWithAnswers;
-    };
+type QuizFormProps = {
+  question: QuestionWithOptions | undefined;
+  index: number;
+  total: number;
+  onPick: (optionId: string) => void;
+};
 
-function QuizForm(props: QuizFormProps) {
-  const isReview = props.mode === "review";
-  const onPick = props.mode === "answer" ? props.onPick : undefined;
-  const pickedOptionIds = isReview
-    ? new Set(props.response.answers.map((a) => a.option_id))
-    : undefined;
-  const questions = isReview
-    ? props.questions
-    : props.question
-      ? [props.question]
-      : [];
+function QuizForm({ question, index, total, onPick }: QuizFormProps) {
+  if (!question) return null;
+
+  const trueOrFalse = question.type === QuestionType.TrueOrFalse;
 
   return (
-    <View>
-      {questions.map((question) => {
-        const trueOrFalse = question.type === QuestionType.TrueOrFalse;
-        return (
-          <View key={question.id}>
-            <ThemedText>{question.text}</ThemedText>
-            {question.options.map((o) => {
-              const icon = trueOrFalse
-                ? o.value === "true"
-                  ? ("check" as const)
-                  : ("cross" as const)
-                : undefined;
-              return onPick ? (
-                <Option
-                  key={o.id}
-                  label={o.value}
-                  icon={icon}
-                  onPress={() => onPick(o.id)}
-                />
-              ) : (
-                <OptionBase
-                  key={o.id}
-                  label={o.value}
-                  icon={icon}
-                  picked={pickedOptionIds?.has(o.id) ?? false}
-                  correct={o.is_correct}
-                  reveal={isReview}
-                />
-              );
-            })}
-          </View>
-        );
-      })}
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <ThemedText variant="caption" tone="tertiary">
+          {`Question ${index + 1} of ${total}`}
+        </ThemedText>
+        <ThemedText variant="title2">{question.text}</ThemedText>
+      </View>
+      <View style={styles.options}>
+        {question.options.map((option) => (
+          <QuizOption
+            key={option.id}
+            label={option.value}
+            icon={
+              trueOrFalse
+                ? option.value === "true"
+                  ? "check"
+                  : "cross"
+                : undefined
+            }
+            onPress={() => onPick(option.id)}
+          />
+        ))}
+      </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  container: {
+    gap: theme.space.xl,
+    paddingTop: theme.space.lg,
+  },
+  header: {
+    gap: theme.space.sm,
+  },
+  options: {
+    gap: theme.space.sm,
+  },
+}));
 
 export default QuizForm;

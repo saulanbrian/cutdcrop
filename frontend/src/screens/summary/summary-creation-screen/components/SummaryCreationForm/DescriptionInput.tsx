@@ -12,23 +12,17 @@ function DescriptionInput({ value, onChange }: DescriptionInputProps) {
     <ThemedTextInput
       value={value}
       onChangeText={onChange}
-      placeholder={"provide a description for this summary..."}
+      placeholder={"Describe this summary..."}
       multiline={true}
-      numberOfLines={3}
-      style={[styles.input, styles.descriptionInput]}
+      style={styles.descriptionInput}
     />
   )
 }
 
 const styles = StyleSheet.create(theme => ({
-  input: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: theme.spacing.sm,
-  },
   descriptionInput: {
-    padding: theme.spacing.sm,
     textAlignVertical: 'top',
-    minHeight: (theme.fontSize.xs * 3) + 24
+    minHeight: (theme.type.body.lineHeight ?? 24) * 3 + theme.space.xl,
   },
 }))
 

@@ -17,8 +17,6 @@ type DocumentInputProps = {
 
 function DocumentInput({ document, onChange }: DocumentInputProps) {
 
-  styles.useVariants({ empty: !document, attachment: true })
-
   const pickDocument = useCallback(async () => {
 
     const { assets, canceled } = await DocumentPicket.getDocumentAsync({
@@ -63,39 +61,17 @@ function DocumentInput({ document, onChange }: DocumentInputProps) {
 
   return (
     <AttachmentInputButton
-      placeholder={"Attach your pdf"}
+      placeholder={"Attach PDF"}
       selectedFileName={document?.title ?? undefined}
       onPress={() => (document ? onChange(null) : pickDocument())}
-      style={[styles.input, styles.requiredInput, styles.attachmentInput]}
+      style={styles.input}
     />
   )
 }
 
 const styles = StyleSheet.create(theme => ({
   input: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: theme.spacing.sm,
-    variants: {
-      attachment: {
-        true: {
-          borderRadius: theme.radii.pill,
-          flex: 1
-        }
-      }
-    }
-  },
-  attachmentInput: {
-    height: 40,
-    borderRadius: theme.spacing.md
-  },
-  requiredInput: {
-    variants: {
-      empty: {
-        true: {
-          borderColor: theme.colors.error
-        }
-      }
-    }
+    flex: 1,
   },
 }))
 

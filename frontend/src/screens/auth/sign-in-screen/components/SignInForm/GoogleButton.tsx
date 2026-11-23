@@ -4,11 +4,10 @@ import {
 } from '@react-native-google-signin/google-signin'
 import { supabase } from '@/supabase/client'
 import { useAuth } from '@/src/api/hooks/auth/use-auth'
-import { StyleSheet } from 'react-native-unistyles'
-import { Pressable, PressableProps } from 'react-native'
+import { StyleSheet, useUnistyles } from 'react-native-unistyles'
+import { StyleProp, ViewStyle } from 'react-native'
 import { useCallback } from 'react'
-import ThemedText from '@/src/components/ui/ThemedText'
-import { darkColors } from '@/src/constants/ui/colors'
+import { PressableScale, ThemedText } from '@/src/components/ui'
 import { AntDesign } from '@expo/vector-icons'
 import Toast from 'react-native-toast-message'
 
@@ -18,11 +17,13 @@ GoogleSignin.configure({
   forceCodeForRefreshToken: true
 })
 
-function GoogleButton({
-  style,
-  ...props
-}: Omit<PressableProps, 'onPress'>) {
+type GoogleButtonProps = {
+  style?: StyleProp<ViewStyle>
+}
 
+function GoogleButton({ style }: GoogleButtonProps) {
+
+  const { theme } = useUnistyles()
   const { saveUserId } = useAuth()
 
   const signIn = useCallback(async () => {
@@ -41,51 +42,45 @@ function GoogleButton({
     } catch (error) {
       Toast.show({
         type: "error",
-        text1: "couldn't sign in with google",
+        text1: "Couldn't sign in with Google",
         text2: error instanceof Error ? error.message : String(error)
       })
     }
   }, [saveUserId])
 
   return (
-    <Pressable
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel="Continue with Google"
+      haptic="impact"
       onPress={signIn}
-      style={props => [
-        styles.button,
-        typeof style === "function"
-          ? style(props)
-          : style
-      ]}
-      {...props}
+      style={[styles.button, style]}
     >
       <AntDesign
         name={"google"}
-        color={darkColors.textPrimary}
-        size={20}
+        color={theme.colors.textPrimary}
+        size={theme.size.icon.md}
       />
-      <ThemedText
-        fw={"semiBold"}
-        style={styles.buttonText}
-      >
-        continue with google
+      <ThemedText variant="headline">
+        Continue with Google
       </ThemedText>
-    </Pressable>
+    </PressableScale>
   )
 }
 
 const styles = StyleSheet.create(theme => ({
   button: {
     flexDirection: "row",
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
+    minHeight: theme.size.control.md,
+    paddingHorizontal: theme.space.lg,
+    gap: theme.space.sm,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: darkColors.background,
-    borderRadius: theme.radii.pill
+    backgroundColor: theme.colors.surface,
+    borderWidth: theme.border.hairline,
+    borderColor: theme.colors.borderStrong,
+    borderRadius: theme.radius.md,
   },
-  buttonText: {
-    color: darkColors.textPrimary
-  }
 }))
 
 export default GoogleButton

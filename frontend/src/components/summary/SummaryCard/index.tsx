@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { Modal, Pressable, TouchableWithoutFeedback, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { Modal, Pressable, View } from "react-native";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Summary } from "@/src/api/types/summary"
 import OpenButton from "./OpenButton";
 import DeleteButton from "./DeleteButton";
@@ -9,9 +8,7 @@ import SummaryContextProvider, { useSummary } from "@/src/context/summary/Summar
 import ViewPdfButton from "./ViewPdfButton";
 import SummaryCardBase from "./SummaryCardBase";
 import RetryButton from "./RetryButton";
-
-
-const INITIAL_ANIMATION_DURATION = 500
+import { PressableScale } from "@/src/components/ui";
 
 
 function SummaryComponent(summary: Summary) {
@@ -24,6 +21,7 @@ function SummaryComponent(summary: Summary) {
 
 function MainComponent() {
 
+  const { theme } = useUnistyles()
   const [isPressed, setIsPressed] = useState(false)
 
   const dismiss = useCallback(() => {
@@ -31,32 +29,37 @@ function MainComponent() {
   }, [])
 
   return (
-    <Pressable onPress={() => setIsPressed(true)}>
-      <SummaryCardBase />
+    <>
+      <PressableScale
+        accessibilityRole="button"
+        clip={false}
+        feedback="row"
+        haptic="selection"
+        onPress={() => setIsPressed(true)}
+        overlayRadius={theme.radius.lg}
+        style={styles.cardPressable}
+      >
+        <SummaryCardBase />
+      </PressableScale>
       <Modal
         transparent
         statusBarTranslucent
         navigationBarTranslucent
         visible={isPressed}
         animationType={"fade"}
+        onRequestClose={dismiss}
       >
         <Pressable
-          onPress={() => setIsPressed(false)}
-          style={[styles.modalBackdrop]}
+          onPress={dismiss}
+          style={[styles.modalBackdrop, { backgroundColor: theme.colors.scrim }]}
         >
-          <TouchableWithoutFeedback>
-            <View>
-              <AnimatedModalContent>
-                <SummaryCardBase />
-              </AnimatedModalContent>
-              <ActionsContainer
-                dismiss={dismiss}
-              />
-            </View>
-          </TouchableWithoutFeedback>
+          <View style={styles.modalContent}>
+            <SummaryCardBase />
+            <ActionsContainer dismiss={dismiss} />
+          </View>
         </Pressable>
       </Modal>
-    </Pressable>
+    </>
   )
 }
 
@@ -79,53 +82,27 @@ const ActionsContainer = ({ dismiss }: { dismiss: () => void }) => {
 }
 
 
-const AnimatedModalContent = ({ children }: { children: React.ReactNode }) => {
-
-  const scale = useSharedValue(0)
-
-  const rStyles = useAnimatedStyle(() => ({
-    transform: [
-      {
-        scale: withSpring(scale.value, {
-          stiffness: 120,
-          duration: INITIAL_ANIMATION_DURATION
-        })
-      }
-    ]
-  }))
-
-  return (
-    <Animated.View style={rStyles} onLayout={() => {
-      scale.value = 1
-    }}>
-      {children}
-    </Animated.View>
-  )
-}
-
-
 const styles = StyleSheet.create(theme => ({
-  actionButton: {
-    backgroundColor: theme.colors.elevated,
-    borderRadius: theme.radii.xs,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
-    width: 60
+  cardPressable: {
+    borderRadius: theme.radius.lg,
+    borderCurve: "continuous",
   },
   actionsContainer: {
     flexDirection: "row",
-    alignContent: "center",
-    paddingVertical: theme.spacing.sm,
-    gap: theme.spacing.sm
+    alignItems: "stretch",
+    paddingTop: theme.space.md,
+    gap: theme.space.sm
   },
   modalBackdrop: {
-    backgroundColor: 'rgba(0,0,0,0.8)',
     flex: 1,
-    padding: theme.spacing.lg,
-    justifyContent: 'center'
+    padding: theme.space.lg,
+    justifyContent: "center"
+  },
+  modalContent: {
+    borderRadius: theme.radius.lg,
+    borderCurve: "continuous",
   },
 }))
 
+export { default as SummaryCardBase } from "./SummaryCardBase";
 export default SummaryComponent

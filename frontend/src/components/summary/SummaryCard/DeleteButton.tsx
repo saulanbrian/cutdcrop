@@ -19,7 +19,7 @@ type DeleteButtonProps = {
 function DeleteButton({ modalDismissFn }: DeleteButtonProps) {
 
   const [alertVisible, setAlertVisible] = useState(false)
-  const { colors } = useUnistyles().theme
+  const { theme } = useUnistyles()
   const { id, quizId, cover_url, document_url } = useSummary()
   const { removeDataFromInfiniteQuery } = useQueryUpdater<Quiz | Summary>()
 
@@ -63,28 +63,28 @@ function DeleteButton({ modalDismissFn }: DeleteButtonProps) {
       >
         <Ionicons
           name={"trash-bin"}
-          size={24}
-          color={colors.error}
+          size={theme.size.icon.lg}
+          color={theme.colors.danger}
         />
         <ThemedText
-          size={"xxs"}
-          color={"error"}
+          variant="caption"
+          tone="danger"
         >
-          delete
+          Delete
         </ThemedText>
       </ModalActionButton>
       <ThemedAlert
         visible={alertVisible}
-        title={"summary deletion confirmation"}
-        text="are you sure you want to delete this summary?"
+        title={"Delete summary?"}
+        text="This removes the summary, its PDF, and any quiz built from it."
         primaryAction={{
-          title: "delete",
+          title: "Delete",
           onDispatch: mutate,
           warning: true,
           isPending
         }}
         secondaryAction={{
-          title: "cancel",
+          title: "Cancel",
           onDispatch: () => {
             setAlertVisible(false)
           }

@@ -4,6 +4,7 @@ import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { Suspense, useCallback } from "react";
 import { StyleSheet } from "react-native-unistyles";
 import SummaryList from "@/src/components/summary/SummaryList";
+import { View } from "react-native";
 
 function SummaryListScreen() {
   const navigation = useNavigation<NavigationProp<SummaryStackParamList>>();
@@ -17,11 +18,13 @@ function SummaryListScreen() {
       <Suspense fallback={<LoadingScreen />}>
         <SummaryList />
       </Suspense>
-      <ThemedButton
-        title={"summarize"}
-        style={styles.fab}
-        onPress={handlePress}
-      />
+      <View style={styles.fabShadow}>
+        <ThemedButton
+          title={"Summarize"}
+          style={styles.fab}
+          onPress={handlePress}
+        />
+      </View>
     </ThemedScreen>
   );
 }
@@ -31,11 +34,16 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     paddingHorizontal: 0,
   },
-  fab: {
+  fabShadow: {
     position: "absolute",
-    bottom: theme.spacing.lg,
-    right: theme.spacing.md,
-    borderRadius: theme.radii.pill,
+    bottom: theme.space.xl,
+    right: theme.space.lg,
+    borderRadius: theme.radius.full,
+    boxShadow: theme.elevation.raised,
+  },
+  fab: {
+    borderRadius: theme.radius.full,
+    paddingHorizontal: theme.space.xl,
   },
 }));
 

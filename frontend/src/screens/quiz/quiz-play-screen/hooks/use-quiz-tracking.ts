@@ -48,6 +48,7 @@ export function useQuizTracking(questions: QuestionWithOptions[]) {
 
   return {
     question,
+    index: current,
     totalQuestions: questions.length,
     optionIds,
     score,

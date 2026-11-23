@@ -1,8 +1,7 @@
 import { getUserIdAsync } from "@/src/api/services/auth";
-import { ThemedText, TransparentModalViewRef } from "@/src/components/ui";
+import { PressableScale, ThemedText, TransparentModalViewRef } from "@/src/components/ui";
 import { supabase } from "@/supabase/client";
 import { RefObject, useEffect, useState } from "react";
-import { TouchableOpacity } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 
 type SamplePdfModalButtonProps = {
@@ -37,23 +36,25 @@ function SamplePdfModalButton({ modalRef }: SamplePdfModalButtonProps) {
   if (isLoading || hasSummary) return null
 
   return (
-    <TouchableOpacity
+    <PressableScale
+      accessibilityRole="button"
+      haptic="none"
       onPress={() => modalRef.current?.toggle()}
+      style={styles.button}
     >
-      <ThemedText
-        size={"sm"}
-        color={"themePrimary"}
-        style={styles.samplePdfModalButtonText}
-      >
-        don&apos;t have a pdf? try a sample
+      <ThemedText variant="subhead" tone="brand">
+        Don&apos;t have a PDF? Try a sample
       </ThemedText>
-    </TouchableOpacity>
+    </PressableScale>
   )
 }
 
 const styles = StyleSheet.create(theme => ({
-  samplePdfModalButtonText: {
-    marginVertical: theme.spacing.md
+  button: {
+    alignSelf: "flex-start",
+    minHeight: theme.size.hit,
+    justifyContent: "center",
+    borderRadius: theme.radius.sm,
   },
 }))
 

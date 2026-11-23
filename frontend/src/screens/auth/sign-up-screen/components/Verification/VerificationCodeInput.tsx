@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from "react";
 import { Pressable, TextInput } from "react-native";
 import { ThemedText, ThemedView } from "@/src/components/ui";
 import { StyleSheet } from "react-native-unistyles";
-import { darkColors } from "@/src/constants/ui/colors";
 
 const CODE_LENGTH = 8
 
@@ -54,10 +53,8 @@ function VerificationCodeInput({
 const CodeInput = ({ char }: { char: string | null }) => {
 
   return (
-    <ThemedView style={styles.codeInput}>
-      <ThemedText
-        style={styles.inputChar}
-      >
+    <ThemedView style={styles.codeInput} level="surface">
+      <ThemedText variant="headline">
         {char || "*"}
       </ThemedText>
     </ThemedView>
@@ -66,20 +63,18 @@ const CodeInput = ({ char }: { char: string | null }) => {
 
 const styles = StyleSheet.create(theme => ({
   codeInput: {
-    borderRadius: theme.radii.sm,
-    height: 40,
+    borderRadius: theme.radius.sm,
+    height: theme.size.control.sm,
     aspectRatio: 1,
     flexShrink: 1,
-    backgroundColor: theme.colors.primaryDark,
+    borderWidth: theme.border.hairline,
+    borderColor: theme.colors.borderStrong,
     justifyContent: "center",
     alignItems: "center"
   },
   container: {
     flexDirection: "row",
-    gap: theme.spacing.xs
-  },
-  inputChar: {
-    color: darkColors.textPrimary
+    gap: theme.space.xs
   },
   textInput: {
     position: "absolute",

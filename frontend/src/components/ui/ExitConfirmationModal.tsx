@@ -13,8 +13,8 @@ type ExitConfirmationModalProps = {
 function ExitConfirmationModal({
   title,
   text,
-  primaryTitle = "continue",
-  secondaryTitle = "cancel",
+  primaryTitle = "Continue",
+  secondaryTitle = "Cancel",
   warning = true,
 }: ExitConfirmationModalProps) {
 

@@ -1,9 +1,8 @@
-import { ThemedText, TransparentModalView, TransparentModalViewRef } from "@/src/components/ui";
+import { ThemedText, ThemedView, TransparentModalView, TransparentModalViewRef } from "@/src/components/ui";
 import PdfDocument from "@/src/components/summary/PdfDocument";
 import { useRef } from "react";
 import { Dimensions, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { darkColors } from "@/src/constants/ui/colors";
 import SamplePdfModalButton from "./SamplePdfModalButton";
 import TryButton from "./TryButton";
 
@@ -15,17 +14,15 @@ function SamplePdfModal() {
     <>
       <SamplePdfModalButton modalRef={modalRef} />
       <TransparentModalView ref={modalRef}>
-        <View style={styles.container}>
-          <ThemedText
-            size={"lg"}
-            fw={"bold"}
-            style={styles.title}
-          >
-            Sample Pdf
+        <ThemedView style={styles.container} level="raised">
+          <ThemedText variant="title3">
+            Sample PDF
           </ThemedText>
-          <PdfDocument path="sample.pdf" style={styles.pdfContainer} />
+          <View style={styles.pdfContainer}>
+            <PdfDocument path="sample.pdf" />
+          </View>
           <TryButton modalRef={modalRef} />
-        </View>
+        </ThemedView>
       </TransparentModalView>
     </>
   )
@@ -33,15 +30,17 @@ function SamplePdfModal() {
 
 const styles = StyleSheet.create(theme => ({
   container: {
-    gap: theme.spacing.xs
-  },
-  title: {
-    color: darkColors.textPrimary
+    gap: theme.space.md,
+    padding: theme.space.lg,
+    borderRadius: theme.radius.xl,
+    borderCurve: "continuous",
+    boxShadow: theme.elevation.overlay,
   },
   pdfContainer: {
     height: Dimensions.get('window').height * 0.5,
     width: Dimensions.get('window').width * 0.8,
-    borderRadius: theme.radii.sm
+    borderRadius: theme.radius.md,
+    overflow: "hidden",
   },
 }))
 

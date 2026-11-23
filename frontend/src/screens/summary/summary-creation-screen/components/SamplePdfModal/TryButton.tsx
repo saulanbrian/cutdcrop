@@ -8,7 +8,6 @@ import { useNavigation } from "@react-navigation/native";
 import { RefObject, useCallback } from "react";
 import { supabase } from "@/supabase/client";
 import Toast from "react-native-toast-message";
-import { StyleSheet } from "react-native-unistyles";
 
 type TryButtonProps = {
   modalRef: RefObject<TransparentModalViewRef | null>;
@@ -70,16 +69,10 @@ const TryButton = ({ modalRef }: TryButtonProps) => {
 
   return <ActionButton
     onPress={() => mutate()}
-    title={"Try Now"}
+    title={"Try it now"}
     status={status}
-    style={styles.tryButton}
+    pendingText={"Creating summary..."}
   />
 }
-
-const styles = StyleSheet.create(theme => ({
-  tryButton: {
-    borderRadius: theme.radii.pill
-  }
-}))
 
 export default TryButton

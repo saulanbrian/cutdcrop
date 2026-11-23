@@ -1,39 +1,50 @@
 import { FontAwesome } from "@expo/vector-icons";
-import { TouchableOpacity, TouchableOpacityProps } from "react-native";
+import { StyleProp, ViewStyle } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import ThemedText from "./ThemedText";
+import PressableScale from "./PressableScale";
 
-type AttachmentInputButtonProps = TouchableOpacityProps & {
-  selectedFileName?: string;
+type AttachmentInputButtonProps = {
+  selectedFileName?: string
   placeholder?: string
+  onPress?: () => void
+  style?: StyleProp<ViewStyle>
 }
 
 function AttachmentInputButton({
   selectedFileName,
+  onPress,
   style,
   placeholder,
-  ...props
 }: AttachmentInputButtonProps) {
 
-  const { colors } = useUnistyles().theme
+  const { theme } = useUnistyles()
+  const { colors } = theme
 
   return (
-    <TouchableOpacity style={[styles.container, style]} {...props}>
+    <PressableScale
+      accessibilityRole="button"
+      haptic="impact"
+      onPress={onPress}
+      style={[styles.container, style]}
+    >
       <FontAwesome
         name={"file-text"}
-        color={selectedFileName ? colors.textPrimary : colors.textDisabled}
+        size={theme.size.icon.sm}
+        color={selectedFileName ? colors.textPrimary : colors.textTertiary}
       />
       <ThemedText
-        color={selectedFileName ? "primary" : "disabled"}
-        size={selectedFileName ? "xs" : "sm"}
+        variant="subhead"
+        tone={selectedFileName ? "primary" : "tertiary"}
         numberOfLines={1}
+        style={styles.label}
       >
         {selectedFileName
           ? selectedFileName
           : placeholder ?? "No file selected"
         }
       </ThemedText>
-    </TouchableOpacity>
+    </PressableScale>
   )
 }
 
@@ -41,13 +52,16 @@ const styles = StyleSheet.create(theme => ({
   container: {
     alignSelf: "flex-start",
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.radii.pill,
+    borderRadius: theme.radius.full,
     flexDirection: "row",
-    padding: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.space.sm,
+    paddingHorizontal: theme.space.lg,
     justifyContent: "center",
     alignItems: "center",
-    gap: theme.spacing.xs,
+    gap: theme.space.sm,
+  },
+  label: {
+    flexShrink: 1,
   },
 }))
 

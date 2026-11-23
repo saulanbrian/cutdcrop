@@ -1,11 +1,7 @@
-import { PropsWithChildren, useCallback, useEffect, useRef } from "react";
-import { Pressable, StyleProp, ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { PropsWithChildren } from "react";
+import { StyleProp, ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-
-const INITIAL_ANIMATION_DURATION = 500
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
+import { PressableScale } from "@/src/components/ui";
 
 export type ModalActionButtonProps = PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
@@ -20,69 +16,36 @@ function ModalActionButton({
   children,
 }: ModalActionButtonProps) {
 
-  const scale = useSharedValue(0)
-  const timeout = useRef<NodeJS.Timeout | null>(null)
-
-  styles.useVariants({ disabled })
-
-  const rStyles = useAnimatedStyle(() => ({
-    transform: [
-      {
-        scale: withSpring(scale.value)
-      }
-    ]
-  }))
-
-  const handleLayout = useCallback(() => {
-    timeout.current = setTimeout(() => {
-      scale.value = 1
-    }, INITIAL_ANIMATION_DURATION)
-  }, [scale])
-
-  useEffect(() => {
-
-    return () => {
-      if (timeout.current) {
-        clearTimeout(timeout.current)
-      }
-    }
-
-  }, [])
-
   return (
-    <AnimatedPressable
-      onPress={onPress}
-      onPressIn={() => scale.value = 0.93}
-      onPressOut={() => scale.value = 1}
-      onLayout={() => handleLayout()}
-      style={[styles.button, rStyles, style]}
+    <PressableScale
+      accessibilityRole="button"
       disabled={disabled}
+      haptic="impact"
+      onPress={onPress}
+      style={[styles.button, disabled && styles.disabled, style]}
     >
       {children}
-    </AnimatedPressable>
+    </PressableScale>
   )
 }
 
 const styles = StyleSheet.create(theme => ({
   button: {
-    backgroundColor: theme.colors.elevated,
-    borderRadius: theme.radii.xs,
+    backgroundColor: theme.colors.raised,
+    borderRadius: theme.radius.md,
+    borderWidth: theme.border.hairline,
+    borderColor: theme.colors.border,
+    flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
-    width: 60,
-    variants: {
-      disabled: {
-        true: {
-          opacity: 0.6
-        },
-        default: {
-
-        }
-      }
-    }
-  }
+    paddingVertical: theme.space.md,
+    paddingHorizontal: theme.space.sm,
+    gap: theme.space.xs,
+    minWidth: 72,
+  },
+  disabled: {
+    opacity: 0.5,
+  },
 }))
 
 export default ModalActionButton

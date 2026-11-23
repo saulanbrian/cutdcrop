@@ -1,13 +1,9 @@
 import { View } from "react-native";
 import { AppLogo, ThemedText } from "@/src/components/ui";
 import { StyleSheet } from "react-native-unistyles";
-import { darkColors } from "@/src/constants/ui/colors";
-import { StackHeaderProps } from "@react-navigation/stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function AppHeader({
-  layout: { height },
-}: StackHeaderProps) {
+function AppHeader() {
 
   const { top } = useSafeAreaInsets()
 
@@ -16,17 +12,12 @@ function AppHeader({
       style={[
         styles.container,
         {
-          minHeight: 100,
           paddingTop: top
         }
       ]}
     >
       <AppLogo />
-      <ThemedText
-        style={styles.text}
-        size={"lg"}
-        fw={"semiBold"}
-      >
+      <ThemedText variant="title3">
         Cut D&apos; Crop
       </ThemedText>
     </View>
@@ -36,14 +27,14 @@ function AppHeader({
 const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: "row",
-    paddingHorizontal: theme.spacing.md,
-    gap: theme.spacing.sm,
+    minHeight: theme.size.control.lg,
+    paddingHorizontal: theme.space.lg,
+    gap: theme.space.md,
     alignItems: "center",
-    backgroundColor: theme.colors.primaryDark,
+    backgroundColor: theme.colors.canvas,
+    borderBottomWidth: theme.border.hairline,
+    borderBottomColor: theme.colors.border,
   },
-  text: {
-    color: darkColors.textPrimary
-  }
 }))
 
 export default AppHeader

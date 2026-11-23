@@ -1,6 +1,5 @@
 import { useGetSummary } from "@/src/api/queries/summary";
 import { LoadingScreen, ThemedScreen } from "@/src/components/ui";
-import { S } from "@/src/constants/styles";
 import { SummaryStackParamList } from "@/src/navigation/summary/types";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import { Suspense, useMemo } from "react";
@@ -16,7 +15,7 @@ function SummaryDetailScreen() {
   const { params: { id } } = useRoute<SummaryDetailRouteProp>()
 
   return (
-    <ThemedScreen style={S.centerContainer}>
+    <ThemedScreen style={styles.screen}>
       <Suspense fallback={<LoadingScreen />}>
         <Details id={id} />
       </Suspense>
@@ -36,7 +35,10 @@ function Details({ id }: { id: string }) {
   }, [data])
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false}>
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.content}
+    >
       <Markdown style={mdStyle as MarkdownProps["style"]}>
         {processedContent}
       </Markdown>
@@ -44,48 +46,57 @@ function Details({ id }: { id: string }) {
   )
 }
 
+const styles = StyleSheet.create(theme => ({
+  screen: {
+    paddingHorizontal: 0,
+  },
+  content: {
+    paddingHorizontal: theme.space.lg,
+    paddingTop: theme.space.sm,
+    paddingBottom: theme.space.xxxl,
+  },
+}))
+
 const mdStyle = StyleSheet.create(theme => ({
   body: {
-    fontSize: 16,
-    lineHeight: 26,
-    paddingVertical: 10,
+    ...theme.type.body,
     color: theme.colors.textPrimary,
   },
   heading1: {
-    fontSize: 28,
-    fontWeight: '700',
-    marginVertical: 16,
+    ...theme.type.title1,
     color: theme.colors.textPrimary,
+    marginTop: theme.space.xl,
+    marginBottom: theme.space.md,
   },
   heading2: {
-    fontSize: 24,
-    fontWeight: '700',
-    marginVertical: 14,
+    ...theme.type.title2,
     color: theme.colors.textPrimary,
+    marginTop: theme.space.xl,
+    marginBottom: theme.space.md,
   },
   heading3: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginVertical: 12,
+    ...theme.type.title3,
     color: theme.colors.textPrimary,
+    marginTop: theme.space.lg,
+    marginBottom: theme.space.sm,
   },
   heading4: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginVertical: 10,
+    ...theme.type.headline,
     color: theme.colors.textPrimary,
+    marginTop: theme.space.lg,
+    marginBottom: theme.space.sm,
   },
   heading5: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginVertical: 8,
-    color: theme.colors.textPrimary,
+    ...theme.type.headline,
+    color: theme.colors.textSecondary,
+    marginTop: theme.space.md,
+    marginBottom: theme.space.xs,
   },
   heading6: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginVertical: 6,
-    color: theme.colors.textPrimary,
+    ...theme.type.overline,
+    color: theme.colors.textSecondary,
+    marginTop: theme.space.md,
+    marginBottom: theme.space.xs,
   },
   strong: {
     fontWeight: '700',
@@ -94,27 +105,51 @@ const mdStyle = StyleSheet.create(theme => ({
     fontStyle: 'italic',
   },
   link: {
-    color: theme.colors.primaryLight,
+    color: theme.colors.brand,
     textDecorationLine: 'underline',
   },
   list_item: {
-    fontSize: 16,
-    lineHeight: 26,
-    marginVertical: 6,
-    paddingLeft: 14,
+    ...theme.type.body,
+    color: theme.colors.textPrimary,
+    marginVertical: theme.space.xs,
+    paddingLeft: theme.space.md,
   },
   blockquote: {
-    backgroundColor: theme.colors.disabledBg,
-    borderLeftWidth: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginVertical: 12,
+    backgroundColor: theme.colors.surface,
+    borderLeftWidth: theme.border.thick,
+    borderLeftColor: theme.colors.borderStrong,
+    borderRadius: theme.radius.sm,
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.md,
+    marginVertical: theme.space.md,
     color: theme.colors.textSecondary,
     fontStyle: 'italic',
   },
+  code_inline: {
+    backgroundColor: theme.colors.surface,
+    color: theme.colors.textPrimary,
+    borderRadius: theme.radius.xs,
+    paddingHorizontal: theme.space.xs,
+    fontFamily: 'monospace',
+  },
+  fence: {
+    backgroundColor: theme.colors.surface,
+    color: theme.colors.textPrimary,
+    borderWidth: theme.border.hairline,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.sm,
+    padding: theme.space.md,
+    marginVertical: theme.space.md,
+    fontFamily: 'monospace',
+  },
   image: {
-    marginVertical: 14,
-    borderRadius: 8,
+    marginVertical: theme.space.md,
+    borderRadius: theme.radius.md,
+  },
+  hr: {
+    backgroundColor: theme.colors.border,
+    height: theme.border.hairline,
+    marginVertical: theme.space.lg,
   },
 }));
 

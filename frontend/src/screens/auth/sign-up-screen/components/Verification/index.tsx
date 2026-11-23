@@ -1,7 +1,6 @@
 import { useAuth } from "@/src/api/hooks/auth/use-auth";
 import { ThemedScreen, ThemedText, ActionButton } from "@/src/components/ui";
 import VerificationCodeInput from "./VerificationCodeInput";
-import { darkColors } from "@/src/constants/ui/colors";
 import { supabase } from "@/supabase/client";
 import { AuthError } from "@supabase/supabase-js";
 import { MutationStatus } from "@tanstack/react-query";
@@ -14,10 +13,6 @@ function Verification({ email }: { email: string }) {
   const [status, setStatus] = useState<MutationStatus>('idle')
   const [error, setError] = useState<AuthError>()
   const { saveUserId } = useAuth()
-
-  styles.useVariants({
-    disabled: verification.split('').length < 8
-  })
 
   const handlePress = useCallback(async () => {
     setStatus("pending")
@@ -38,69 +33,49 @@ function Verification({ email }: { email: string }) {
 
   return (
     <ThemedScreen style={styles.screen}>
-      <ThemedText
-        size={"lg"}
-        fw={"semiBold"}
-        style={styles.text}
-      >
-        Enter verification
+      <ThemedText variant="title2" style={styles.title}>
+        Enter verification code
+      </ThemedText>
+      <ThemedText variant="subhead" tone="secondary" style={styles.subtitle}>
+        We sent an 8-digit code to {email}.
       </ThemedText>
       <VerificationCodeInput onChangeCode={setVerification} />
       {error && (
-        <ThemedText
-          size={"xs"}
-          color={"error"}
-          style={styles.error}
-        >
+        <ThemedText variant="subhead" tone="danger">
           {error.message}
         </ThemedText>
       )}
       <ActionButton
-        title={"verify"}
+        title={"Verify"}
         status={status}
-        pendingText={"verifying..."}
+        pendingText={"Verifying..."}
         onPress={handlePress}
         disabled={verification.split('').length < 8}
         style={styles.button}
       />
-      <ThemedText
-        size={"sm"}
-        style={styles.note}
-      >
-        Note: not getting an otp sometimes means email is already in use.
+      <ThemedText variant="caption" tone="tertiary" style={styles.note}>
+        Not receiving a code can sometimes mean the email is already in use.
       </ThemedText>
     </ThemedScreen>
   )
 }
 
 const styles = StyleSheet.create(theme => ({
-  error: {
-    backgroundColor: darkColors.textPrimary,
-    alignSelf: "flex-start",
-    padding: theme.spacing.xxs,
-    borderRadius: theme.radii.xs
-  },
   note: {
-    color: theme.colors.warning
+    marginTop: theme.space.sm,
   },
   screen: {
-    backgroundColor: theme.colors.primaryLight,
-    paddingVertical: theme.spacing.lg,
-    gap: theme.spacing.xs
+    paddingVertical: theme.space.xl,
+    gap: theme.space.sm
   },
-  text: {
-    color: darkColors.textPrimary
+  title: {
+    marginTop: theme.space.lg,
+  },
+  subtitle: {
+    marginBottom: theme.space.lg,
   },
   button: {
-    backgroundColor: theme.colors.primaryDark,
-    marginVertical: theme.spacing.sm,
-    variants: {
-      disabled: {
-        true: {
-          opacity: 0.6
-        },
-      }
-    }
+    marginTop: theme.space.md,
   }
 }))
 

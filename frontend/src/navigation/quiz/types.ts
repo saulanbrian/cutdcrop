@@ -1,4 +1,4 @@
-import { NavigationProp } from "@react-navigation/native"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 export type QuizStackParamList = {
   QuizList: { select?: string };
@@ -6,4 +6,4 @@ export type QuizStackParamList = {
   QuizResult: { id: string };
 }
 
-export type QuizNavigationProp = NavigationProp<QuizStackParamList>
+export type QuizNavigationProp = NativeStackNavigationProp<QuizStackParamList>

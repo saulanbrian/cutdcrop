@@ -56,10 +56,10 @@ function SummaryList({ renderItem, ...props }: SummaryListProps) {
 
 const styles = StyleSheet.create((theme) => ({
   separator: {
-    height: 6,
+    height: theme.space.md,
   },
   summaryContainer: {
-    padding: theme.spacing.sm,
+    padding: theme.space.lg,
   },
 }));
 

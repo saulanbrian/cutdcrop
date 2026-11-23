@@ -1,51 +1,48 @@
-import * as Progress from "react-native-progress"
-import { useCallback, useMemo } from "react";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { ViewProps } from "react-native";
-import { useQuiz } from "@/src/context/quiz/QuizContext";
+import { View } from "react-native"
+import { StyleSheet } from "react-native-unistyles"
+import { ThemedText } from "@/src/components/ui"
+import { useQuiz } from "@/src/context/quiz/QuizContext"
 
+export const ScoreContainer = () => {
 
-export const ScoreContainer = (
-  { style }: { style?: ViewProps["style"] }
-) => {
+  const { score, questionCount } = useQuiz()
 
-  const { colors } = useUnistyles().theme;
-  const { score, questionCount: numberOfQuestions } = useQuiz()
+  // Never attempted: there is no score to show. Rendering `0/0` here would tell
+  // the user they scored zero.
+  if (score === null || questionCount === 0) return null
 
-  const scorePercentage = useMemo(() => {
-    const percentage = (score ?? 0) / numberOfQuestions;
-    return percentage;
-  }, [numberOfQuestions, score]);
-
-  const getColor = useCallback(() => {
-    if (scorePercentage >= 0.75) return colors.success;
-    if (scorePercentage >= 0.6) return colors.warning;
-    return colors.error;
-  }, [colors.error, colors.success, colors.warning, scorePercentage]);
-
-  const displayText = useCallback(() => {
-    return `${score ?? 0}/${numberOfQuestions}`;
-  }, [score, numberOfQuestions]);
+  const ratio = Math.min(score / questionCount, 1)
 
   return (
-    <Progress.Circle
-      progress={scorePercentage}
-      color={getColor()}
-      unfilledColor={colors.textSecondary}
-      thickness={5}
-      size={50}
-      showsText
-      borderWidth={0}
-      formatText={displayText}
-      textStyle={styles.scoreText}
-      style={style}
-    />
-  );
-};
+    <View style={styles.container}>
+      <ThemedText variant="caption" tone="secondary">
+        {`${score}/${questionCount} correct`}
+      </ThemedText>
+      {/* Decorative: the label above already states the score. */}
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+        style={styles.track}
+      >
+        <View style={[styles.fill, { width: `${ratio * 100}%` }]} />
+      </View>
+    </View>
+  )
+}
 
-const styles = StyleSheet.create(theme => ({
-  scoreText: {
-    fontSize: theme.fontSize.xs,
-    color: theme.colors.textPrimary,
+const styles = StyleSheet.create((theme) => ({
+  container: {
+    gap: theme.space.xs,
+    marginTop: theme.space.xs,
+  },
+  track: {
+    height: theme.size.dot.sm,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.border,
+    overflow: "hidden",
+  },
+  fill: {
+    height: theme.size.dot.sm,
+    backgroundColor: theme.colors.brand,
   },
 }))

@@ -2,7 +2,6 @@ import { createStackNavigator } from "@react-navigation/stack";
 import { AuthStackParamList } from "./types";
 import SignInScreen from "@/src/screens/auth/sign-in-screen";
 import { useUnistyles } from "react-native-unistyles";
-import { darkColors } from "@/src/constants/ui/colors";
 import { AppHeader } from "@/src/components/navigation";
 import SignUpScreen from "@/src/screens/auth/sign-up-screen";
 
@@ -14,15 +13,16 @@ export default function AuthStackNavigator() {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerTintColor: darkColors.textPrimary,
+        headerTintColor: colors.textPrimary,
         headerStyle: {
-          backgroundColor: colors.primaryDark,
+          backgroundColor: colors.canvas,
         },
+        headerShadowVisible: false,
       }}
     >
       <Stack.Screen
         options={{
-          header: (props) => <AppHeader {...props} />,
+          header: () => <AppHeader />,
         }}
         name={"SignIn"}
         component={SignInScreen}
@@ -31,7 +31,7 @@ export default function AuthStackNavigator() {
         name={"SignUp"}
         component={SignUpScreen}
         options={{
-          headerTitle: "Signup",
+          headerTitle: "Sign up",
         }}
       />
     </Stack.Navigator>

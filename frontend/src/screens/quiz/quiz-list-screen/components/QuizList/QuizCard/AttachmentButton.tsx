@@ -1,15 +1,14 @@
 import { useCallback } from "react";
-import { TouchableOpacity } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Ionicons } from "@expo/vector-icons";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
-import { ThemedText } from "@/src/components/ui";
+import { PressableScale, ThemedText } from "@/src/components/ui";
 import { RootNavigatorParamList } from "@/src/navigation/types";
 import { useQuiz } from "@/src/context/quiz/QuizContext";
 
 export const AttachmentButton = () => {
 
-  const { colors } = useUnistyles().theme
+  const { theme } = useUnistyles()
   const { ref: summaryId } = useQuiz()
   const navigation = useNavigation<NavigationProp<RootNavigatorParamList>>()
 
@@ -21,19 +20,21 @@ export const AttachmentButton = () => {
   }, [navigation, summaryId])
 
   return (
-    <TouchableOpacity
-      style={styles.attachmentButton}
+    <PressableScale
+      accessibilityRole="button"
+      haptic="selection"
       onPress={handlePress}
+      style={styles.attachmentButton}
     >
       <Ionicons
         name={"open-outline"}
-        size={16}
-        color={colors.secondary}
+        size={theme.size.icon.sm}
+        color={theme.colors.textSecondary}
       />
-      <ThemedText size={"xs"} color={"secondary"}>
-        read summary
+      <ThemedText variant="caption" tone="secondary">
+        Summary
       </ThemedText>
-    </TouchableOpacity>
+    </PressableScale>
   )
 }
 
@@ -41,6 +42,9 @@ const styles = StyleSheet.create(theme => ({
   attachmentButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing.xs
+    gap: theme.space.xs,
+    paddingHorizontal: theme.space.xs,
+    minHeight: theme.size.hit,
+    borderRadius: theme.radius.md,
   }
 }))

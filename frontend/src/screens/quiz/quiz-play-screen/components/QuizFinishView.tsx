@@ -1,14 +1,17 @@
-import { ThemedScreen, ThemedText } from "@/src/components/ui";
-import { S } from "@/src/constants/styles";
-import { darkColors, lightColors } from "@/src/constants/ui/colors";
+import { ThemedButton, ThemedScreen, ThemedText } from "@/src/components/ui";
 import { QuizNavigationProp } from "@/src/navigation/quiz/types";
-import { FontAwesome6 } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
-import { runOnJS, SharedValue, useAnimatedReaction, useSharedValue, withTiming } from "react-native-reanimated";
+import { View } from "react-native";
+import {
+  runOnJS,
+  SharedValue,
+  useAnimatedReaction,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
-
 
 type QuizFinishViewProps = {
   score: number;
@@ -24,23 +27,57 @@ function QuizFinishView({
   isSaving
 }: QuizFinishViewProps) {
 
+  const navigation = useNavigation<QuizNavigationProp>()
   const score = useSharedValue(0)
 
   useEffect(() => {
     score.value = withTiming(finalScore, { duration: 1500 })
   }, [finalScore, score])
 
+  useEffect(() => {
+    void Haptics.notificationAsync(
+      finalScore * 2 >= numberOfQuestions
+        ? Haptics.NotificationFeedbackType.Success
+        : Haptics.NotificationFeedbackType.Warning
+    )
+  }, [finalScore, numberOfQuestions])
+
+  const handleViewResult = useCallback(() => {
+    // Replace the finished quiz so system back goes to the quiz list instead
+    // of landing on the score screen again.
+    navigation.replace("QuizResult", { id })
+  }, [id, navigation])
+
+  const handleSkip = useCallback(() => {
+    navigation.goBack()
+  }, [navigation])
+
   return (
-    <ThemedScreen style={[S.centerContainer, styles.screen]}>
-      <DisplayScore score={score} />
+    <ThemedScreen center style={styles.screen}>
+      <ThemedText variant="overline" tone="tertiary">
+        Your score
+      </ThemedText>
+      <View style={styles.scoreRow}>
+        <DisplayScore score={score} />
+        <ThemedText variant="title2" tone="tertiary" style={styles.total}>
+          {`/ ${numberOfQuestions}`}
+        </ThemedText>
+      </View>
       <View style={styles.buttonsContainer}>
-        {isSaving && (
-          <ThemedText size={"sm"} style={styles.savingHint}>
-            saving your result…
-          </ThemedText>
-        )}
-        <ViewResultButton id={id} disabled={isSaving} />
-        <SkipButton />
+        <ThemedButton
+          title={"View results"}
+          size="lg"
+          onPress={handleViewResult}
+          loading={isSaving}
+          disabled={isSaving}
+          style={styles.fullWidth}
+        />
+        <ThemedButton
+          title={"Back to quizzes"}
+          variant="quiet"
+          onPress={handleSkip}
+          style={styles.fullWidth}
+        />
       </View>
     </ThemedScreen>
   )
@@ -60,108 +97,32 @@ const DisplayScore = ({
   )
 
   return (
-    <View>
-      <ThemedText style={styles.score}>
-        {display}
-      </ThemedText>
-    </View>
-  )
-
-}
-
-const ViewResultButton = ({ id, disabled }: { id: string; disabled: boolean }) => {
-
-  const navigation = useNavigation<QuizNavigationProp>()
-
-  const handlePress = useCallback(() => {
-    navigation.navigate("QuizResult", { id })
-  }, [id, navigation])
-
-  return (
-    <TouchableOpacity
-      style={[
-        styles.mainButton,
-        styles.viewResultButton,
-        disabled && styles.disabledButton
-      ]}
-      onPress={handlePress}
-      disabled={disabled}
-    >
-      <ThemedText
-        fw={"semiBold"}
-        style={styles.viewResultButtonText}
-      >
-        View Result
-      </ThemedText>
-    </TouchableOpacity>
+    <ThemedText variant="hero">
+      {display}
+    </ThemedText>
   )
 }
-
-const SkipButton = () => {
-
-  const navigation = useNavigation()
-
-  const handlePress = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
-
-  return (
-    <TouchableOpacity
-      onPress={handlePress}
-      style={[
-        styles.mainButton,
-        styles.skipButton
-      ]}
-    >
-      <FontAwesome6
-        name={"arrow-right-long"}
-        color={lightColors.textSecondary}
-        size={20}
-      />
-    </TouchableOpacity>
-  )
-}
-
 
 const styles = StyleSheet.create(theme => ({
-  buttonsContainer: {
-    paddingTop: theme.spacing.lg,
-    gap: theme.spacing.xs
-  },
-  disabledButton: {
-    opacity: 0.6
-  },
-  mainButton: {
-    borderRadius: theme.radii.pill,
-    padding: theme.spacing.md,
-    justifyContent: "center",
-    alignItems: "center"
-  },
   screen: {
-    backgroundColor: theme.colors.primaryLight,
-    paddingVertical: theme.spacing.md
+    paddingVertical: theme.space.xl,
   },
-  skipButton: {
-    backgroundColor: darkColors.textPrimary,
+  scoreRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: theme.space.xs,
   },
-  score: {
-    fontSize: 120,
-    fontWeight: "800",
-    color: darkColors.textPrimary
+  total: {
+    paddingBottom: theme.space.xl,
   },
-  savingHint: {
-    color: darkColors.textPrimary,
-    textAlign: "center"
+  buttonsContainer: {
+    width: "100%",
+    paddingTop: theme.space.xxl,
+    gap: theme.space.sm,
   },
-  viewResultButton: {
-    borderColor: darkColors.textPrimary,
-    borderWidth: 2,
+  fullWidth: {
+    width: "100%",
   },
-  viewResultButtonText: {
-    color: darkColors.textPrimary,
-    fontSize: theme.fontSize.sm,
-    letterSpacing: 1.5
-  }
 }))
 
 export default QuizFinishView

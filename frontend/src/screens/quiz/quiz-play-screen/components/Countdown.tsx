@@ -1,6 +1,4 @@
 import { ThemedText } from "@/src/components/ui";
-import { S } from "@/src/constants/styles";
-import { darkColors } from "@/src/constants/ui/colors";
 import { useQuizSound } from "@/src/context/quiz/QuizSoundProvider";
 import { useFocusEffect } from "@react-navigation/native";
 import { PropsWithChildren, useCallback, useEffect, useState } from "react";
@@ -36,8 +34,10 @@ function Countdown({ onCountdownEnd, children }: CountdownProps) {
   return (
     <View style={styles.container}>
       {count > 0 ? (
-        <View style={S.centerContainer}>
-          <ThemedText style={styles.count}>{count}</ThemedText>
+        <View style={styles.center}>
+          <ThemedText variant="hero" tone="brand">
+            {count}
+          </ThemedText>
         </View>
       ) : (
         children
@@ -46,15 +46,15 @@ function Countdown({ onCountdownEnd, children }: CountdownProps) {
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  count: {
-    fontSize: 80,
-    fontWeight: "800",
-    color: darkColors.textPrimary,
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
-}));
+});
 
 export default Countdown;

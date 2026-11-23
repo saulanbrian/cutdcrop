@@ -14,8 +14,6 @@ type CoverInputProps = {
 
 function CoverInput({ cover, onChange }: CoverInputProps) {
 
-  styles.useVariants({ attachment: true })
-
   const pickImage = useCallback(async () => {
     const { assets, canceled } = await ImagePicker.launchImageLibraryAsync({
       allowsEditing: true,
@@ -43,30 +41,17 @@ function CoverInput({ cover, onChange }: CoverInputProps) {
 
   return (
     <AttachmentInputButton
-      placeholder={"Attach cover image"}
+      placeholder={"Attach cover"}
       selectedFileName={cover?.fileName ?? undefined}
       onPress={() => (cover ? onChange(null) : pickImage())}
-      style={[styles.input, styles.attachmentInput]}
+      style={styles.input}
     />
   )
 }
 
 const styles = StyleSheet.create(theme => ({
   input: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: theme.spacing.sm,
-    variants: {
-      attachment: {
-        true: {
-          borderRadius: theme.radii.pill,
-          flex: 1
-        }
-      }
-    }
-  },
-  attachmentInput: {
-    height: 40,
-    borderRadius: theme.spacing.md
+    flex: 1,
   },
 }))
 

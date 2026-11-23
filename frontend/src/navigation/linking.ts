@@ -5,8 +5,7 @@ import * as Linking from 'expo-linking'
 export const linking: LinkingOptions<RootNavigatorParamList> = {
   prefixes: [
     Linking.createURL('/'),
-    "cutdcrop",
-    "https://cutdcrop.com"
+    "cutdcrop"
   ],
   config: {
     screens: {
@@ -15,20 +14,13 @@ export const linking: LinkingOptions<RootNavigatorParamList> = {
           SummaryList: "",
           SummaryDetail: "summary/:id",
           SummaryCreation: "summarize",
-          SummaryPdfView: "summary/pdf-prefview/:id"
-        }
-      },
-      Auth: {
-        path: "auth",
-        screens: {
-          SignIn: "signin",
-          SignUp: "signup"
+          SummaryPdfView: "summary/pdf-preview/:summaryId"
         }
       },
       Quiz: {
         screens: {
           QuizList: "quiz",
-          QuizPlayScreen: "quiz/:id",
+          QuizPlayScreen: "quiz/play/:id",
           QuizResult: "quiz/result/:id"
         }
       }

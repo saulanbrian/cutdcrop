@@ -1,5 +1,4 @@
 import { ThemedScreen, ThemedText, ThemedTextInput, ActionButton } from "@/src/components/ui";
-import { darkColors } from "@/src/constants/ui/colors";
 import { supabase } from "@/supabase/client";
 import { AuthError } from "@supabase/supabase-js";
 import { MutationStatus } from "@tanstack/react-query";
@@ -15,12 +14,9 @@ function SignUpScreen() {
   const [status, setStatus] = useState<MutationStatus>("idle")
   const [verifying, setVerifying] = useState(false)
 
-  styles.useVariants({
-    disabled: !email || !password
-  })
-
   const handlePress = useCallback(async () => {
     setStatus("pending")
+    setError(undefined)
     const { error } = await supabase.auth.signUp({
       email,
       password
@@ -39,35 +35,34 @@ function SignUpScreen() {
 
   return (
     <ThemedScreen style={styles.screen}>
-      <ThemedText
-        style={styles.text}
-        size={"lg"}
-        fw={"semiBold"}
-      >
-        Enter your email
+      <ThemedText variant="title2" style={styles.title}>
+        Create your account
+      </ThemedText>
+      <ThemedText variant="subhead" tone="secondary" style={styles.subtitle}>
+        We&apos;ll email you a code to verify it&apos;s you.
       </ThemedText>
       <ThemedTextInput
         placeholder={"example@email.com"}
         value={email}
         onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        textContentType="emailAddress"
       />
       <ThemedTextInput
-        placeholder={"password"}
+        placeholder={"Password"}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
+        textContentType="newPassword"
       />
       {error && (
-        <ThemedText
-          color={"error"}
-          size={"sm"}
-          style={styles.error}
-        >
+        <ThemedText variant="subhead" tone="danger">
           {error.message}
         </ThemedText>
       )}
       <ActionButton
-        title={"continue"}
+        title={"Continue"}
         status={status}
         onPress={handlePress}
         disabled={!email || !password}
@@ -78,30 +73,18 @@ function SignUpScreen() {
 }
 
 const styles = StyleSheet.create(theme => ({
-  error: {
-    backgroundColor: darkColors.textPrimary,
-    alignSelf: "flex-start",
-    padding: theme.spacing.xxs,
-    borderRadius: theme.radii.xs
-  },
   screen: {
-    backgroundColor: theme.colors.primaryLight,
-    paddingVertical: theme.spacing.lg,
-    gap: theme.spacing.xs
+    paddingVertical: theme.space.xl,
+    gap: theme.space.sm
   },
-  text: {
-    color: darkColors.textPrimary
+  title: {
+    marginTop: theme.space.lg,
+  },
+  subtitle: {
+    marginBottom: theme.space.lg,
   },
   button: {
-    backgroundColor: theme.colors.primaryDark,
-    marginVertical: theme.spacing.sm,
-    variants: {
-      disabled: {
-        true: {
-          opacity: 0.6
-        },
-      }
-    }
+    marginTop: theme.space.md,
   }
 }))
 

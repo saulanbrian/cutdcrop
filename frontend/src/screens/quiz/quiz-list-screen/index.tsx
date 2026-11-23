@@ -6,6 +6,7 @@ import {
   TransparentModalViewRef,
 } from "@/src/components/ui";
 import { Suspense, useRef } from "react";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import QuizCreationModalContent from "./components/QuizCreationModalContent";
 import QuizList from "./components/QuizList";
@@ -14,17 +15,19 @@ function QuizListScreen() {
   const modalRef = useRef<TransparentModalViewRef>(null);
 
   return (
-    <ThemedScreen>
+    <ThemedScreen style={styles.screen}>
       <Suspense fallback={<LoadingScreen />}>
         <QuizList />
       </Suspense>
-      <ThemedButton
-        title={"create quiz"}
-        style={styles.fab}
-        onPress={() => {
-          modalRef.current?.toggle();
-        }}
-      />
+      <View style={styles.fabShadow}>
+        <ThemedButton
+          title={"New quiz"}
+          style={styles.fab}
+          onPress={() => {
+            modalRef.current?.toggle();
+          }}
+        />
+      </View>
       <TransparentModalView ref={modalRef}>
         <QuizCreationModalContent toggle={() => modalRef.current?.toggle()} />
       </TransparentModalView>
@@ -33,11 +36,20 @@ function QuizListScreen() {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  fab: {
+  screen: {
+    flex: 1,
+    paddingHorizontal: 0,
+  },
+  fabShadow: {
     position: "absolute",
-    bottom: theme.spacing.lg,
-    right: theme.spacing.md,
-    borderRadius: theme.radii.pill,
+    bottom: theme.space.xl,
+    right: theme.space.lg,
+    borderRadius: theme.radius.full,
+    boxShadow: theme.elevation.raised,
+  },
+  fab: {
+    borderRadius: theme.radius.full,
+    paddingHorizontal: theme.space.xl,
   },
 }));
 

@@ -1,136 +1,116 @@
-import { useState } from "react";
-import { Pressable, PressableProps, TextProps } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
-import ThemedText from "./ThemedText";
+import { ReactNode } from "react";
+import {
+  ActivityIndicator,
+  PressableProps,
+  StyleProp,
+  TextStyle,
+  ViewStyle,
+} from "react-native";
 import Animated from "react-native-reanimated";
+import { useUnistyles } from "react-native-unistyles";
+import ThemedText from "./ThemedText";
+import PressableScale from "./PressableScale";
 
+export type ThemedButtonVariant = "primary" | "secondary" | "quiet" | "danger"
+export type ThemedButtonSize = "sm" | "md" | "lg"
 
-export type ThemedButtonProps = PressableProps & {
-  title: string;
-  size?: "sm" | "md" | "lg"
-  color?:
-  | "primary"
-  | "secondary"
-  | "error";
-  textStyle?: TextProps["style"]
+export type ThemedButtonProps = Omit<PressableProps, "style" | "children"> & {
+  title?: string
+  children?: ReactNode
+  variant?: ThemedButtonVariant
+  size?: ThemedButtonSize
+  loading?: boolean
+  style?: StyleProp<ViewStyle>
+  textStyle?: StyleProp<TextStyle>
+  icon?: ReactNode
 }
 
 function ThemedButton({
-  disabled,
   title,
-  style,
-  size,
-  color = "primary",
-  onPressIn,
-  onPressOut,
-  textStyle,
   children,
+  variant = "primary",
+  size = "md",
+  loading,
+  disabled,
+  style,
+  textStyle,
+  icon,
   ...props
 }: ThemedButtonProps) {
 
-  const [isPressed, setIsPressed] = useState(false)
+  const { theme } = useUnistyles()
+  const { colors, space, radius, size: sizes, border } = theme
 
-  styles.useVariants({
-    color,
-    pressed: isPressed,
-    size,
-    disabled: disabled ?? false
-  })
+  const variantStyles: Record<ThemedButtonVariant, ViewStyle> = {
+    primary: { backgroundColor: colors.brand },
+    secondary: {
+      backgroundColor: colors.surface,
+      borderWidth: border.hairline,
+      borderColor: colors.borderStrong,
+    },
+    quiet: { backgroundColor: "transparent" },
+    danger: {
+      backgroundColor: colors.dangerWash,
+      borderWidth: border.hairline,
+      borderColor: colors.danger,
+    },
+  }
+
+  const labelColor: Record<ThemedButtonVariant, string> = {
+    primary: colors.onAccent,
+    secondary: colors.textPrimary,
+    quiet: colors.brand,
+    danger: colors.danger,
+  }
+
+  const sizeStyles: Record<ThemedButtonSize, ViewStyle> = {
+    sm: { minHeight: sizes.control.sm, paddingHorizontal: space.md },
+    md: { minHeight: sizes.control.md, paddingHorizontal: space.lg },
+    lg: { minHeight: sizes.control.lg, paddingHorizontal: space.xl },
+  }
+
+  const inactive = disabled || loading
 
   return (
-    <Pressable
-      style={pressed => [
-        styles.button,
-        style && typeof style === 'function'
-          ? style(pressed)
-          : style
-      ]}
-      disabled={disabled}
-      onPressIn={() => setIsPressed(true)}
-      onPressOut={() => setIsPressed(false)}
+    <PressableScale
       {...props}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!inactive, busy: !!loading }}
+      disabled={inactive}
+      haptic={variant === "quiet" ? "none" : "impact"}
+      style={[
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: space.sm,
+          borderRadius: radius.md,
+          opacity: inactive ? 0.5 : 1,
+        },
+        sizeStyles[size],
+        variantStyles[variant],
+        style,
+      ]}
     >
-      {children ?? (
-        <ThemedText
-          style={[styles.text, textStyle]}
-          size={size && size}
-        >
-          {title}
-        </ThemedText>
+      {loading ? (
+        <ActivityIndicator color={labelColor[variant]} />
+      ) : (
+        <>
+          {icon}
+          {children ?? (
+            <ThemedText
+              variant={size === "sm" ? "subhead" : "headline"}
+              style={[{ color: labelColor[variant] }, textStyle]}
+            >
+              {title}
+            </ThemedText>
+          )}
+        </>
       )}
-    </Pressable>
+    </PressableScale>
   )
 }
 
 export const AnimatedThemedButton = Animated.createAnimatedComponent(ThemedButton)
-
-const styles = StyleSheet.create(theme => ({
-  button: {
-    borderRadius: theme.radii.sm,
-    variants: {
-      color: {
-        primary: {
-          backgroundColor: theme.colors.primary
-        },
-        secondary: {
-          backgroundColor: theme.colors.secondary
-        },
-        error: {
-          backgroundColor: theme.colors.error
-        }
-      },
-      pressed: {
-        true: {
-          transform: [
-            { scale: 0.98 }
-          ]
-        },
-        false: {
-
-        }
-      },
-      size: {
-        sm: {
-          padding: theme.spacing.sm
-        },
-        md: {
-          padding: theme.spacing.md
-        },
-        lg: {
-          padding: theme.spacing.lg
-        },
-        default: {
-          padding: theme.spacing.md
-        }
-      },
-      disabled: {
-        true: {
-          backgroundColor: theme.colors.primaryLight,
-          opacity: 0.7
-        },
-        default: {}
-      }
-    },
-    compoundVariants: [
-      {
-        color: "primary",
-        pressed: true,
-        styles: {
-          backgroundColor: theme.colors.primaryDark
-        }
-      },
-      {
-        color: "secondary",
-        pressed: true,
-        styles: {
-          backgroundColor: theme.colors.secondaryDark
-        }
-      }
-    ]
-  },
-  text: {
-    color: theme.colors.buttonText
-  }
-}))
 
 export default ThemedButton

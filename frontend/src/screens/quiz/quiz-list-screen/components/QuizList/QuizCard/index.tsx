@@ -1,41 +1,67 @@
 import { QuizListItem } from "@/src/api/types/quiz";
-import { ThemedText, ThemedView } from "@/src/components/ui";
-import { StyleSheet } from "react-native-unistyles";
-import { Pressable, PressableProps, View } from "react-native";
+import { PressableScale, ThemedText, ThemedView } from "@/src/components/ui";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { View } from "react-native";
+import extractMonthAndDay from "@/src/utils/extract-month-and-day";
 import { ScoreContainer } from "./ScoreContainer";
-import { ScorePlaceholder } from "./ScorePlaceholder";
 import { StatusContainer } from "./StatusContainer";
 import { AttachmentButton } from "./AttachmentButton";
 import { DeleteButton } from "./DeleteButton";
 import { PlayButton } from "./PlayButton";
 import QuizContextProvider from "@/src/context/quiz/QuizContext";
 
-type QuizCardProps = QuizListItem &
-  Pick<PressableProps, "onPress" | "disabled"> & {
-    selected?: boolean;
-  };
+type QuizCardProps = QuizListItem & {
+  onPress?: () => void;
+  disabled?: boolean;
+  selected?: boolean;
+};
 
 function QuizCard({ disabled, selected, onPress, ...quiz }: QuizCardProps) {
+  const { theme } = useUnistyles();
   styles.useVariants({ selected });
+
+  const meta = [
+    // Pending/error quizzes have no question rows yet, so a count would read
+    // "0 questions" for a quiz that is still being generated.
+    quiz.questionCount > 0 ? `${quiz.questionCount} questions` : undefined,
+    quiz.created_at ? extractMonthAndDay(quiz.created_at) : undefined,
+  ]
+    .filter((part): part is string => part !== undefined)
+    .join(" · ");
 
   return (
     <QuizContextProvider {...quiz}>
-      <View style={styles.cardContainer}>
-        <Pressable style={[styles.mainCard]} onPress={onPress}>
-          <View style={styles.titleBlock}>
-            <ThemedText numberOfLines={1} fw={"bold"}>
-              {quiz.summaryTitle}
-            </ThemedText>
+      <View>
+        <PressableScale
+          accessibilityRole="button"
+          clip={false}
+          disabled={disabled}
+          feedback="row"
+          haptic="selection"
+          onPress={onPress}
+          overlayRadius={theme.radius.lg}
+          style={styles.mainCard}
+        >
+          <ThemedText numberOfLines={1} variant="title3">
+            {quiz.summaryTitle}
+          </ThemedText>
+          <View style={styles.headerRow}>
             <StatusContainer />
+            {meta !== "" && (
+              <ThemedText
+                numberOfLines={1}
+                style={styles.meta}
+                tone="tertiary"
+                variant="caption"
+              >
+                {meta}
+              </ThemedText>
+            )}
           </View>
-          {quiz.status === "success" ? (
-            <ScoreContainer />
-          ) : (
-            <ScorePlaceholder />
-          )}
-        </Pressable>
+          <ScoreContainer />
+        </PressableScale>
         {selected && (
-          <ThemedView surface style={styles.actionCard}>
+          <ThemedView level="surface" style={styles.actionCard}>
             <DeleteButton />
             <AttachmentButton />
             <PlayButton />
@@ -47,45 +73,40 @@ function QuizCard({ disabled, selected, onPress, ...quiz }: QuizCardProps) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  titleBlock: {
-    flex: 1,
-  },
-  cardContainer: {
-    variants: {
-      selected: {
-        true: {
-          borderColor: theme.colors.primaryLight,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderRadius: theme.radii.sm,
-        },
-      },
-    },
-  },
   mainCard: {
-    borderRadius: theme.radii.sm,
-    flexDirection: "row",
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
-    alignItems: "center",
-    backgroundColor: theme.colors.surface,
+    padding: theme.space.lg,
+    gap: theme.space.sm,
+    backgroundColor: theme.colors.raised,
+    borderRadius: theme.radius.lg,
+    borderCurve: "continuous",
+    boxShadow: theme.elevation.card,
     variants: {
       selected: {
         true: {
           borderBottomLeftRadius: 0,
           borderBottomRightRadius: 0,
-          paddingBottom: 0,
         },
       },
     },
   },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.space.sm,
+  },
+  meta: {
+    flexShrink: 1,
+  },
   actionCard: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing.xs,
-    padding: theme.spacing.md,
-    borderBottomRightRadius: theme.radii.sm,
-    borderBottomLeftRadius: theme.radii.sm,
-    paddingHorizontal: theme.spacing.md,
+    gap: theme.space.xs,
+    paddingHorizontal: theme.space.md,
+    paddingVertical: theme.space.sm,
+    borderBottomLeftRadius: theme.radius.lg,
+    borderBottomRightRadius: theme.radius.lg,
+    borderCurve: "continuous",
   },
 }));
 

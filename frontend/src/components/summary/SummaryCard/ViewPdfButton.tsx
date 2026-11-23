@@ -10,7 +10,7 @@ import { FontAwesome } from "@expo/vector-icons";
 function ViewPdfButton() {
 
   const navigation = useNavigation<SummaryNavigationProp>()
-  const { colors } = useUnistyles().theme
+  const { theme } = useUnistyles()
   const { id } = useSummary()
 
   const handlePress = useCallback(() => {
@@ -21,11 +21,11 @@ function ViewPdfButton() {
     <ModalActionButton onPress={handlePress}>
       <FontAwesome
         name={"file-pdf-o"}
-        size={20}
-        color={colors.primary}
+        size={theme.size.icon.lg}
+        color={theme.colors.brand}
       />
-      <ThemedText size={"xxs"} color={"themePrimary"}>
-        view pdf
+      <ThemedText variant="caption" tone="secondary">
+        PDF
       </ThemedText>
     </ModalActionButton>
   )

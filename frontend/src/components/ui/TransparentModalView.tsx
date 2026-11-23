@@ -1,6 +1,6 @@
 import React, { useCallback, useImperativeHandle, useState } from "react";
 import { Modal, ModalProps, Pressable, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 
 export type TransparentModalViewRef = {
   toggle: () => void;
@@ -14,6 +14,7 @@ const TransparentModalView = React.forwardRef<
   TransparentModalViewRef, TransparentModalViewProps
 >(function TransparentModalView({ children, onBackdropPress, style, ...props }, ref) {
 
+  const { theme } = useUnistyles()
   const [isVisible, setIsVisible] = useState(false)
 
   useImperativeHandle(ref, () => ({
@@ -37,7 +38,7 @@ const TransparentModalView = React.forwardRef<
       {...props}
     >
       <Pressable
-        style={[StyleSheet.absoluteFill, style]}
+        style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]}
         onPress={handleBackdropPress}
       />
       <View
@@ -52,11 +53,10 @@ const TransparentModalView = React.forwardRef<
 
 export default TransparentModalView
 
-const styles = StyleSheet.create(theme => ({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
     justifyContent: 'center',
     alignItems: 'center'
   }
-}))
+})

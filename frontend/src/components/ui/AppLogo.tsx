@@ -16,9 +16,9 @@ function AppLogo({ style, ...props }: AppLogoProps) {
 
 const styles = StyleSheet.create(theme => ({
   image: {
-    height: 40,
+    height: theme.size.control.md,
     aspectRatio: 1,
-    borderRadius: theme.spacing.sm
+    borderRadius: theme.radius.sm
   }
 }))
 

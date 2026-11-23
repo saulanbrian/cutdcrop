@@ -3,12 +3,13 @@ import {
   ExitConfirmationModal,
   LoadingScreen,
   ThemedAlert,
+  ThemedScreen,
 } from "@/src/components/ui";
 import { useDrawer } from "@/src/context/DrawerContext";
 import { QuizStackParamList } from "@/src/navigation/quiz/types";
 import { RouteProp, useFocusEffect, useRoute } from "@react-navigation/native";
 import { Suspense, useCallback, useEffect, useRef } from "react";
-import { View } from "react-native";
+import { ScrollView } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import Countdown from "./components/Countdown";
 import { useQuizSound } from "@/src/context/quiz/QuizSoundProvider";
@@ -49,6 +50,7 @@ const Content = ({ id }: { id: string }) => {
   const { quizBackgroundMusic } = useQuizSound();
   const {
     question,
+    index,
     totalQuestions,
     optionIds,
     score,
@@ -99,15 +101,15 @@ const Content = ({ id }: { id: string }) => {
         />
         {submitError && (
           <ThemedAlert
-            title={"couldn't save your result"}
+            title={"Couldn't save your result"}
             text={submitError.message}
             visible
             primaryAction={{
-              title: "retry",
+              title: "Retry",
               onDispatch: handleRetry,
             }}
             secondaryAction={{
-              title: "dismiss",
+              title: "Dismiss",
               onDispatch: resetSubmit,
             }}
           />
@@ -117,22 +119,31 @@ const Content = ({ id }: { id: string }) => {
   }
 
   return (
-    <View style={styles.screen}>
+    <ThemedScreen>
       <Countdown onCountdownEnd={onCountdownEnd}>
-        <QuizForm mode="answer" question={question} onPick={pick} />
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.content}
+        >
+          <QuizForm
+            question={question}
+            index={index}
+            total={totalQuestions}
+            onPick={pick}
+          />
+        </ScrollView>
       </Countdown>
       <ExitConfirmationModal
-        title={"Warning"}
-        text={"Leaving this page will restart the quiz"}
+        title={"Leave quiz?"}
+        text={"Leaving this page will restart the quiz."}
       />
-    </View>
+    </ThemedScreen>
   );
 };
 
-const styles = StyleSheet.create((theme) => ({
-  screen: {
-    backgroundColor: theme.colors.primaryLight,
-    flex: 1,
+const styles = StyleSheet.create(theme => ({
+  content: {
+    paddingBottom: theme.space.xxxl,
   },
 }));
 

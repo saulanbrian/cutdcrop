@@ -44,7 +44,7 @@ function QuizList() {
           {...item}
         />
       )}
-      estimatedItemSize={80}
+      estimatedItemSize={96}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       contentContainerStyle={styles.listContent}
       onLayout={e => setHeight(e.nativeEvent.layout.height)}
@@ -66,11 +66,11 @@ const EmptyComponent = ({ height }: { height: number }) => {
 
 const styles = StyleSheet.create(theme => ({
   listContent: {
-    paddingVertical: 8
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.md
   },
   separator: {
-    height: 4,
-    opacity: 0
+    height: theme.space.md,
   }
 }))
 

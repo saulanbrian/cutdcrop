@@ -35,7 +35,7 @@ function SummaryCreationForm({
 }: SummaryCreationFormProps) {
 
   return (
-    <>
+    <View style={styles.container}>
       <TitleInput value={title} onChange={onTitleChange} />
       <DescriptionInput value={description} onChange={onDescriptionChange} />
       <View style={styles.attachmentInputsContainer}>
@@ -54,15 +54,17 @@ function SummaryCreationForm({
         status={status}
         onSubmit={onSubmit}
       />
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  container: {
+    gap: theme.space.sm,
+  },
   attachmentInputsContainer: {
     flexDirection: "row",
-    gap: theme.spacing.xs,
-    alignItems: "center",
+    gap: theme.space.sm,
   },
 }));
 

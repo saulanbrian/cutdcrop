@@ -1,6 +1,6 @@
-import { forwardRef } from "react";
+import { forwardRef, useState } from "react";
 import { TextInput, TextInputProps } from "react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { useUnistyles } from "react-native-unistyles";
 
 type ThemedTextInputProps = TextInputProps & {
   error?: boolean
@@ -9,38 +9,49 @@ type ThemedTextInputProps = TextInputProps & {
 const ThemedTextInput = forwardRef<TextInput, ThemedTextInputProps>(function ThemedTextInput({
   error,
   style,
+  onFocus,
+  onBlur,
   ...props
 }, ref) {
 
-  const { colors } = useUnistyles().theme
-  styles.useVariants({ error })
+  const { theme } = useUnistyles()
+  const { colors, space, radius, border, size } = theme
+  const [focused, setFocused] = useState(false)
 
   return <TextInput
-    style={[styles.input, style]}
-    placeholderTextColor={colors.textDisabled}
-    cursorColor={colors.primary}
+    ref={ref}
+    style={[
+      {
+        minHeight: size.control.md,
+        borderRadius: radius.md,
+        backgroundColor: colors.surface,
+        paddingHorizontal: space.lg,
+        paddingVertical: space.md,
+        borderWidth: border.thin,
+        borderColor: error
+          ? colors.danger
+          : focused
+            ? colors.brand
+            : colors.border,
+        color: colors.textPrimary,
+        fontSize: 16,
+        lineHeight: 22,
+      },
+      style,
+    ]}
+    placeholderTextColor={colors.textTertiary}
+    cursorColor={colors.brand}
+    selectionColor={colors.focusRing}
+    onFocus={(event) => {
+      setFocused(true)
+      onFocus?.(event)
+    }}
+    onBlur={(event) => {
+      setFocused(false)
+      onBlur?.(event)
+    }}
     {...props}
   />
 })
-
-const styles = StyleSheet.create(theme => ({
-  input: {
-    borderRadius: theme.radii.lg,
-    backgroundColor: theme.colors.surface,
-    padding: theme.spacing.md,
-    borderWidth: 1,
-    color: theme.colors.textPrimary,
-    variants: {
-      error: {
-        true: {
-          borderColor: theme.colors.error
-        },
-        default: {
-          borderColor: theme.colors.border
-        }
-      }
-    }
-  }
-}))
 
 export default ThemedTextInput

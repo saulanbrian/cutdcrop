@@ -1,9 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { TouchableOpacity } from "react-native";
 import { useUnistyles } from "react-native-unistyles";
 import { FontAwesome } from "@expo/vector-icons";
-import { ThemedAlert } from "@/src/components/ui";
+import { IconButton, ThemedAlert } from "@/src/components/ui";
 import { deleteQuiz } from "@/src/api/services/quiz";
 import useQueryUpdater from "@/src/api/hooks/use-query-updater";
 import { Quiz } from "@/src/api/types/quiz";
@@ -12,7 +11,7 @@ import { useQuiz } from "@/src/context/quiz/QuizContext";
 
 export const DeleteButton = () => {
 
-  const { colors } = useUnistyles().theme
+  const { theme } = useUnistyles()
   const { id, ref: summaryId } = useQuiz()
   const [alertVisible, setAlertVisible] = useState(false)
   const { removeDataFromInfiniteQuery, updateDataFromInfiniteQuery } = useQueryUpdater<Quiz | Summary>()
@@ -40,25 +39,31 @@ export const DeleteButton = () => {
   })
 
   return (
-    <TouchableOpacity onPress={() => {
-      setAlertVisible(true)
-    }}>
-      <FontAwesome
-        name={"trash-o"}
-        size={16}
-        color={colors.error}
-      />
+    <>
+      <IconButton
+        label="Delete quiz"
+        disabled={isPending}
+        onPress={() => {
+          setAlertVisible(true)
+        }}
+      >
+        <FontAwesome
+          name={"trash-o"}
+          size={theme.size.icon.md}
+          color={theme.colors.danger}
+        />
+      </IconButton>
       <ThemedAlert
-        title={"Confirm deletion"}
-        text={"Are you sure you want to delete this quiz?"}
+        title={"Delete quiz?"}
+        text={"This permanently removes the quiz and its results."}
         primaryAction={{
-          title: "delete",
+          title: "Delete",
           warning: true,
           onDispatch: mutate,
           isPending: isPending
         }}
         secondaryAction={{
-          title: "cancel",
+          title: "Cancel",
           onDispatch: () => {
             if (!isPending) {
               setAlertVisible(false)
@@ -67,6 +72,6 @@ export const DeleteButton = () => {
         }}
         visible={alertVisible}
       />
-    </TouchableOpacity>
+    </>
   )
 }

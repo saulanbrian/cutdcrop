@@ -1,7 +1,6 @@
 import React, { createContext, PropsWithChildren, useContext, useMemo } from "react";
 import ThemedText, { ThemedTextProps } from "./ThemedText";
 import ThemedScreen from "./ThemedScreen";
-import { S } from "@/src/constants/styles";
 import { ViewProps } from "react-native";
 
 type EmptyQueryScreenContextType = {
@@ -21,8 +20,6 @@ const useEmptyQueryScreen = () => {
   return context
 }
 
-
-
 type EmptyQueryScreenProps = ViewProps & {
   queryName: string
 }
@@ -41,7 +38,8 @@ function EmptyQueryScreen({
   return (
     <EmptyQueryScreenContext.Provider value={{ emptyMessage }}>
       <ThemedScreen
-        style={[S.centerContainer, style]}
+        center
+        style={style}
         {...props}
       >
         {children}
@@ -57,8 +55,7 @@ EmptyQueryScreen.Message = function Message(props: ThemedTextProps) {
 
   return (
     <ThemedText
-      size={"lg"}
-      fw={"bold"}
+      variant="title3"
       {...props}
     >
       {emptyMessage}

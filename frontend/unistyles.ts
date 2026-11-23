@@ -1,14 +1,21 @@
 import { StyleSheet } from 'react-native-unistyles'
-import { radii } from './src/constants/ui/radii'
-import { darkColors, lightColors } from './src/constants/ui/colors'
-import { spacing } from './src/constants/ui/spacing'
-import { fontSize } from './src/constants/ui/fonts'
-
+import { darkColors, lightColors } from './src/theme/colors'
+import { space } from './src/theme/space'
+import { radius } from './src/theme/radius'
+import { type } from './src/theme/type'
+import { size } from './src/theme/size'
+import { border } from './src/theme/border'
+import { elevation } from './src/theme/elevation'
+import { motion } from './src/theme/motion'
 
 const NeutralThemeTokens = {
-  radii,
-  spacing,
-  fontSize,
+  space,
+  radius,
+  type,
+  size,
+  border,
+  elevation,
+  motion,
 }
 
 const lightTheme = {

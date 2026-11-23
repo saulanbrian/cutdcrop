@@ -68,6 +68,18 @@ src/screens/{feature}/components/                 # shared by 2+ screens of that
 - **Context only at ≥3 levels of prop drilling.** Same-level section components receive props from the screen (or a screen-local hook like `use-summary-creation-form.ts`), not context.
 - **`export default` is always the last statement of the file** when other declarations share it (applies repo-wide, except navigator/context provider barrels).
 
+### Theme
+
+`src/theme/` is the only place design values exist; `unistyles.ts` registers it. Screens and components read it through `useUnistyles()` or `StyleSheet.create(theme => ...)`.
+
+- **No raw colors outside `src/theme`** (ESLint enforces: no hex literals, no palette imports). Theme roles: `canvas` (the one app background), `surface` (inset wells, inputs), `raised` (cards/sheets), `brand` (accent + primary controls only), `accent`, plus semantic `success`/`warning`/`danger`/`info` with matching `*Wash` backgrounds.
+- **Semantic colors are never solid fills for controls or screens.** Use them as icon color, border/ring, wash background, or badge text. Primary buttons use `brand`; destructive actions use the `dangerWash` background with a `danger` label and ring; secondary and quiet controls use neutral surfaces.
+- **Surface separation is by value, not hue.** Don't tint whole screens; brand is an accent.
+- **Typography** comes from the named ramp in `theme.type` (`hero`…`overline`). Use `<ThemedText variant tone>` — no `fontSize`, `fontWeight`, or `color` props, and no ad-hoc sizes in `StyleSheet`.
+- **Spacing/size/radius/border/elevation/motion** come from `theme.space`, `theme.size`, `theme.radius`, `theme.border`, `theme.elevation`, `theme.motion`. Use `theme.radius.full` for pills.
+- **Press feedback** is `PressableScale` (spring scale + overlay + haptic, reduce-motion aware). It is the only press surface; `TouchableOpacity`/`TouchableHighlight` are lint errors outside `src/components/ui`. Pass `feedback` (`button`/`icon`/`row`) and `haptic` (`impact`/`selection`/`none`) for intent. Unistyles variants are static — never animate through them. When the pressed surface shows its own shadow, pass `clip={false}` plus `overlayRadius` so the shadow is not clipped.
+- **Haptics:** impact on primary/destructive actions, selection on rows/options/filters, notification on answer reveal and quiz finish.
+
 ### `supabase/types/supabase.data.types.ts`
 
 Generated file. Do not hand-edit; it was once corrupted by capturing TTY output (interactive CLI prompts pasted into the file). If regenerating, redirect CLI output to a file, never through a TTY prompt.

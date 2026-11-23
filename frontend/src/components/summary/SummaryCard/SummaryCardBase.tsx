@@ -24,7 +24,7 @@ function SummaryCardBase() {
   }, [cover_url])
 
   return (
-    <ThemedView style={[styles.container]}>
+    <ThemedView style={styles.container} level="raised">
       {status === "pending" && <View style={styles.overlay} />}
       <Image
         source={
@@ -33,7 +33,7 @@ function SummaryCardBase() {
             : require("@/assets/images/new-icon.png")
         }
         style={styles.image}
-        contentFit={"fill"}
+        contentFit={"cover"}
         cachePolicy={"memory-disk"}
       />
       <Details />
@@ -49,10 +49,8 @@ const Details = () => {
   return (
     <View style={styles.detailsContainer}>
       <ThemedText
-        fw={"semiBold"}
-        size={"md"}
+        variant="headline"
         numberOfLines={1}
-        style={styles.title}
       >
         {title}
       </ThemedText>
@@ -67,16 +65,13 @@ const DescriptionContainer = () => {
   const { description } = useSummary()
 
   return (
-    <View style={styles.descriptionContainer}>
-      <ThemedView style={styles.descriptionSeparator} />
-      <ThemedText
-        color={"secondary"}
-        size={"xs"}
-        numberOfLines={3}
-      >
-        {description ?? "No description provided"}
-      </ThemedText>
-    </View>
+    <ThemedText
+      tone="secondary"
+      variant="subhead"
+      numberOfLines={2}
+    >
+      {description ?? "No description provided"}
+    </ThemedText>
   )
 }
 
@@ -85,7 +80,7 @@ const StatusAndDate = () => {
 
   const { created_at, status } = useSummary()
 
-  const { colors } = useUnistyles().theme
+  const { theme } = useUnistyles()
   styles.useVariants({ status })
 
   const statusText = useMemo(() => {
@@ -102,13 +97,13 @@ const StatusAndDate = () => {
   return (
     <View style={styles.statusAndDateContainer}>
       {status === "pending"
-        ? <ActivityIndicator size={10} color={colors.primary} />
-        : <ThemedView style={styles.statusIndicator} />
+        ? <ActivityIndicator size={"small"} color={theme.colors.brand} />
+        : <View style={styles.statusIndicator} />
       }
-      <ThemedText size={"xs"} fw={"medium"} color={"secondary"}>
+      <ThemedText variant="caption" tone="secondary">
         {statusText}
       </ThemedText>
-      <ThemedText color={"disabled"} size={"xs"} style={styles.date}>
+      <ThemedText variant="caption" tone="tertiary" style={styles.date}>
         {extractMonthAndDay(created_at)}
       </ThemedText>
     </View>
@@ -118,69 +113,58 @@ const StatusAndDate = () => {
 
 const styles = StyleSheet.create(theme => ({
   container: {
-    borderRadius: theme.radii.xs,
-    padding: theme.spacing.sm,
+    borderRadius: theme.radius.lg,
+    borderCurve: "continuous",
+    padding: theme.space.md,
     flexDirection: "row",
-    backgroundColor: theme.colors.elevated,
+    gap: theme.space.md,
+    borderWidth: theme.border.hairline,
     borderColor: theme.colors.border,
-    position: "relative",
-    borderWidth: 0.5
+    boxShadow: theme.elevation.card,
+    overflow: "hidden",
   },
   date: {
     marginLeft: "auto"
   },
-  description: {
-
-  },
-  descriptionSeparator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: theme.colors.textTertiary
-  },
-  descriptionContainer: {
-    paddingVertical: theme.spacing.xs,
-    gap: theme.spacing.xxs,
-    flex: 1
-  },
   detailsContainer: {
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-    flex: 1
+    flex: 1,
+    paddingVertical: theme.space.xs,
+    gap: theme.space.xs,
   },
   image: {
-    width: 80,
-    aspectRatio: 9 / 12,
-    borderRadius: theme.radii.sm
+    width: 64,
+    aspectRatio: 3 / 4,
+    borderRadius: theme.radius.md,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: theme.colors.disabledBg,
-    borderRadius: theme.radii.xs
+    backgroundColor: theme.colors.disabledOverlay,
+    borderRadius: theme.radius.lg,
+    zIndex: 1,
   },
   statusAndDateContainer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing.xs
+    gap: theme.space.sm,
+    marginTop: "auto",
   },
   statusIndicator: {
-    height: 8,
-    width: 8,
-    borderRadius: theme.radii.pill,
+    height: theme.size.dot.sm,
+    width: theme.size.dot.sm,
+    borderRadius: theme.radius.full,
     variants: {
       status: {
         error: {
-          backgroundColor: theme.colors.error
+          backgroundColor: theme.colors.danger
+        },
+        pending: {
+          backgroundColor: theme.colors.warning
         },
         success: {
           backgroundColor: theme.colors.success
         },
-        pending: {
-          backgroundColor: theme.colors.warning
-        }
       }
     }
-  },
-  title: {
-    textTransform: "capitalize"
   },
 }))
 

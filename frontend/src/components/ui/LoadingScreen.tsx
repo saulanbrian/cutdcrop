@@ -1,11 +1,10 @@
 import ThemedScreen from "./ThemedScreen";
-import { S } from "@/src/constants/styles";
 import LottieView from "lottie-react-native"
 import { StyleSheet } from "react-native-unistyles";
 
 function LoadingScreen() {
   return (
-    <ThemedScreen style={S.centerContainer}>
+    <ThemedScreen center>
       <LottieView
         source={require("@/assets/lotties/loader.json")}
         autoPlay
@@ -15,11 +14,12 @@ function LoadingScreen() {
   )
 }
 
-const styles = StyleSheet.create(theme => ({
+const styles = StyleSheet.create({
+  // The loader artwork has a fixed optical size; it is not a layout token.
   lottieView: {
     height: 200,
     width: 200
   }
-}))
+})
 
 export default LoadingScreen

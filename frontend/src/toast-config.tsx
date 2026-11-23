@@ -1,42 +1,50 @@
 import { BaseToast, BaseToastProps, ToastConfig } from "react-native-toast-message";
-import { StyleSheet } from "react-native-unistyles";
-import { lightColors } from "./constants/ui/colors";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
+
+type ToastTone = "neutral" | "success" | "error" | "warning"
 
 export const toastConfig: ToastConfig = {
-  neutral: (props) => <CustomToast style={styles.neutral} {...props} />,
-  success: (props) => <CustomToast style={styles.success} {...props} />,
-  error: (props) => <CustomToast style={styles.error} {...props} />,
-  warning: (props) => <CustomToast style={styles.warning} {...props} />
+  neutral: (props) => <CustomToast tone="neutral" {...props} />,
+  success: (props) => <CustomToast tone="success" {...props} />,
+  error: (props) => <CustomToast tone="error" {...props} />,
+  warning: (props) => <CustomToast tone="warning" {...props} />
 }
 
-const CustomToast = ({ style, ...props }: BaseToastProps) => {
-  return <BaseToast
-    style={[styles.toast, style]}
-    text1Style={styles.text1}
-    {...props}
-  />
+const CustomToast = ({ tone, ...props }: BaseToastProps & { tone: ToastTone }) => {
+
+  const { theme } = useUnistyles()
+  const { colors } = theme
+
+  const accent: Record<ToastTone, string> = {
+    neutral: colors.brand,
+    success: colors.success,
+    error: colors.danger,
+    warning: colors.warning,
+  }
+
+  return (
+    <BaseToast
+      {...props}
+      style={[
+        styles.toast,
+        {
+          backgroundColor: colors.raised,
+          borderLeftColor: accent[tone],
+          boxShadow: theme.elevation.raised,
+        },
+      ]}
+      text1Style={[theme.type.subhead, styles.text, { color: colors.textPrimary }]}
+      text2Style={[theme.type.caption, { color: colors.textSecondary }]}
+    />
+  )
 }
 
 const styles = StyleSheet.create(theme => ({
-  error: {
-    borderLeftColor: theme.colors.error
-  },
-  neutral: {
-    borderLeftColor: theme.colors.primary
-  },
-  success: {
-    borderLeftColor: theme.colors.success
-  },
-  text1: {
-    fontSize: theme.spacing.md,
-    color: lightColors.textPrimary,
-  },
   toast: {
-    borderRadius: theme.radii.sm,
-    width: 140,
-    height: 40
+    borderRadius: theme.radius.md,
+    minHeight: theme.size.control.md,
   },
-  warning: {
-    borderLeftColor: theme.colors.warning
-  }
+  text: {
+    fontWeight: "600",
+  },
 }))

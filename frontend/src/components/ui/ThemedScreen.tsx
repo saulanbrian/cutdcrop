@@ -3,16 +3,21 @@ import { View, ViewProps } from "react-native";
 import ErrorBoundary from "react-native-error-boundary";
 import { StyleSheet } from "react-native-unistyles";
 
+type ThemedScreenProps = ViewProps & {
+  center?: boolean
+}
+
 function ThemedScreen({
   style,
+  center,
   ...props
-}: ViewProps) {
+}: ThemedScreenProps) {
 
   const { reset } = useQueryErrorResetBoundary()
 
   return (
     <ErrorBoundary onError={reset}>
-      <View style={[styles.container, style]} {...props} />
+      <View style={[styles.container, center && styles.centered, style]} {...props} />
     </ErrorBoundary>
   )
 }
@@ -21,9 +26,13 @@ function ThemedScreen({
 const styles = StyleSheet.create(theme => ({
   container: {
     flex: 1,
-    paddingHorizontal: theme.spacing.md,
-    backgroundColor: theme.colors.background
-  }
+    paddingHorizontal: theme.space.lg,
+    backgroundColor: theme.colors.canvas
+  },
+  centered: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
 }))
 
 export default ThemedScreen

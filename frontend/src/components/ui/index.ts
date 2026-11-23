@@ -8,6 +8,7 @@ export { default as ErrorScreen } from './ErrorScreen'
 export { default as AttachmentInputButton } from "./AttachmentInputButton"
 export { default as ThemedTextInput } from './ThemedTextInput'
 export { default as ThemedButton } from "./ThemedButton";
+export type { ThemedButtonProps, ThemedButtonSize, ThemedButtonVariant } from "./ThemedButton";
 export { default as AppLogo } from './AppLogo'
 export { default as EmptyQueryScreen } from './EmptyQueryScreen'
 export { default as TransparentModalView } from './TransparentModalView'
@@ -16,3 +17,10 @@ export { default as ExitConfirmationModal } from './ExitConfirmationModal'
 export { default as ActionButton } from "./ActionButton"
 export type { ActionButtonProps } from "./ActionButton"
 export { AnimatedActionButton } from "./ActionButton"
+export { default as PressableScale } from "./PressableScale";
+export type { PressFeedback, PressHaptic, PressableScaleProps } from "./PressableScale";
+export { default as IconButton } from "./IconButton";
+export { default as StatusBadge } from "./StatusBadge";
+export type { StatusBadgeTone } from "./StatusBadge";
+export type { ThemedTextProps, ThemedTextTone } from "./ThemedText";
+export type { ThemedSurface, ThemedViewProps } from "./ThemedView";

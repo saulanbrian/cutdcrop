@@ -14,8 +14,8 @@ import SummaryPicker from "./SummaryPicker";
 import { MODAL_WIDTH } from "./constants";
 
 const SUMMARY_CREATION_NOTES = [
-  "only 1 quiz can be generated for each summary",
-  'summary status must be success / "ready to view" ',
+  "one quiz per summary",
+  "the summary must be ready to view",
 ];
 
 function QuizCreationModalContent({
@@ -35,7 +35,7 @@ function QuizCreationModalContent({
   );
 
   return (
-    <ThemedView style={styles.quizGenerationContainer}>
+    <ThemedView style={styles.quizGenerationContainer} level="raised">
       <SummaryInputButton
         selectedSummary={selectedSummary}
         onRemoveSummary={() => setSelectedSummary(undefined)}
@@ -45,12 +45,12 @@ function QuizCreationModalContent({
         summary={selectedSummary}
         onSettled={toggleSelf}
       />
-      <View>
-        <ThemedText size={"xs"} color={"secondary"}>
-          Note:
+      <View style={styles.notes}>
+        <ThemedText variant="overline" tone="secondary">
+          Note
         </ThemedText>
         {SUMMARY_CREATION_NOTES.map((note, i) => (
-          <ThemedText size={"xs"} color={"secondary"} key={i.toString()}>
+          <ThemedText variant="caption" tone="secondary" key={i.toString()}>
             {`${i + 1}. ${note}`}
           </ThemedText>
         ))}
@@ -65,9 +65,14 @@ function QuizCreationModalContent({
 const styles = StyleSheet.create((theme) => ({
   quizGenerationContainer: {
     width: MODAL_WIDTH,
-    gap: theme.spacing.sm,
-    padding: theme.spacing.md,
-    borderRadius: theme.radii.md,
+    gap: theme.space.lg,
+    padding: theme.space.xl,
+    borderRadius: theme.radius.xl,
+    borderCurve: "continuous",
+    boxShadow: theme.elevation.overlay,
+  },
+  notes: {
+    gap: theme.space.xs,
   },
 }));
 

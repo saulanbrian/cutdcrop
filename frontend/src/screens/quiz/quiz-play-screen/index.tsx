@@ -6,17 +6,17 @@ import {
   ThemedScreen,
 } from "@/src/components/ui";
 import { useDrawer } from "@/src/context/DrawerContext";
+import { useQuizSound } from "@/src/context/quiz/QuizSoundProvider";
 import { QuizStackParamList } from "@/src/navigation/quiz/types";
 import { RouteProp, useFocusEffect, useRoute } from "@react-navigation/native";
-import { Suspense, useCallback, useEffect, useRef } from "react";
+import { Suspense, useCallback, useEffect } from "react";
 import { ScrollView } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import Countdown from "./components/Countdown";
-import { useQuizSound } from "@/src/context/quiz/QuizSoundProvider";
 import QuizFinishView from "./components/QuizFinishView";
-import QuizForm from "@/src/components/quiz/QuizForm";
+import QuizForm from "./components/QuizForm";
+import { useQuizSubmission } from "./hooks/use-quiz-submission";
 import { useQuizTracking } from "./hooks/use-quiz-tracking";
-import { useSubmitQuizResponse } from "./hooks/use-submit-quiz-response";
 
 type QuizPlayScreenRouteProp = RouteProp<QuizStackParamList, "QuizPlayScreen">;
 
@@ -59,14 +59,17 @@ const Content = ({ id }: { id: string }) => {
     reset: resetTracking,
   } = useQuizTracking(data.questions);
   const {
-    mutate: submit,
-    status: submitStatus,
-    error: submitError,
-    reset: resetSubmit,
-  } = useSubmitQuizResponse();
-  // Dismissing the error resets status to idle; this flag stops the effect
-  // below from treating that as a fresh finish and resubmitting.
-  const submitAttempted = useRef(false);
+    submitStatus,
+    submitError,
+    retry,
+    dismiss,
+    reset: resetSubmission,
+  } = useQuizSubmission({
+    quizId: id,
+    optionIds,
+    score,
+    isFinished,
+  });
   const onCountdownEnd = useCallback(() => {
     quizBackgroundMusic.play();
   }, [quizBackgroundMusic]);
@@ -74,21 +77,9 @@ const Content = ({ id }: { id: string }) => {
   useFocusEffect(
     useCallback(() => {
       resetTracking();
-      resetSubmit();
-      submitAttempted.current = false;
-    }, [resetTracking, resetSubmit]),
+      resetSubmission();
+    }, [resetTracking, resetSubmission]),
   );
-
-  useEffect(() => {
-    if (isFinished && submitStatus === "idle" && !submitAttempted.current) {
-      submitAttempted.current = true;
-      submit({ quizId: id, optionIds, score });
-    }
-  }, [isFinished, submitStatus, optionIds, score, id, submit]);
-
-  const handleRetry = useCallback(() => {
-    submit({ quizId: id, optionIds, score });
-  }, [id, optionIds, score, submit]);
 
   if (isFinished) {
     return (
@@ -106,11 +97,11 @@ const Content = ({ id }: { id: string }) => {
             visible
             primaryAction={{
               title: "Retry",
-              onDispatch: handleRetry,
+              onDispatch: retry,
             }}
             secondaryAction={{
               title: "Dismiss",
-              onDispatch: resetSubmit,
+              onDispatch: dismiss,
             }}
           />
         )}

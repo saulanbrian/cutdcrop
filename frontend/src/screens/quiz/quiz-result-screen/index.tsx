@@ -54,6 +54,10 @@ const Content = ({ id }: { id: string }) => {
   const visible = filter === "incorrect"
     ? review.filter((item) => !item.isCorrect)
     : review
+  const emptyMessage =
+    filter === "incorrect"
+      ? "No incorrect answers."
+      : "No questions to review."
 
   return (
     <ScrollView
@@ -69,16 +73,17 @@ const Content = ({ id }: { id: string }) => {
       />
       {visible.length === 0 ? (
         <ThemedText variant="subhead" tone="secondary" style={styles.empty}>
-          No incorrect answers.
+          {emptyMessage}
         </ThemedText>
       ) : (
-        <View style={styles.questions}>
+        <View>
           {visible.map((item, i) => (
             <View key={item.question.id}>
               {i > 0 && <View style={styles.divider} />}
               <QuestionReview
                 question={item.question}
                 pickedOptionId={item.pickedOptionId}
+                isCorrect={item.isCorrect}
               />
             </View>
           ))}
@@ -111,9 +116,6 @@ const styles = StyleSheet.create(theme => ({
     paddingTop: theme.space.md,
     paddingBottom: theme.space.xxxl,
     gap: theme.space.lg,
-  },
-  questions: {
-    marginTop: theme.space.xs,
   },
   divider: {
     height: theme.border.hairline,

@@ -1,8 +1,8 @@
 import { QuestionType, QuestionWithOptions } from "@/src/api/types/quiz";
-import { ThemedText } from "@/src/components/ui";
-import QuizOption from "./QuizOption";
+import { PressableScale, ThemedText } from "@/src/components/ui";
+import { Entypo } from "@expo/vector-icons";
 import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 
 type QuizFormProps = {
   question: QuestionWithOptions | undefined;
@@ -10,6 +10,37 @@ type QuizFormProps = {
   total: number;
   onPick: (optionId: string) => void;
 };
+
+type QuizOptionProps = {
+  label: string;
+  icon?: "check" | "cross";
+  onPress: () => void;
+};
+
+function QuizOption({ label, icon, onPress }: QuizOptionProps) {
+  const { theme } = useUnistyles();
+
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      feedback="row"
+      haptic="selection"
+      onPress={onPress}
+      style={optionStyles.card}
+    >
+      <View style={optionStyles.content}>
+        {icon && (
+          <Entypo
+            name={icon}
+            size={theme.size.icon.md}
+            color={theme.colors.textSecondary}
+          />
+        )}
+        <ThemedText style={optionStyles.label}>{label}</ThemedText>
+      </View>
+    </PressableScale>
+  );
+}
 
 function QuizForm({ question, index, total, onPick }: QuizFormProps) {
   if (!question) return null;
@@ -54,6 +85,25 @@ const styles = StyleSheet.create((theme) => ({
   },
   options: {
     gap: theme.space.sm,
+  },
+}));
+
+const optionStyles = StyleSheet.create((theme) => ({
+  card: {
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    borderWidth: theme.border.hairline,
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.md,
+  },
+  content: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: theme.space.sm,
+  },
+  label: {
+    flexShrink: 1,
   },
 }));
 

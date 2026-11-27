@@ -34,7 +34,7 @@ src/api/
 ### Naming
 
 - **Directories:** all lowercase; kebab-case for multi-word (`quiz-card`, `file-system`).
-  - **Exception — component folders:** a folder that holds *one component split into multiple files* is **PascalCase** (`SummaryCard/`, `SummaryList/`, `QuizForm/`, `QuizCard/`) wherever it lives. Domain parents (`summary/`), collections (`ui/`, `navigation/`), screen folders, and their `components/` section containers stay lowercase.
+  - **Exception — component folders:** a folder that holds *one component split into multiple files* is **PascalCase** (`SummaryCard/`, `SummaryList/`, `QuizCard/`) wherever it lives. Domain parents (`summary/`), collections (`ui/`, `navigation/`), screen folders, and their `components/` section containers stay lowercase.
 - **Files:** PascalCase **iff** the module's primary export is a React component; otherwise kebab-case (`page-result.ts`, `use-query-updater.ts`). A folder that *is* the unit — screen folder or single-component folder — uses `index.tsx` as its main file; the folder name carries the identity (`quiz-list-screen/index.tsx`, `SummaryCard/index.tsx`).
 - **List components** whose primary render is a list of items carry a `List` suffix: `SummaryList/`, `QuizList/` (never a bare plural like `Quizzes/`). Screen folder names follow the same rule (`quiz-list-screen`, `summary-list-screen`).
 - **Extension = content:** `.tsx` only when the file contains JSX.
@@ -49,7 +49,6 @@ src/components/
 │   └── index.ts       # the only components barrel
 ├── navigation/        # components consumed by navigators (AppHeader, CustomDrawerContent, UserCard)
 ├── summary/SummaryCard/   # cross-feature shared — stays here, not in a screen folder
-├── quiz/QuizForm/         # feature-scoped unit shared by 2+ screens, kept out of screens/ by decision
 src/screens/{feature}/{screen-kebab}/             # one folder per screen, e.g. quiz/quiz-list-screen/
 │   ├── index.tsx                                  # orchestrator only — see rule below
 │   └── components/                               # sections of exactly this screen
@@ -57,7 +56,7 @@ src/screens/{feature}/components/                 # shared by 2+ screens of that
 ```
 
 - Pick the deepest tier that covers **all** consumers; consumers count transitively. A component whose consumers span features is shared → `src/components/ui/` (or `navigation/` if it takes navigator props).
-- A unit shared by 2+ screens of one feature belongs in `screens/{feature}/components/`, or at `components/{feature}/` when kept out of `screens/` (decision: `quiz/QuizForm/`).
+- A unit shared by 2+ screens of one feature belongs in `screens/{feature}/components/`; `components/{feature}/` only when a deliberate decision keeps it out of `screens/`. A single-consumer unit stays in its own screen's `components/` (e.g. `quiz-play-screen/components/QuizForm.tsx`).
 - `navigation/` components may import from `ui/`, never the reverse.
 - Cross-feature ≠ duplicated: e.g. `SummaryCardBase` consumed by quiz screens too — it stays in `components/summary/SummaryCard/`.
 - **Composition root:** a folder's `index.tsx` is the only file that imports its sibling files; components never import sibling files. Exception: a thin override/wrapper pair where a leaf renders its base (`Option` → `OptionBase`) — that's an override, not composition. Private subcomponents stay inline in the file that renders them; shared non-component helpers (`constants.ts`) are fine. Cross-folder imports go through the folder's index.

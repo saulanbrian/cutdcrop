@@ -8,7 +8,7 @@ import { Summary } from "@/src/api/types/summary";
 import { supabase } from "@/supabase/client";
 import { useEffect } from "react";
 import SummaryPdfView from "@/src/screens/summary/summary-pdf-view";
-import { DrawerToggle } from "@/src/components/navigation";
+import { MainHeader } from "@/src/components/navigation";
 import { useUnistyles } from "react-native-unistyles";
 
 const Stack = createNativeStackNavigator<SummaryStackParamList>();
@@ -69,19 +69,22 @@ export default function SummaryStackNavigator() {
     <Stack.Navigator
       screenOptions={{
         animation: "ios_from_right",
-        headerTintColor: theme.colors.textPrimary,
         headerStyle: {
-          backgroundColor: theme.colors.surface,
+          backgroundColor: theme.colors.header,
         },
+        headerTintColor: theme.colors.textPrimary,
+        headerTitleStyle: {
+          ...theme.type.headline,
+          color: theme.colors.textPrimary,
+        },
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: "minimal",
       }}
     >
       <Stack.Screen
         name={"SummaryList"}
         component={SummaryListScreen}
-        options={{
-          title: "Summaries",
-          headerLeft: () => <DrawerToggle />,
-        }}
+        options={{ header: () => <MainHeader /> }}
       />
       <Stack.Screen
         name={"SummaryCreation"}

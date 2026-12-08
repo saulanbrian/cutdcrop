@@ -1,10 +1,13 @@
-import { LoadingScreen, ThemedScreen, ThemedButton } from "@/src/components/ui";
+import {
+  LoadingScreen,
+  ThemedScreen,
+  FloatingActionButton,
+} from "@/src/components/ui";
 import { SummaryStackParamList } from "@/src/navigation/summary/types";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { Suspense, useCallback } from "react";
 import { StyleSheet } from "react-native-unistyles";
 import SummaryList from "@/src/components/summary/SummaryList";
-import { View } from "react-native";
 
 function SummaryListScreen() {
   const navigation = useNavigation<NavigationProp<SummaryStackParamList>>();
@@ -18,32 +21,15 @@ function SummaryListScreen() {
       <Suspense fallback={<LoadingScreen />}>
         <SummaryList />
       </Suspense>
-      <View style={styles.fabShadow}>
-        <ThemedButton
-          title={"Summarize"}
-          style={styles.fab}
-          onPress={handlePress}
-        />
-      </View>
+      <FloatingActionButton label="Summarize" onPress={handlePress} />
     </ThemedScreen>
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create(() => ({
   screen: {
     flex: 1,
     paddingHorizontal: 0,
-  },
-  fabShadow: {
-    position: "absolute",
-    bottom: theme.space.xl,
-    right: theme.space.lg,
-    borderRadius: theme.radius.full,
-    boxShadow: theme.elevation.raised,
-  },
-  fab: {
-    borderRadius: theme.radius.full,
-    paddingHorizontal: theme.space.xl,
   },
 }));
 

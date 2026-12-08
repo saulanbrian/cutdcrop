@@ -5,11 +5,10 @@ import {
   ThemedAlert,
   ThemedScreen,
 } from "@/src/components/ui";
-import { useDrawer } from "@/src/context/DrawerContext";
 import { useQuizSound } from "@/src/context/quiz/QuizSoundProvider";
 import { QuizStackParamList } from "@/src/navigation/quiz/types";
 import { RouteProp, useFocusEffect, useRoute } from "@react-navigation/native";
-import { Suspense, useCallback, useEffect } from "react";
+import { Suspense, useCallback } from "react";
 import { ScrollView } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import Countdown from "./components/Countdown";
@@ -21,22 +20,9 @@ import { useQuizTracking } from "./hooks/use-quiz-tracking";
 type QuizPlayScreenRouteProp = RouteProp<QuizStackParamList, "QuizPlayScreen">;
 
 function QuizPlayScreen() {
-  const { setOptions } = useDrawer();
   const {
     params: { id },
   } = useRoute<QuizPlayScreenRouteProp>();
-
-  useEffect(() => {
-    setOptions({
-      swipeEnabled: false,
-    });
-
-    return () => {
-      setOptions({
-        swipeEnabled: true,
-      });
-    };
-  }, [setOptions]);
 
   return (
     <Suspense fallback={<LoadingScreen />}>

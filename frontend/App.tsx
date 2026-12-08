@@ -2,6 +2,7 @@ import './unistyles.ts'
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet"
+import { SafeAreaProvider } from "react-native-safe-area-context"
 import RootNavigator from './src/navigation/RootNavigator'
 import Toast from "react-native-toast-message"
 import { toastConfig } from './src/toast-config'
@@ -11,15 +12,15 @@ const queryClient = new QueryClient()
 export default function App() {
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <GestureHandlerRootView>
-        <BottomSheetModalProvider>
-          <RootNavigator />
-        </BottomSheetModalProvider>
-      </GestureHandlerRootView>
-      <Toast config={toastConfig} />
-    </QueryClientProvider>
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <GestureHandlerRootView>
+          <BottomSheetModalProvider>
+            <RootNavigator />
+          </BottomSheetModalProvider>
+        </GestureHandlerRootView>
+        <Toast config={toastConfig} />
+      </QueryClientProvider>
+    </SafeAreaProvider>
   )
 }
-
-

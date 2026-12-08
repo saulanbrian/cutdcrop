@@ -1,4 +1,8 @@
 export { default as AppHeader } from "./AppHeader"
-export { default as CustomDrawerContent } from "./CustomDrawerContent"
-export { default as DrawerToggle } from "./DrawerToggle"
-export { default as UserCard } from "./UserCard"
+export { default as MainHeader } from "./MainHeader"
+export { default as UserBadge } from "./UserBadge"
+export {
+  default as FloatingTabBar,
+  TAB_BAR_HEIGHT,
+  TAB_BAR_ROOT_ROUTES,
+} from "./FloatingTabBar"

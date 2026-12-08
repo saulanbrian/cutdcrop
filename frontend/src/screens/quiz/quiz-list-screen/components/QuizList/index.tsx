@@ -10,36 +10,33 @@ import { StyleSheet } from "react-native-unistyles";
 import QuizCard from "./QuizCard";
 
 function QuizList() {
+  const { data, refetch, isRefetching } = useGetInfiniteQuiz();
 
-  const {
-    data,
-    refetch,
-    isRefetching
-  } = useGetInfiniteQuiz()
-
-  const { params } = useRoute<RouteProp<QuizStackParamList, 'QuizList'>>()
-  const [selectedQuiz, setSelectedQuiz] = useState<string | undefined>()
-  const [height, setHeight] = useState(0)
+  const { params } = useRoute<RouteProp<QuizStackParamList, "QuizList">>();
+  const [selectedQuiz, setSelectedQuiz] = useState<string | undefined>();
+  const [height, setHeight] = useState(0);
 
   const quizzes = useMemo(() => {
-    return mapInfiniteDataResult(data)
-  }, [data])
+    return mapInfiniteDataResult(data);
+  }, [data]);
 
   useEffect(() => {
-    setSelectedQuiz(params?.select)
-  }, [params])
+    setSelectedQuiz(params?.select);
+  }, [params]);
 
   return (
     <FlashList
       data={quizzes}
       extraData={selectedQuiz}
-      keyExtractor={item => item.id}
+      keyExtractor={(item) => item.id}
       onRefresh={refetch}
       refreshing={isRefetching}
       showsVerticalScrollIndicator={false}
       renderItem={({ item }) => (
         <QuizCard
-          onPress={() => { setSelectedQuiz(item.id) }}
+          onPress={() => {
+            setSelectedQuiz(item.id);
+          }}
           selected={selectedQuiz === item.id}
           {...item}
         />
@@ -47,31 +44,28 @@ function QuizList() {
       estimatedItemSize={96}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       contentContainerStyle={styles.listContent}
-      onLayout={e => setHeight(e.nativeEvent.layout.height)}
+      onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
       ListEmptyComponent={<EmptyComponent height={height} />}
     />
-  )
+  );
 }
 
 const EmptyComponent = ({ height }: { height: number }) => {
   return (
-    <EmptyQueryScreen
-      queryName={"quiz"}
-      style={{ height }}
-    >
+    <EmptyQueryScreen queryName={"quiz"} style={{ height }}>
       <EmptyQueryScreen.Message />
     </EmptyQueryScreen>
-  )
-}
+  );
+};
 
-const styles = StyleSheet.create(theme => ({
+const styles = StyleSheet.create((theme) => ({
   listContent: {
     paddingHorizontal: theme.space.lg,
-    paddingVertical: theme.space.md
+    paddingVertical: theme.space.md,
   },
   separator: {
     height: theme.space.md,
-  }
-}))
+  },
+}));
 
-export default QuizList
+export default QuizList;

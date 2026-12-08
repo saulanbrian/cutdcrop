@@ -7,6 +7,8 @@ export { default as ThemedAlert } from './ThemedAlert'
 export { default as ErrorScreen } from './ErrorScreen'
 export { default as AttachmentInputButton } from "./AttachmentInputButton"
 export { default as ThemedTextInput } from './ThemedTextInput'
+export { default as FloatingActionButton } from "./FloatingActionButton";
+export type { FloatingActionButtonProps } from "./FloatingActionButton";
 export { default as ThemedButton } from "./ThemedButton";
 export type { ThemedButtonProps, ThemedButtonSize, ThemedButtonVariant } from "./ThemedButton";
 export { default as AppLogo } from './AppLogo'

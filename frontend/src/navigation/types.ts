@@ -1,10 +1,13 @@
 import { NavigatorScreenParams } from "@react-navigation/native"
 import { SummaryStackParamList } from "./summary/types"
-import { AuthStackParamList } from "./auth/types";
 import { QuizStackParamList } from "./quiz/types";
 
-export type RootNavigatorParamList = {
+export type MainTabParamList = {
   Summary: NavigatorScreenParams<SummaryStackParamList>;
-  Auth: NavigatorScreenParams<AuthStackParamList>;
-  Quiz: NavigatorScreenParams<QuizStackParamList>
+  Quiz: NavigatorScreenParams<QuizStackParamList>;
+}
+
+export type AppStackParamList = {
+  Main: NavigatorScreenParams<MainTabParamList>;
+  Profile: undefined;
 }

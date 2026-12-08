@@ -6,6 +6,8 @@ type Palette = {
   canvas: string;
   surface: string;
   raised: string;
+  /** Navigation header bar — distinct from canvas so it can sit above the content. */
+  header: string;
 
   border: string;
   borderStrong: string;
@@ -15,6 +17,8 @@ type Palette = {
   textTertiary: string;
   textDisabled: string;
   onAccent: string;
+  /** Fixed white for the FAB icon on brand; content inside brand fills (tab pill) uses onAccent's adaptive value. */
+  onBrand: string;
 
   success: string;
   successWash: string;
@@ -39,6 +43,7 @@ export const lightColors: Palette = {
   canvas: '#F7F7F8',
   surface: '#EFEFF2',
   raised: '#FFFFFF',
+  header: '#FFFFFF',
 
   border: '#E3E3E8',
   borderStrong: '#CFCFD6',
@@ -48,6 +53,7 @@ export const lightColors: Palette = {
   textTertiary: '#9CA3AF',
   textDisabled: 'rgba(17,24,39,0.35)',
   onAccent: '#FFFFFF',
+  onBrand: '#FFFFFF',
 
   success: '#059669',
   successWash: '#ECFDF5',
@@ -72,6 +78,7 @@ export const darkColors: Palette = {
   canvas: '#121212',
   surface: '#242428',
   raised: '#1C1C1E',
+  header: '#1C1C1E',
 
   border: '#38383D',
   borderStrong: '#4A4A50',
@@ -81,6 +88,7 @@ export const darkColors: Palette = {
   textTertiary: '#7C7C85',
   textDisabled: 'rgba(236,239,243,0.35)',
   onAccent: '#111114',
+  onBrand: '#FFFFFF',
 
   success: '#34D399',
   successWash: 'rgba(52,211,153,0.14)',

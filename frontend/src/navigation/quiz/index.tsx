@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import QuizPlayScreen from "@/src/screens/quiz/quiz-play-screen";
 import QuizSoundContextProvider from "@/src/context/quiz/QuizSoundProvider";
 import QuizResultScreen from "@/src/screens/quiz/quiz-result-screen";
-import { DrawerToggle } from "@/src/components/navigation";
+import { MainHeader } from "@/src/components/navigation";
 import { useUnistyles } from "react-native-unistyles";
 
 const Stack = createNativeStackNavigator<QuizStackParamList>();
@@ -60,18 +60,23 @@ export default function QuizStackNavigator() {
       <Stack.Navigator
         screenOptions={{
           animation: "ios_from_right",
-          headerTintColor: theme.colors.textPrimary,
           headerStyle: {
-            backgroundColor: theme.colors.surface,
+            backgroundColor: theme.colors.header,
           },
+          headerTintColor: theme.colors.textPrimary,
+          headerTitleStyle: {
+            ...theme.type.headline,
+            color: theme.colors.textPrimary,
+          },
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: "minimal",
         }}
       >
         <Stack.Screen
           name={"QuizList"}
           component={QuizListScreen}
           options={{
-            title: "Quizzes",
-            headerLeft: () => <DrawerToggle />,
+            header: () => <MainHeader />,
           }}
         />
         <Stack.Screen

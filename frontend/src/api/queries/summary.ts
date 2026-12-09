@@ -22,11 +22,10 @@ export const useGetSummary = (id: string) => {
   return useSuspenseQuery<Summary>({
     queryKey: ["summary", id],
     queryFn: async () => {
-      const { data, error } = await getSummary(id)
-      if (error) throw error
+      const summary = await getSummary(id)
       return {
-        ...data,
-        quizId: data.quizzes?.id ?? null
+        ...summary,
+        quizId: summary.quizzes?.id ?? null
       }
     },
   })

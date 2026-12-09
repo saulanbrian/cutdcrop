@@ -1,4 +1,4 @@
-import useQueryUpdater from "@/src/api/hooks/use-query-updater";
+import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
 import { requestSummary } from "@/src/api/server/summary";
 import { insertSummary } from "@/src/api/services/summary";
 import { uploadCover, uploadDocument } from "@/src/api/storage/summary_bucket";
@@ -106,8 +106,9 @@ export function useSubmitSummary({
 
   const requestForSummary = useCallback(
     async (id: string) => {
-      const data = await requestSummary(id);
-      if (!data) {
+      try {
+        await requestSummary(id);
+      } catch {
         updateDataFromInfiniteQuery({
           id,
           queryKey: ["summaries"],

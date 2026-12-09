@@ -10,13 +10,11 @@ type SubmitQuizResponseArgs = {
 export function useSubmitQuizResponse() {
   return useMutation({
     mutationFn: async ({ quizId, optionIds, score }: SubmitQuizResponseArgs) => {
-      const { data, error } = await submitResponse({
+      return await submitResponse({
         quizId,
         optionIds,
         score,
       });
-      if (error) throw error;
-      return data;
     },
   });
 }

@@ -5,7 +5,7 @@ import { ThemedAlert, ThemedText } from "@/src/components/ui";
 import { useUnistyles } from "react-native-unistyles";
 import { deleteSummary } from "@/src/api/services/summary";
 import { useSummary } from "@/src/context/summary/SummaryContext";
-import useQueryUpdater from "@/src/api/hooks/use-query-updater";
+import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
 import { useMutation } from "@tanstack/react-query";
 import { Summary } from "@/src/api/types/summary";
 import { Quiz } from "@/src/api/types/quiz";
@@ -28,8 +28,7 @@ function DeleteButton({ modalDismissFn }: DeleteButtonProps) {
     isPending,
   } = useMutation({
     mutationFn: async () => {
-      const { data } = await deleteSummary(id)
-      return data
+      await deleteSummary(id)
     },
     onSuccess: () => {
       removeDataFromInfiniteQuery({

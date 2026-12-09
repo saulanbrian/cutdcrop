@@ -10,8 +10,7 @@ export async function getSummaries({
 }: {
   page: number
 }): Promise<PageResult<Summary>> {
-  const userId = await getUserIdAsync({ throwOnError: true })
-  if (!userId) throw new Error("No user logged in")
+  const userId = await getUserIdAsync()
 
   const from_ = (page - 1) * pageLimit
   const to_ = page * pageLimit
@@ -41,11 +40,15 @@ export async function getSummaries({
 }
 
 export async function getSummary(id: string) {
-  return await supabase
+  const { data, error } = await supabase
     .from("summaries")
     .select("*, quizzes(id)")
     .eq("id", id)
     .single()
+
+  if (error) throw error
+
+  return data
 }
 
 export type InsertSummaryFields = Pick<Summary, 'description' | 'title'> & {
@@ -55,19 +58,19 @@ export type InsertSummaryFields = Pick<Summary, 'description' | 'title'> & {
 
 export async function insertSummary(fields: InsertSummaryFields) {
 
-  const userId = await getUserIdAsync({ throwOnError: true })
+  const userId = await getUserIdAsync()
 
   const { data: summary, error: summaryError } = await supabase
     .from("summaries")
     .insert({
-      owner: userId!,
+      owner: userId,
       ...fields
     })
     .select()
     .single()
 
   if (summaryError || !summary) {
-    throw summaryError || new Error("an error has occured")
+    throw summaryError ?? new Error("an error has occured")
   }
 
   return summary
@@ -81,23 +84,31 @@ export async function updateSummary({
   id: string;
   fields: Partial<Summary>
 }) {
-  return await supabase
+  const { data, error } = await supabase
     .from("summaries")
     .update(fields)
     .eq("id", id)
     .select()
     .single()
+
+  if (error) throw error
+
+  return data
 }
 
 export async function deleteSummary(id: string) {
-  return await supabase.from("summaries")
+  const { error } = await supabase.from("summaries")
     .delete()
     .eq("id", id)
+
+  if (error) throw error
 }
 
 export async function markSummaryError(id: string) {
-  return await supabase
+  const { error } = await supabase
     .from("summaries")
     .update({ status: "error" })
     .eq("id", id)
+
+  if (error) throw error
 }

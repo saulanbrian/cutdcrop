@@ -13,7 +13,7 @@ export async function uploadCover({
   summaryTitle
 }: UploadCoverProps) {
 
-  const userId = await getUserIdAsync({ throwOnError: true })
+  const userId = await getUserIdAsync()
   const formattedSummaryTitle = summaryTitle.split(' ').join('-').toLowerCase()
   const path = `${userId}/${formattedSummaryTitle}/cover/${coverName}`
 
@@ -36,7 +36,7 @@ export async function uploadDocument({
   documentTitle: string
 }) {
 
-  const userId = await getUserIdAsync({ throwOnError: true })
+  const userId = await getUserIdAsync()
   const formattedSummaryTitle = summaryTitle.split(' ').join('-').toLowerCase()
   const path = `${userId}/${formattedSummaryTitle}/document/${documentTitle}`
 

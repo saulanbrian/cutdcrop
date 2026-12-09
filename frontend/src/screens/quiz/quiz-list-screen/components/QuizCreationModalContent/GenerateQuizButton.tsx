@@ -1,4 +1,4 @@
-import useQueryUpdater from "@/src/api/hooks/use-query-updater";
+import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
 import { createQuiz } from "@/src/api/server/quiz";
 import { QuizListItem } from "@/src/api/types/quiz";
 import { Summary } from "@/src/api/types/summary";

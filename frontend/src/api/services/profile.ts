@@ -3,8 +3,7 @@ import { getUserIdAsync } from "./auth";
 
 export async function getProfile() {
 
-  const userId = await getUserIdAsync({ throwOnError: true })
-  if (!userId) throw new Error("No user logged In")
+  const userId = await getUserIdAsync()
 
   const { data, error: profileError } = await supabase
     .from("profiles")

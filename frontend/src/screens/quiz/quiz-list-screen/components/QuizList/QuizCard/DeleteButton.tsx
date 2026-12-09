@@ -4,7 +4,7 @@ import { useUnistyles } from "react-native-unistyles";
 import { FontAwesome } from "@expo/vector-icons";
 import { IconButton, ThemedAlert } from "@/src/components/ui";
 import { deleteQuiz } from "@/src/api/services/quiz";
-import useQueryUpdater from "@/src/api/hooks/use-query-updater";
+import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
 import { Quiz } from "@/src/api/types/quiz";
 import { Summary } from "@/src/api/types/summary";
 import { useQuiz } from "@/src/context/quiz/QuizContext";
@@ -21,9 +21,7 @@ export const DeleteButton = () => {
     isPending
   } = useMutation({
     mutationFn: async () => {
-      const { data, error } = await deleteQuiz(id)
-      if (error) throw error
-      return data
+      await deleteQuiz(id)
     },
     onSuccess: () => {
       setAlertVisible(false)

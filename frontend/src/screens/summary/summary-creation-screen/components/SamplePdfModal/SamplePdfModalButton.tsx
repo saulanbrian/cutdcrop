@@ -16,13 +16,11 @@ function SamplePdfModalButton({ modalRef }: SamplePdfModalButtonProps) {
   useEffect(() => {
     (async () => {
       try {
-        const userId = await getUserIdAsync({
-          throwOnError: true
-        })
+        const userId = await getUserIdAsync()
         const { count, error } = await supabase
           .from("summaries")
           .select("id", { count: "exact", head: true })
-          .eq("owner", userId!)
+          .eq("owner", userId)
         if (error) throw error
         setHasSummary((count ?? 0) > 0)
       } catch {

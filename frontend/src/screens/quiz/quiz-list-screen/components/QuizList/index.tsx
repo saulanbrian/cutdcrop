@@ -1,5 +1,5 @@
 import { useGetInfiniteQuiz } from "@/src/api/queries/quiz";
-import { mapInfiniteDataResult } from "@/src/api/utils/map-infinite-data-result";
+import { mapInfiniteDataResult } from "@/src/api/hooks/use-query-updater";
 import { EmptyQueryScreen } from "@/src/components/ui";
 import { QuizStackParamList } from "@/src/navigation/quiz/types";
 import { RouteProp, useRoute } from "@react-navigation/native";

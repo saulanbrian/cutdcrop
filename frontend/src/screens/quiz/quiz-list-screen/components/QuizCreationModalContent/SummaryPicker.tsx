@@ -1,6 +1,6 @@
 import { Summary } from "@/src/api/types/summary";
 import { useGetSummaries } from "@/src/api/queries/summary";
-import { mapInfiniteDataResult } from "@/src/api/utils/map-infinite-data-result";
+import { mapInfiniteDataResult } from "@/src/api/hooks/use-query-updater";
 import { LoadingScreen, PressableScale, ThemedText, ThemedView } from "@/src/components/ui";
 import { SummaryCardBase } from "@/src/components/summary/SummaryCard";
 import SummaryList from "@/src/components/summary/SummaryList";

@@ -20,14 +20,13 @@ function RetryButton({
   const { id, status } = useSummary()
 
   const handleRetry = useCallback(async () => {
-    const { data, error } = await updateSummary({
+    const summary = await updateSummary({
       id,
       fields: {
         status: "pending"
       }
     })
-    if (error) throw error
-    requestSummary(data.id)
+    requestSummary(summary.id).catch(() => {})
     modalDismissFn()
   }, [id, modalDismissFn])
 

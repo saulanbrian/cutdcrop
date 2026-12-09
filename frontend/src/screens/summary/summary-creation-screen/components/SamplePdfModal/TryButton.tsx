@@ -1,5 +1,5 @@
 import { ActionButton, TransparentModalViewRef } from "@/src/components/ui";
-import useQueryUpdater from "@/src/api/hooks/use-query-updater";
+import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
 import { getUserIdAsync } from "@/src/api/services/auth";
 import { requestSummary } from "@/src/api/server/summary";
 import { Summary } from "@/src/api/types/summary";
@@ -20,11 +20,11 @@ const TryButton = ({ modalRef }: TryButtonProps) => {
 
   const { status, mutate } = useMutation<Summary>({
     mutationFn: async () => {
-      const userId = await getUserIdAsync({ throwOnError: true })
+      const userId = await getUserIdAsync()
       const { data, error } = await supabase
         .from("summaries")
         .insert({
-          owner: userId!,
+          owner: userId,
           document_url: "sample.pdf",
           title: "sample pdf",
         })
@@ -55,8 +55,9 @@ const TryButton = ({ modalRef }: TryButtonProps) => {
   })
 
   const requestForSummary = useCallback(async (id: string) => {
-    const data = await requestSummary(id)
-    if (!data) {
+    try {
+      await requestSummary(id)
+    } catch {
       updateDataFromInfiniteQuery({
         id,
         queryKey: ["summaries"],

@@ -10,11 +10,10 @@ export async function getQuizzes({
 }: {
   page: number;
 }): Promise<PageResult<QuizListItem>> {
-  const userId = await getUserIdAsync({ throwOnError: true });
-  if (!userId) throw new Error("No user logged in");
+  const userId = await getUserIdAsync();
 
   const from_ = (page - 1) * pageLimit;
-  const to_ = page + pageLimit;
+  const to_ = from_ + pageLimit;
 
   const { data: quizzes, error } = await supabase
     .from("quizzes")
@@ -28,8 +27,10 @@ export async function getQuizzes({
 
   const hasNextPage = quizzes.length > pageLimit;
 
+  const results = hasNextPage ? quizzes.slice(0, pageLimit) : quizzes;
+
   return {
-    results: quizzes.map(({ summaries, questions, responses, ...q }) => ({
+    results: results.map(({ summaries, questions, responses, ...q }) => ({
       ...q,
       summaryTitle: summaries.title,
       questionCount: questions?.[0]?.count ?? 0,
@@ -49,7 +50,7 @@ function latestResponseScore(
 }
 
 export async function getQuiz(id: string) {
-  return supabase
+  const { data, error } = await supabase
     .from("quizzes")
     .select(
       "*,summaries(title),questions(id,quiz_id,text,type,position,options(id,question_id,value,is_correct))",
@@ -57,13 +58,16 @@ export async function getQuiz(id: string) {
     .eq("id", id)
     .order("position", { foreignTable: "questions" })
     .single();
+
+  if (error) throw error;
+
+  return data;
 }
 
 export async function getLatestResponse(quizId: string) {
-  const userId = await getUserIdAsync({ throwOnError: true });
-  if (!userId) throw new Error("No user logged in");
+  const userId = await getUserIdAsync();
 
-  return supabase
+  const { data, error } = await supabase
     .from("responses")
     .select("id, quiz_id, user_id, score, submitted_at, answers(id, option_id)")
     .eq("quiz_id", quizId)
@@ -71,6 +75,10 @@ export async function getLatestResponse(quizId: string) {
     .order("submitted_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+
+  if (error) throw error;
+
+  return data;
 }
 
 export async function submitResponse({
@@ -82,19 +90,27 @@ export async function submitResponse({
   optionIds: string[];
   score: number;
 }) {
-  return supabase.rpc("submit_quiz_response", {
+  const { data, error } = await supabase.rpc("submit_quiz_response", {
     p_quiz_id: quizId,
     p_option_ids: optionIds,
     p_score: score,
   });
+
+  if (error) throw error;
+
+  return data;
 }
 
 export async function getQuizBySummaryId(summaryId: string) {
-  return await supabase
+  const { data, error } = await supabase
     .from("quizzes")
     .select("*,summaries(title)")
     .eq("ref", summaryId)
     .single();
+
+  if (error) throw error;
+
+  return data;
 }
 
 export async function updateQuiz({
@@ -104,14 +120,20 @@ export async function updateQuiz({
   id: string;
   updateFields: Partial<Omit<Quiz, "id">>;
 }) {
-  return await supabase
+  const { data, error } = await supabase
     .from("quizzes")
     .update(updateFields)
     .eq("id", id)
     .select()
     .single();
+
+  if (error) throw error;
+
+  return data;
 }
 
 export async function deleteQuiz(id: string) {
-  return await supabase.from("quizzes").delete().eq("id", id);
+  const { error } = await supabase.from("quizzes").delete().eq("id", id);
+
+  if (error) throw error;
 }

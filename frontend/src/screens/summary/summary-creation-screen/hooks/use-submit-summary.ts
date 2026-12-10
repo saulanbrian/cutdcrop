@@ -1,8 +1,7 @@
-import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
+import { useSummaryCache } from "@/src/api/cache/summary";
 import { requestSummary } from "@/src/api/server/summary";
 import { insertSummary } from "@/src/api/services/summary";
 import { uploadCover, uploadDocument } from "@/src/api/storage/summary_bucket";
-import { Summary } from "@/src/api/types/summary";
 import { SummaryStackParamList } from "@/src/navigation/summary/types";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { useMutation } from "@tanstack/react-query";
@@ -25,8 +24,7 @@ export function useSubmitSummary({
   document,
 }: UseSubmitSummaryArgs) {
   const navigation = useNavigation<NavigationProp<SummaryStackParamList>>();
-  const { insertIntoInfiniteQuery, updateDataFromInfiniteQuery } =
-    useQueryUpdater<Summary>();
+  const summaryCache = useSummaryCache();
 
   const { status, mutate } = useMutation({
     mutationFn: async () => {
@@ -66,13 +64,7 @@ export function useSubmitSummary({
         cover_url: coverUrl,
       });
 
-      insertIntoInfiniteQuery({
-        newData: {
-          ...data,
-          quizId: null,
-        },
-        queryKey: ["summaries"],
-      });
+      summaryCache.insert(data);
       requestForSummary(data.id);
 
       return data;
@@ -109,16 +101,10 @@ export function useSubmitSummary({
       try {
         await requestSummary(id);
       } catch {
-        updateDataFromInfiniteQuery({
-          id,
-          queryKey: ["summaries"],
-          updateFields: {
-            status: "error",
-          },
-        });
+        summaryCache.markError(id);
       }
     },
-    [updateDataFromInfiniteQuery],
+    [summaryCache],
   );
 
   return { status, handleSubmit };

@@ -1,23 +1,26 @@
-import { useEffect, useRef } from "react";
-import { supabase } from "@/supabase/client";
-import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
+import { useEffect, useRef } from "react"
+import { supabase } from "@/supabase/client"
 
-type RealtimeQuerySyncProps = {
-  table: string
-  queryKey: string[]
-  insert?: boolean
+type RealtimeRow = Record<string, unknown>
+
+export type RealtimeHandlers<Row extends RealtimeRow = RealtimeRow> = {
+  insert?: (row: Row) => void
+  update?: (row: Row) => void
+  remove: (id: string) => void
 }
 
-export function useRealtimeQuerySync<T extends { id: string }>({
-  table,
-  queryKey,
-  insert = true,
-}: RealtimeQuerySyncProps) {
-  const updater = useQueryUpdater<T>()
-  const syncRef = useRef({ updater, queryKey })
+type RealtimeQuerySyncProps<Row extends RealtimeRow> = {
+  table: string
+  handlers: RealtimeHandlers<Row>
+}
+
+export function useRealtimeQuerySync<
+  Row extends RealtimeRow = RealtimeRow,
+>({ table, handlers }: RealtimeQuerySyncProps<Row>) {
+  const handlersRef = useRef<RealtimeHandlers<Row>>(handlers)
 
   useEffect(() => {
-    syncRef.current = { updater, queryKey }
+    handlersRef.current = handlers
   })
 
   useEffect(() => {
@@ -27,30 +30,20 @@ export function useRealtimeQuerySync<T extends { id: string }>({
         "postgres_changes",
         { event: "*", schema: "public", table },
         ({ eventType, new: newRow, old: oldRow }) => {
-          const sync = syncRef.current
+          const current = handlersRef.current
+          const row = newRow as Row
 
           switch (eventType) {
             case "INSERT":
-              if (!insert) break
-              sync.updater.insertIntoInfiniteQuery({
-                newData: newRow as T,
-                queryKey: sync.queryKey,
-              })
+              current.insert?.(row)
               break
 
             case "UPDATE":
-              sync.updater.updateDataFromInfiniteQuery({
-                id: (newRow as T).id,
-                updateFields: newRow as Partial<T>,
-                queryKey: sync.queryKey,
-              })
+              current.update?.(row)
               break
 
             case "DELETE":
-              sync.updater.removeDataFromInfiniteQuery({
-                id: (oldRow as T).id,
-                queryKey: sync.queryKey,
-              })
+              current.remove(String((oldRow as RealtimeRow).id))
               break
           }
         },
@@ -60,5 +53,5 @@ export function useRealtimeQuerySync<T extends { id: string }>({
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [table, insert])
+  }, [table])
 }

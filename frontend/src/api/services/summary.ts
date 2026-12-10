@@ -1,7 +1,8 @@
 import { supabase } from "@/supabase/client";
-import { Summary } from "@/src/api/types/summary";
+import { InsertSummaryFields, Summary } from "@/src/api/types/summary";
 import { getUserIdAsync } from "./auth";
 import { PageResult } from "@/src/api/types/page-result";
+import { toSummary } from "@/src/api/mappers/summary";
 
 const pageLimit = 10
 
@@ -31,15 +32,12 @@ export async function getSummaries({
   const summaries = hasNextPage ? data.slice(0, pageLimit) : data
 
   return {
-    results: summaries.map(summary => ({
-      ...summary,
-      quizId: summary.quizzes?.id ?? null
-    })),
+    results: summaries.map(toSummary),
     next: hasNextPage ? page + 1 : undefined,
   }
 }
 
-export async function getSummary(id: string) {
+export async function getSummary(id: string): Promise<Summary> {
   const { data, error } = await supabase
     .from("summaries")
     .select("*, quizzes(id)")
@@ -48,15 +46,10 @@ export async function getSummary(id: string) {
 
   if (error) throw error
 
-  return data
+  return toSummary(data)
 }
 
-export type InsertSummaryFields = Pick<Summary, 'description' | 'title'> & {
-  document_url: string;
-  cover_url: string | null;
-}
-
-export async function insertSummary(fields: InsertSummaryFields) {
+export async function insertSummary(fields: InsertSummaryFields): Promise<Summary> {
 
   const userId = await getUserIdAsync()
 
@@ -73,7 +66,7 @@ export async function insertSummary(fields: InsertSummaryFields) {
     throw summaryError ?? new Error("an error has occured")
   }
 
-  return summary
+  return toSummary(summary)
 
 }
 
@@ -83,7 +76,7 @@ export async function updateSummary({
 }: {
   id: string;
   fields: Partial<Summary>
-}) {
+}): Promise<Summary> {
   const { data, error } = await supabase
     .from("summaries")
     .update(fields)
@@ -93,7 +86,7 @@ export async function updateSummary({
 
   if (error) throw error
 
-  return data
+  return toSummary(data)
 }
 
 export async function deleteSummary(id: string) {

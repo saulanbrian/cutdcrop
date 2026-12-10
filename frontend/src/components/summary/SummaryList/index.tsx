@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useGetSummaries } from "@/src/api/queries/summary";
 import { Summary } from "@/src/api/types/summary";
-import { mapInfiniteDataResult } from "@/src/api/hooks/use-query-updater";
+import { mapInfiniteDataResult } from "@/src/api/cache/infinite-data";
 import { EmptyQueryScreen } from "@/src/components/ui";
 import SummaryCard from "@/src/components/summary/SummaryCard";
 

@@ -1,12 +1,11 @@
 import { ActionButton, TransparentModalViewRef } from "@/src/components/ui";
-import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
-import { getUserIdAsync } from "@/src/api/services/auth";
+import { useSummaryCache } from "@/src/api/cache/summary";
+import { insertSummary } from "@/src/api/services/summary";
 import { requestSummary } from "@/src/api/server/summary";
 import { Summary } from "@/src/api/types/summary";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
 import { RefObject, useCallback } from "react";
-import { supabase } from "@/supabase/client";
 import Toast from "react-native-toast-message";
 
 type TryButtonProps = {
@@ -15,32 +14,19 @@ type TryButtonProps = {
 
 const TryButton = ({ modalRef }: TryButtonProps) => {
 
-  const { insertIntoInfiniteQuery, updateDataFromInfiniteQuery } = useQueryUpdater<Summary>()
+  const summaryCache = useSummaryCache()
   const navigation = useNavigation()
 
   const { status, mutate } = useMutation<Summary>({
-    mutationFn: async () => {
-      const userId = await getUserIdAsync()
-      const { data, error } = await supabase
-        .from("summaries")
-        .insert({
-          owner: userId,
-          document_url: "sample.pdf",
-          title: "sample pdf",
-        })
-        .select("*,quizzes(id)")
-        .single()
-      if (error || !data) throw error
-      return {
-        ...data,
-        quizId: data.quizzes?.id ?? null
-      }
-    },
+    mutationFn: async () =>
+      await insertSummary({
+        description: null,
+        title: "sample pdf",
+        document_url: "sample.pdf",
+        cover_url: null,
+      }),
     onSuccess: summary => {
-      insertIntoInfiniteQuery({
-        newData: summary,
-        queryKey: ["summaries"]
-      })
+      summaryCache.insert(summary)
       requestForSummary(summary.id)
       modalRef.current?.toggle()
       navigation.goBack()
@@ -58,15 +44,9 @@ const TryButton = ({ modalRef }: TryButtonProps) => {
     try {
       await requestSummary(id)
     } catch {
-      updateDataFromInfiniteQuery({
-        id,
-        queryKey: ["summaries"],
-        updateFields: {
-          status: "error"
-        }
-      })
+      summaryCache.markError(id)
     }
-  }, [updateDataFromInfiniteQuery])
+  }, [summaryCache])
 
   return <ActionButton
     onPress={() => mutate()}

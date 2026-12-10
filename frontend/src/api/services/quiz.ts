@@ -1,7 +1,12 @@
 import { supabase } from "@/supabase/client";
-import { Quiz, QuizListItem } from "@/src/api/types/quiz";
+import { Quiz, QuizListItem, QuizWithQuestions } from "@/src/api/types/quiz";
 import { PageResult } from "@/src/api/types/page-result";
 import { getUserIdAsync } from "./auth";
+import {
+  toQuiz,
+  toQuizListItem,
+  toQuizWithQuestions,
+} from "@/src/api/mappers/quiz";
 
 const pageLimit = 10;
 
@@ -30,26 +35,12 @@ export async function getQuizzes({
   const results = hasNextPage ? quizzes.slice(0, pageLimit) : quizzes;
 
   return {
-    results: results.map(({ summaries, questions, responses, ...q }) => ({
-      ...q,
-      summaryTitle: summaries.title,
-      questionCount: questions?.[0]?.count ?? 0,
-      // score = latest attempt's score; null when never attempted.
-      score: latestResponseScore(responses ?? []),
-    })),
+    results: results.map(toQuizListItem),
     next: hasNextPage ? page + 1 : undefined,
   };
 }
 
-function latestResponseScore(
-  responses: { score: number; submitted_at: string }[],
-): number | null {
-  if (responses.length === 0) return null;
-  return responses.reduce((a, b) => (a.submitted_at >= b.submitted_at ? a : b))
-    .score;
-}
-
-export async function getQuiz(id: string) {
+export async function getQuiz(id: string): Promise<QuizWithQuestions> {
   const { data, error } = await supabase
     .from("quizzes")
     .select(
@@ -61,7 +52,7 @@ export async function getQuiz(id: string) {
 
   if (error) throw error;
 
-  return data;
+  return toQuizWithQuestions(data);
 }
 
 export async function getLatestResponse(quizId: string) {
@@ -101,7 +92,9 @@ export async function submitResponse({
   return data;
 }
 
-export async function getQuizBySummaryId(summaryId: string) {
+export async function getQuizBySummaryId(
+  summaryId: string,
+): Promise<Quiz> {
   const { data, error } = await supabase
     .from("quizzes")
     .select("*,summaries(title)")
@@ -110,7 +103,7 @@ export async function getQuizBySummaryId(summaryId: string) {
 
   if (error) throw error;
 
-  return data;
+  return toQuiz(data);
 }
 
 export async function updateQuiz({

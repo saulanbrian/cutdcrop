@@ -2,6 +2,24 @@
 
 Rules established for this repo. The frontend conventions are below; the backend (`backend/`, FastAPI) follows `backend/AGENTS.md` — do not infer frontend rules onto it, or vice versa.
 
+## Skills (read at the start of every session)
+
+These skills live in `.agents/skills/` (repo root) and are pinned by `skills-lock.json`. Read the `SKILL.md` of each skill below before you work on the frontend. Read a skill's `references/` files only when its `SKILL.md` sends you there.
+
+| Skill (`SKILL.md`) | Read it when |
+| --- | --- |
+| `.agents/skills/expo-native-ui/SKILL.md` | Always: Expo/React Native screen layout, styling, semantic colors, native controls, navigation/header rules, scroll/safe-area rules, library choices. References: `controls`, `icons`, `media`, `storage`, `gradients`, `visual-effects`, `webgpu-three`. |
+| `.agents/skills/expo-ui/SKILL.md` | Always: before you pick any sheet, picker, slider, toggle, menu, grouped list or form section — `@expo/ui` comes first, RN built-ins after. References: `universal`, `drop-in-replacements`, `swift-ui`, `jetpack-compose`. |
+| `.agents/skills/expo-design-system/SKILL.md` | Always: when you touch tokens/theme, reusable components, or need to keep screens consistent. The repo theme is `frontend/src/theme/` + `unistyles.ts`, so extend that, not the skill's example layout. References: `audit`, `native-slop`. |
+| `.agents/skills/expo-animation/SKILL.md` | Any motion, gesture, sheet, press feedback, haptics, keyboard-following UI or stutter fix. Repo-specific: press feedback is `PressableScale`; motion values come from `theme.motion`. Also read `RECIPES.md` when a recipe matches. |
+| `.agents/skills/improve-codebase-architecture/SKILL.md` | A request to find architectural improvements or deepen modules. Also read `HTML-REPORT.md` when writing the report. |
+| `.agents/skills/thermo-nuclear-code-quality-review/SKILL.md` | A request for a strict maintainability/code-quality review (1k-line rule, spaghetti branches, code-judo restructures). |
+| `.agents/skills/codebase-design/SKILL.md` | Designing or reshaping any interface/module: deep vs shallow, seam, adapter, deletion test, testability. Read `DEEPENING.md` / `DESIGN-IT-TWICE.md` when deepening a cluster or comparing interface options. |
+| `.agents/skills/domain-modeling/SKILL.md` | No `GLOSSARY.md` exists yet in this repo. Read it when a domain term gets settled or a hard-to-reverse decision appears; then it writes `GLOSSARY.md` and `docs/adr/`. |
+| `.agents/skills/grilling/SKILL.md` | A plan or design needs stress-testing before we build: one round of numbered questions at a time, each with my recommended answer. |
+
+Where a skill and this file disagree, this file wins (for example theme tokens, file naming, layer boundaries).
+
 ## Frontend (`frontend/`)
 
 ### `src/api/` structure
@@ -17,18 +35,25 @@ src/api/
 │   ├── quiz.ts
 │   ├── profile.ts
 │   └── auth.ts             # session helper (getUserIdAsync) — exception, not a table
+├── mappers/                # pure row → view-model functions, one file per table (summary.ts, quiz.ts)
 ├── storage/                # one file per Supabase STORAGE BUCKET
 │   └── summary_bucket.ts   # only functions that call supabase.storage
 ├── queries/                # react-query hooks — the layer screens/components should call; filenames also singular (summary.ts, quiz.ts, profile.ts)
-├── hooks/  types/  utils/
+├── cache/                  # cache edits + realtime link; filenames singular (summary.ts, quiz.ts), plus keys.ts
+├── hooks/  types/
 ```
 
 - **Table names are authoritative** (plural, as in the DB). Confirm from `frontend/supabase/migrations/` or `frontend/supabase/types/supabase.data.types.ts` before naming a file (tables: `profiles`, `summaries`, `quizzes`; bucket: `summary_bucket`). **Filenames take the singular** of the table across `api/` (`summaries` → `services/summary.ts`, `queries/summary.ts`), consistent with `server/` and `types/`.
 - **Layer dependencies** (no cycles):
   - `queries` → `services` | `storage` | `server`
+  - `services` → `mappers` (to turn a row into its view model)
+  - `cache` → `mappers` | `hooks` (the realtime channel hook)
+  - `mappers` → `types` only (✗ `services`, ✗ supabase, ✗ React)
   - `server` → `services` only, for the error-status fallback (`markSummaryError`)
-  - `services` ✗ `storage` ✗ `server`
+  - `services` ✗ `storage` ✗ `server` ✗ `queries` ✗ `cache`
 - **Named exports only** in `src/api/` — no default exports.
+- **Types hold shapes, mappers hold conversions.** `src/api/types/` declares the table shapes: the raw `*Row`, the joined select shapes (`*RowWithQuiz`, `*RowWithSummary`, …) and the view models (`Summary`, `Quiz`, `QuizListItem`). `src/api/mappers/` turns a row into its view model. `services/` only calls supabase: no type declarations and no mapper functions inside it. `cache/` declares no types.
+- **Cache edits go through `cache/`**: screens and components call `useSummaryCache` / `useQuizCache` / `useSummaryRealtimeSync` / `useQuizRealtimeSync`; raw `queryClient.setQueryData` stays inside `cache/`. `cache/keys.ts` owns the query keys. A cross-list rule (a summary and its quiz move together) lives in the cache hook that owns the delete, with a comment saying so.
 - Supabase fallback writes belong in `services/` (`markSummaryError(id)`), never inline in `server/` request functions.
 
 ### Naming

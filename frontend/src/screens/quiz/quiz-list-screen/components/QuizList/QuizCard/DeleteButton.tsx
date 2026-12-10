@@ -4,9 +4,7 @@ import { useUnistyles } from "react-native-unistyles";
 import { FontAwesome } from "@expo/vector-icons";
 import { IconButton, ThemedAlert } from "@/src/components/ui";
 import { deleteQuiz } from "@/src/api/services/quiz";
-import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
-import { Quiz } from "@/src/api/types/quiz";
-import { Summary } from "@/src/api/types/summary";
+import { useQuizCache } from "@/src/api/cache/quiz";
 import { useQuiz } from "@/src/context/quiz/QuizContext";
 
 export const DeleteButton = () => {
@@ -14,7 +12,7 @@ export const DeleteButton = () => {
   const { theme } = useUnistyles()
   const { id, ref: summaryId } = useQuiz()
   const [alertVisible, setAlertVisible] = useState(false)
-  const { removeDataFromInfiniteQuery, updateDataFromInfiniteQuery } = useQueryUpdater<Quiz | Summary>()
+  const quizCache = useQuizCache()
 
   const {
     mutate,
@@ -25,14 +23,7 @@ export const DeleteButton = () => {
     },
     onSuccess: () => {
       setAlertVisible(false)
-      removeDataFromInfiniteQuery({ id, queryKey: ["quizzes"] })
-      updateDataFromInfiniteQuery({
-        id: summaryId,
-        queryKey: ["summaries"],
-        updateFields: {
-          quizId: null
-        }
-      })
+      quizCache.remove({ id, ref: summaryId })
     }
   })
 

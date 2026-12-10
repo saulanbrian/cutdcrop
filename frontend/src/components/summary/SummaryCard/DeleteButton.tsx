@@ -5,10 +5,8 @@ import { ThemedAlert, ThemedText } from "@/src/components/ui";
 import { useUnistyles } from "react-native-unistyles";
 import { deleteSummary } from "@/src/api/services/summary";
 import { useSummary } from "@/src/context/summary/SummaryContext";
-import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
+import { useSummaryCache } from "@/src/api/cache/summary";
 import { useMutation } from "@tanstack/react-query";
-import { Summary } from "@/src/api/types/summary";
-import { Quiz } from "@/src/api/types/quiz";
 import { supabase } from "@/supabase/client";
 
 
@@ -21,7 +19,7 @@ function DeleteButton({ modalDismissFn }: DeleteButtonProps) {
   const [alertVisible, setAlertVisible] = useState(false)
   const { theme } = useUnistyles()
   const { id, quizId, cover_url, document_url } = useSummary()
-  const { removeDataFromInfiniteQuery } = useQueryUpdater<Quiz | Summary>()
+  const summaryCache = useSummaryCache()
 
   const {
     mutate,
@@ -31,16 +29,7 @@ function DeleteButton({ modalDismissFn }: DeleteButtonProps) {
       await deleteSummary(id)
     },
     onSuccess: () => {
-      removeDataFromInfiniteQuery({
-        id,
-        queryKey: ["summaries"]
-      })
-      if (quizId) {
-        removeDataFromInfiniteQuery({
-          id: quizId,
-          queryKey: ["quizzes"]
-        })
-      }
+      summaryCache.remove({ id, quizId })
       setAlertVisible(false)
       modalDismissFn()
       const urls = [document_url]

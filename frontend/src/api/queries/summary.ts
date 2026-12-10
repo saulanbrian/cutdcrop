@@ -2,10 +2,11 @@ import { useSuspenseInfiniteQuery, useSuspenseQuery } from "@tanstack/react-quer
 import { getSummaries, getSummary } from "@/src/api/services/summary"
 import { Summary } from "@/src/api/types/summary"
 import { PageResult } from "@/src/api/types/page-result"
+import { summariesKey } from "@/src/api/cache/keys"
 
 export const useGetSummaries = () => {
   return useSuspenseInfiniteQuery<PageResult<Summary>>({
-    queryKey: ["summaries"],
+    queryKey: summariesKey,
     queryFn: async ({ pageParam }) => {
       const data = await getSummaries({
         page: pageParam as number
@@ -21,12 +22,6 @@ export const useGetSummaries = () => {
 export const useGetSummary = (id: string) => {
   return useSuspenseQuery<Summary>({
     queryKey: ["summary", id],
-    queryFn: async () => {
-      const summary = await getSummary(id)
-      return {
-        ...summary,
-        quizId: summary.quizzes?.id ?? null
-      }
-    },
+    queryFn: async () => await getSummary(id),
   })
 }

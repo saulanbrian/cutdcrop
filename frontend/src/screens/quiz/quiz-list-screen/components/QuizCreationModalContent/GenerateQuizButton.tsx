@@ -1,4 +1,4 @@
-import { useQueryUpdater } from "@/src/api/hooks/use-query-updater";
+import { useQuizCache } from "@/src/api/cache/quiz";
 import { createQuiz } from "@/src/api/server/quiz";
 import { QuizListItem } from "@/src/api/types/quiz";
 import { Summary } from "@/src/api/types/summary";
@@ -18,7 +18,7 @@ function GenerateQuizButton({
   ...props
 }: GenerateQuizButtonProps) {
 
-  const { insertIntoInfiniteQuery } = useQueryUpdater<QuizListItem>()
+  const quizCache = useQuizCache()
 
   const { status, mutate } = useMutation<QuizListItem>({
     mutationFn: async () => {
@@ -45,7 +45,7 @@ function GenerateQuizButton({
       })
     },
     onSuccess: (quiz) => {
-      insertIntoInfiniteQuery({ newData: quiz, queryKey: ["quizzes"] })
+      quizCache.insert(quiz)
     },
     onSettled
   })

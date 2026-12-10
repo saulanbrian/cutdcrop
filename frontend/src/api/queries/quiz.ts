@@ -6,10 +6,11 @@ import {
 import { PageResult } from "@/src/api/types/page-result";
 import { Quiz, QuizListItem, QuizWithQuestions, ResponseWithAnswers } from "@/src/api/types/quiz";
 import { getLatestResponse, getQuizzes, getQuiz, getQuizBySummaryId } from "@/src/api/services/quiz";
+import { quizzesKey } from "@/src/api/cache/keys";
 
 export const useGetInfiniteQuiz = () => {
   return useSuspenseInfiniteQuery<PageResult<QuizListItem>>({
-    queryKey: ["quizzes"],
+    queryKey: quizzesKey,
     queryFn: async ({ pageParam: page }) => {
       const data = await getQuizzes({ page: page as number });
       return data;
@@ -29,29 +30,14 @@ export const useGetInfiniteQuiz = () => {
 export const useGetQuizBySummaryId = (summaryId: string) => {
   return useQuery<Quiz>({
     queryKey: ["summary", summaryId, "quiz"],
-    queryFn: async () => {
-      const data = await getQuizBySummaryId(summaryId);
-      return {
-        ...data,
-        content: data.content as Quiz["content"],
-        summaryTitle: data.summaries.title,
-      };
-    },
+    queryFn: async () => await getQuizBySummaryId(summaryId),
   });
 };
 
 export const useGetQuiz = (id: string) => {
   return useSuspenseQuery<QuizWithQuestions>({
     queryKey: ["quiz", id],
-    queryFn: async () => {
-      const data = await getQuiz(id);
-      const { content, summaries, ...quiz } = data;
-      return {
-        ...quiz,
-        questions: data.questions,
-        summaryTitle: summaries.title,
-      };
-    },
+    queryFn: async () => await getQuiz(id),
   });
 };
 

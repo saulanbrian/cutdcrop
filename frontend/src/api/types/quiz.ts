@@ -16,9 +16,24 @@ export type Question = {
   choices: QuestionOption[];
 };
 
-type Q = Database["public"]["Tables"]["quizzes"]["Row"];
+export type QuizRow = Database["public"]["Tables"]["quizzes"]["Row"];
 
-export type Quiz = Omit<Q, "content"> & {
+export type QuizRowWithSummary = QuizRow & {
+  summaries: { title: string }
+};
+
+export type QuizWithQuestionsRow = QuizRow & {
+  summaries: { title: string }
+  questions: (QuestionRow & { options: OptionRow[] })[]
+};
+
+export type QuizListRow = QuizRow & {
+  summaries: { owner: string; title: string }
+  questions: { count: number }[]
+  responses: { score: number; submitted_at: string }[]
+};
+
+export type Quiz = Omit<QuizRow, "content"> & {
   content: {
     questions: Question[];
   } | null;
@@ -41,7 +56,7 @@ export type QuestionWithOptions = QuestionRow & {
   options: OptionRow[];
 };
 
-export type QuizWithQuestions = Omit<Q, "content"> & {
+export type QuizWithQuestions = Omit<QuizRow, "content"> & {
   questions: QuestionWithOptions[];
   summaryTitle: string;
 };
@@ -51,7 +66,7 @@ export type QuizWithQuestions = Omit<Q, "content"> & {
 // from the latest responses row (quizzes.score was dropped). No `content` key —
 // the list contract must not pretend the JSONB blob exists.
 
-export type QuizListItem = Omit<Q, "content"> & {
+export type QuizListItem = Omit<QuizRow, "content"> & {
   summaryTitle: string;
   questionCount: number;
   score: number | null;

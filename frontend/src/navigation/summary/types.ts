@@ -4,6 +4,7 @@ export type SummaryStackParamList = {
   SummaryList: undefined;
   SummaryDetail: { id: string };
   SummaryCreation: undefined;
+  CreationSuccess: undefined;
   SummaryPdfView: { summaryId: string }
 }
 

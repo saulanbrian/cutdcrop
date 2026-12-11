@@ -12,6 +12,11 @@ These skills live in `.agents/skills/` (repo root) and are pinned by `skills-loc
 | `.agents/skills/expo-ui/SKILL.md` | Always: before you pick any sheet, picker, slider, toggle, menu, grouped list or form section — `@expo/ui` comes first, RN built-ins after. References: `universal`, `drop-in-replacements`, `swift-ui`, `jetpack-compose`. |
 | `.agents/skills/expo-design-system/SKILL.md` | Always: when you touch tokens/theme, reusable components, or need to keep screens consistent. The repo theme is `frontend/src/theme/` + `unistyles.ts`, so extend that, not the skill's example layout. References: `audit`, `native-slop`. |
 | `.agents/skills/expo-animation/SKILL.md` | Any motion, gesture, sheet, press feedback, haptics, keyboard-following UI or stutter fix. Repo-specific: press feedback is `PressableScale`; motion values come from `theme.motion`. Also read `RECIPES.md` when a recipe matches. |
+| `.agents/skills/review-animations/SKILL.md` | Reviewing motion in a diff (default to flagging). Its rules are web-first: read `prefers-reduced-motion` as `useReducedMotion`, a CSS transition as a Reanimated CSS transition, and `transform-origin` as the native sheet/menu. Follow `expo-animation` for the mechanism. References: `STANDARDS`. |
+| `.agents/skills/improve-animations/SKILL.md` | A request to audit all the motion in the app and plan fixes (read-only; it writes plans under `plans/`). References: `AUDIT`, `PLAN-TEMPLATE`. |
+| `.agents/skills/find-animation-opportunities/SKILL.md` | A request for places that should animate, and which should not. |
+| `.agents/skills/remove-animations/SKILL.md` | A request to remove or tone down motion. |
+| `.agents/skills/choreograph/SKILL.md` | Coordinating several elements that move together: stagger, list entrance, view swap. References: `RECIPES`. |
 | `.agents/skills/improve-codebase-architecture/SKILL.md` | A request to find architectural improvements or deepen modules. Also read `HTML-REPORT.md` when writing the report. |
 | `.agents/skills/thermo-nuclear-code-quality-review/SKILL.md` | A request for a strict maintainability/code-quality review (1k-line rule, spaghetti branches, code-judo restructures). |
 | `.agents/skills/codebase-design/SKILL.md` | Designing or reshaping any interface/module: deep vs shallow, seam, adapter, deletion test, testability. Read `DEEPENING.md` / `DESIGN-IT-TWICE.md` when deepening a cluster or comparing interface options. |
@@ -19,6 +24,8 @@ These skills live in `.agents/skills/` (repo root) and are pinned by `skills-loc
 | `.agents/skills/grilling/SKILL.md` | A plan or design needs stress-testing before we build: one round of numbered questions at a time, each with my recommended answer. |
 
 Where a skill and this file disagree, this file wins (for example theme tokens, file naming, layer boundaries).
+
+The motion skills from `emilkowalski/skills` describe the web first. When one of them gives a CSS or Motion mechanism, use the Expo equivalent from `expo-animation`; `theme.motion` and `PressableScale` still win over the values and press surfaces they name. `animate-expo` and `animation-performance` are deliberately not installed: `expo-animation` is the newer Expo fork of `animate-expo`, and `animation-performance` covers web main-thread work that `expo-animation` already covers for the UI runtime.
 
 ## Frontend (`frontend/`)
 

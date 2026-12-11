@@ -8,6 +8,7 @@ import {
   TAB_BAR_HEIGHT,
   TAB_BAR_ROOT_ROUTES,
 } from "@/src/components/navigation";
+import type { TabBarAction } from "@/src/components/navigation";
 import { useQuizRealtimeSync } from "@/src/api/cache/quiz";
 import { useSummaryRealtimeSync } from "@/src/api/cache/summary";
 import QuizStackNavigator from "./quiz";
@@ -26,6 +27,12 @@ const TAB_ICONS: Record<keyof MainTabParamList, TabIcon> = {
   Quiz: { focused: "help-circle", idle: "help-circle-outline" },
 };
 
+/** Create action beside the bar — one per tab, since each tab makes its own item. */
+const TAB_ACTIONS: Record<keyof MainTabParamList, TabBarAction> = {
+  Summary: { label: "Summarize", icon: "add", route: "SummaryCreation" },
+  Quiz: { label: "New quiz", icon: "sparkles", route: "QuizCreation" },
+};
+
 function MainTabNavigator() {
   useSummaryRealtimeSync();
   useQuizRealtimeSync();
@@ -38,7 +45,7 @@ function MainTabNavigator() {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <FloatingTabBar {...props} />}
+      tabBar={(props) => <FloatingTabBar {...props} actions={TAB_ACTIONS} />}
       screenOptions={({ route }) => {
         const focusedRouteName = getFocusedRouteNameFromRoute(route);
         const hideTabBar =

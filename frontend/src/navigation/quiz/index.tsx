@@ -4,7 +4,9 @@ import QuizListScreen from "@/src/screens/quiz/quiz-list-screen";
 import QuizPlayScreen from "@/src/screens/quiz/quiz-play-screen";
 import QuizSoundContextProvider from "@/src/context/quiz/QuizSoundProvider";
 import QuizResultScreen from "@/src/screens/quiz/quiz-result-screen";
+import QuizCreationScreen from "@/src/screens/quiz/quiz-creation-screen";
 import { MainHeader } from "@/src/components/navigation";
+import { CreationSuccessScreen } from "@/src/components/ui";
 import { useUnistyles } from "react-native-unistyles";
 
 const Stack = createNativeStackNavigator<QuizStackParamList>();
@@ -36,6 +38,22 @@ export default function QuizStackNavigator() {
             header: () => <MainHeader />,
           }}
         />
+        <Stack.Screen
+          name={"QuizCreation"}
+          component={QuizCreationScreen}
+          options={{ title: "New quiz" }}
+        />
+        <Stack.Screen
+          name={"CreationSuccess"}
+          options={{ headerShown: false }}
+        >
+          {({ navigation }) => (
+            <CreationSuccessScreen
+              kind="quiz"
+              onDone={() => navigation.popTo("QuizList")}
+            />
+          )}
+        </Stack.Screen>
         <Stack.Screen
           name={"QuizPlayScreen"}
           component={QuizPlayScreen}

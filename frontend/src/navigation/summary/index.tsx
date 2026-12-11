@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import SummaryCreationScreen from "@/src/screens/summary/summary-creation-screen";
 import SummaryPdfView from "@/src/screens/summary/summary-pdf-view";
 import { MainHeader } from "@/src/components/navigation";
+import { CreationSuccessScreen } from "@/src/components/ui";
 import { useUnistyles } from "react-native-unistyles";
 
 const Stack = createNativeStackNavigator<SummaryStackParamList>();
@@ -38,6 +39,17 @@ export default function SummaryStackNavigator() {
         component={SummaryCreationScreen}
         options={{ title: "New summary" }}
       />
+      <Stack.Screen
+        name={"CreationSuccess"}
+        options={{ headerShown: false }}
+      >
+        {({ navigation }) => (
+          <CreationSuccessScreen
+            kind="summary"
+            onDone={() => navigation.popTo("SummaryList")}
+          />
+        )}
+      </Stack.Screen>
       <Stack.Screen
         name={"SummaryDetail"}
         component={SummaryDetailScreen}

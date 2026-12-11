@@ -1,6 +1,5 @@
-import { ThemedText } from "@/src/components/ui";
+import { ThemedText, Avatar } from "@/src/components/ui";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { Image } from "expo-image"
 import { ActivityIndicator, View, ViewProps } from "react-native";
 import { useGetProfile } from "@/src/api/queries/profile";
 
@@ -19,11 +18,7 @@ function UserCard({
       style={[styles.container, style]}
       {...props}
     >
-      <Image
-        source={profile?.avatar_url ?? require("@/assets/images/new-icon.png")}
-        style={styles.image}
-        contentFit={"cover"}
-      />
+      <Avatar uri={profile?.avatar_url} size={theme.size.control.lg} />
       <ThemedText
         variant="title3"
         numberOfLines={1}
@@ -46,11 +41,6 @@ const styles = StyleSheet.create(theme => ({
   email: {
     flexShrink: 1,
   },
-  image: {
-    borderRadius: theme.radius.full,
-    height: theme.size.control.lg,
-    aspectRatio: 1
-  }
 }))
 
 export default UserCard

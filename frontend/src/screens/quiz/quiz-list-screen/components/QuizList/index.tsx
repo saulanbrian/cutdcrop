@@ -61,7 +61,8 @@ const EmptyComponent = ({ height }: { height: number }) => {
 const styles = StyleSheet.create((theme) => ({
   listContent: {
     paddingHorizontal: theme.space.lg,
-    paddingVertical: theme.space.md,
+    paddingTop: theme.space.md,
+    paddingBottom: theme.space.lg,
   },
   separator: {
     height: theme.space.md,

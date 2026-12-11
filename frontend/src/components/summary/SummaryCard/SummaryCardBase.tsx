@@ -6,6 +6,7 @@ import React, { useMemo } from "react";
 import { ThemedText, ThemedView } from "@/src/components/ui";
 import { useSummary } from "@/src/context/summary/SummaryContext";
 import { supabase } from "@/supabase/client";
+import { Ionicons } from "@expo/vector-icons";
 
 
 function SummaryCardBase() {
@@ -14,6 +15,8 @@ function SummaryCardBase() {
     status,
     cover_url,
   } = useSummary()
+
+  const { theme } = useUnistyles()
 
   const publicCoverUrl = useMemo(() => {
     if (!cover_url) return null
@@ -26,16 +29,24 @@ function SummaryCardBase() {
   return (
     <ThemedView style={styles.container} level="raised">
       {status === "pending" && <View style={styles.overlay} />}
-      <Image
-        source={
-          publicCoverUrl
-            ? { uri: publicCoverUrl }
-            : require("@/assets/images/new-icon.png")
-        }
-        style={styles.image}
-        contentFit={"cover"}
-        cachePolicy={"memory-disk"}
-      />
+      {publicCoverUrl ? (
+        <Image
+          source={{ uri: publicCoverUrl }}
+          style={styles.image}
+          contentFit={"cover"}
+          cachePolicy={"memory-disk"}
+        />
+      ) : (
+        // No cover: a plain document mark, not the app logo. A card without a
+        // picture should not look like the app itself.
+        <View style={styles.coverPlaceholder}>
+          <Ionicons
+            name="document-text-outline"
+            size={theme.size.icon.lg}
+            color={theme.colors.textTertiary}
+          />
+        </View>
+      )}
       <Details />
     </ThemedView>
   )
@@ -135,6 +146,16 @@ const styles = StyleSheet.create(theme => ({
     width: 64,
     aspectRatio: 3 / 4,
     borderRadius: theme.radius.md,
+  },
+  coverPlaceholder: {
+    width: 64,
+    aspectRatio: 3 / 4,
+    borderRadius: theme.radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: theme.colors.surface,
+    borderWidth: theme.border.hairline,
+    borderColor: theme.colors.border,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,

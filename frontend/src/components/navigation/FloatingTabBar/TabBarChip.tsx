@@ -1,0 +1,99 @@
+import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { View } from "react-native";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { PressableScale, ThemedText } from "@/src/components/ui";
+
+type TabBarChipProps = {
+  route: BottomTabBarProps["state"]["routes"][number];
+  options: BottomTabBarProps["descriptors"][string]["options"];
+  focused: boolean;
+  navigation: BottomTabBarProps["navigation"];
+};
+
+/**
+ * One tab. Focused tabs sit on a brand pill; idle tabs sit on the bar with the
+ * inactive tint.
+ */
+function TabBarChip({
+  route,
+  options,
+  focused,
+  navigation,
+}: TabBarChipProps) {
+  const { theme } = useUnistyles();
+  const { colors, radius, size } = theme;
+
+  const label =
+    typeof options.tabBarLabel === "string"
+      ? options.tabBarLabel
+      : (options.title ?? route.name);
+
+  const inactiveTint = options.tabBarInactiveTintColor ?? colors.textSecondary;
+
+  const onPress = () => {
+    const event = navigation.emit({
+      type: "tabPress",
+      target: route.key,
+      canPreventDefault: true,
+    });
+
+    if (!focused && !event.defaultPrevented) {
+      navigation.navigate(route.name);
+    }
+  };
+
+  const onLongPress = () => {
+    navigation.emit({ type: "tabLongPress", target: route.key });
+  };
+
+  return (
+    <View style={styles.item}>
+      <PressableScale
+        accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+        accessibilityRole="button"
+        accessibilityState={{ selected: focused }}
+        feedback="row"
+        haptic="selection"
+        overlayRadius={radius.full}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        style={[styles.chip, focused && styles.chipActive]}
+      >
+        {options.tabBarIcon?.({
+          focused,
+          color: focused ? colors.onAccent : inactiveTint,
+          size: size.icon.md,
+        })}
+        <ThemedText
+          variant="subhead"
+          tone={focused ? "onAccent" : "secondary"}
+          numberOfLines={1}
+        >
+          {label}
+        </ThemedText>
+      </PressableScale>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  item: {
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: theme.space.sm,
+    height: "100%",
+    paddingHorizontal: theme.space.md,
+    borderRadius: theme.radius.full,
+  },
+  chipActive: {
+    backgroundColor: theme.colors.brand,
+  },
+}));
+
+export default TabBarChip;

@@ -12,6 +12,8 @@ export type { FloatingActionButtonProps } from "./FloatingActionButton";
 export { default as ThemedButton } from "./ThemedButton";
 export type { ThemedButtonProps, ThemedButtonSize, ThemedButtonVariant } from "./ThemedButton";
 export { default as AppLogo } from './AppLogo'
+export { default as Avatar } from './Avatar'
+export { default as CreationSuccessScreen } from "./CreationSuccessScreen";
 export { default as EmptyQueryScreen } from './EmptyQueryScreen'
 export { default as TransparentModalView } from './TransparentModalView'
 export type { TransparentModalViewRef } from "./TransparentModalView"

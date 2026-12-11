@@ -3,4 +3,6 @@ export const size = {
   control: { sm: 36, md: 48, lg: 56 },
   dot: { sm: 6, md: 8 },
   hit: 44,
+  /** Main header: the logo leads, the avatar sits a step larger to carry the tap. */
+  header: { logo: 28, avatar: 32 },
 } as const

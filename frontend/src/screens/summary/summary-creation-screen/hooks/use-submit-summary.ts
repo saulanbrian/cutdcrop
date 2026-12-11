@@ -3,7 +3,8 @@ import { requestSummary } from "@/src/api/server/summary";
 import { insertSummary } from "@/src/api/services/summary";
 import { uploadCover, uploadDocument } from "@/src/api/storage/summary_bucket";
 import { SummaryStackParamList } from "@/src/navigation/summary/types";
-import { NavigationProp, useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useNavigation } from "@react-navigation/native";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { Keyboard } from "react-native";
@@ -23,7 +24,8 @@ export function useSubmitSummary({
   cover,
   document,
 }: UseSubmitSummaryArgs) {
-  const navigation = useNavigation<NavigationProp<SummaryStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<SummaryStackParamList>>();
   const summaryCache = useSummaryCache();
 
   const { status, mutate } = useMutation({
@@ -73,13 +75,7 @@ export function useSubmitSummary({
       Keyboard.dismiss();
     },
     onSuccess: () => {
-      setTimeout(
-        () =>
-          navigation.canGoBack()
-            ? navigation.goBack()
-            : navigation.navigate("SummaryList"),
-        1000,
-      );
+      navigation.replace("CreationSuccess");
     },
     onError: (e) => {
       Toast.show({

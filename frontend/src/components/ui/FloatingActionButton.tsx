@@ -28,7 +28,7 @@ function FloatingActionButton({
     >
       <Ionicons
         name={icon}
-        size={theme.size.icon.xl}
+        size={theme.size.icon.lg}
         color={theme.colors.onBrand}
       />
     </PressableScale>
@@ -37,9 +37,6 @@ function FloatingActionButton({
 
 const styles = StyleSheet.create((theme) => ({
   button: {
-    position: "absolute",
-    bottom: theme.space.xl,
-    right: theme.space.lg,
     width: theme.size.control.lg,
     height: theme.size.control.lg,
     borderRadius: theme.radius.full,

@@ -34,6 +34,7 @@ src/api/
 │   ├── summary.ts          # only functions that call supabase.from("...")
 │   ├── quiz.ts
 │   ├── profile.ts
+│   ├── paging.ts           # shared page reader (fetchPage) — exception, not a table
 │   └── auth.ts             # session helper (getUserIdAsync) — exception, not a table
 ├── mappers/                # pure row → view-model functions, one file per table (summary.ts, quiz.ts)
 ├── storage/                # one file per Supabase STORAGE BUCKET
@@ -53,7 +54,7 @@ src/api/
   - `services` ✗ `storage` ✗ `server` ✗ `queries` ✗ `cache`
 - **Named exports only** in `src/api/` — no default exports.
 - **Types hold shapes, mappers hold conversions.** `src/api/types/` declares the table shapes: the raw `*Row`, the joined select shapes (`*RowWithQuiz`, `*RowWithSummary`, …) and the view models (`Summary`, `Quiz`, `QuizListItem`). `src/api/mappers/` turns a row into its view model. `services/` only calls supabase: no type declarations and no mapper functions inside it. `cache/` declares no types.
-- **Cache edits go through `cache/`**: screens and components call `useSummaryCache` / `useQuizCache` / `useSummaryRealtimeSync` / `useQuizRealtimeSync`; raw `queryClient.setQueryData` stays inside `cache/`. `cache/keys.ts` owns the query keys. A cross-list rule (a summary and its quiz move together) lives in the cache hook that owns the delete, with a comment saying so.
+- **Cache edits go through `cache/`**: screens and components call `useSummaryCache` / `useQuizCache` / `useSummaryRealtimeSync` / `useQuizRealtimeSync`; raw `queryClient.setQueryData` stays inside `cache/`. `cache/keys.ts` owns the query keys. A cross-list rule (a summary and its quiz move together) lives in the cache hook that owns the delete, with a comment saying so. Both realtime sync hooks mount once in `MainTabNavigator`, so a list screen that unmounts does not drop events.
 - Supabase fallback writes belong in `services/` (`markSummaryError(id)`), never inline in `server/` request functions.
 
 ### Naming

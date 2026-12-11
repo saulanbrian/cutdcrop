@@ -3,8 +3,7 @@ import { InsertSummaryFields, Summary } from "@/src/api/types/summary";
 import { getUserIdAsync } from "./auth";
 import { PageResult } from "@/src/api/types/page-result";
 import { toSummary } from "@/src/api/mappers/summary";
-
-const pageLimit = 10
+import { fetchPage } from "./paging";
 
 export async function getSummaries({
   page,
@@ -13,28 +12,18 @@ export async function getSummaries({
 }): Promise<PageResult<Summary>> {
   const userId = await getUserIdAsync()
 
-  const from_ = (page - 1) * pageLimit
-  const to_ = page * pageLimit
+  const { results, next } = await fetchPage(
+    ({ from, to }) =>
+      supabase
+        .from("summaries")
+        .select("*, quizzes(id)")
+        .filter("owner", "eq", userId)
+        .order("created_at", { ascending: false })
+        .range(from, to),
+    page,
+  )
 
-  const { data, error } = await supabase
-    .from("summaries")
-    .select("*, quizzes(id)")
-    .filter("owner", "eq", userId)
-    .order("created_at", { ascending: false })
-    .range(from_, to_)
-
-  if (error) {
-    throw error
-  }
-
-  const hasNextPage = data.length > pageLimit;
-
-  const summaries = hasNextPage ? data.slice(0, pageLimit) : data
-
-  return {
-    results: summaries.map(toSummary),
-    next: hasNextPage ? page + 1 : undefined,
-  }
+  return { results: results.map(toSummary), next }
 }
 
 export async function getSummary(id: string): Promise<Summary> {

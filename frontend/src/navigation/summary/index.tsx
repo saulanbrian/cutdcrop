@@ -6,12 +6,10 @@ import SummaryCreationScreen from "@/src/screens/summary/summary-creation-screen
 import SummaryPdfView from "@/src/screens/summary/summary-pdf-view";
 import { MainHeader } from "@/src/components/navigation";
 import { useUnistyles } from "react-native-unistyles";
-import { useSummaryRealtimeSync } from "@/src/api/cache/summary";
 
 const Stack = createNativeStackNavigator<SummaryStackParamList>();
 
 export default function SummaryStackNavigator() {
-  useSummaryRealtimeSync()
   const { theme } = useUnistyles();
 
   return (

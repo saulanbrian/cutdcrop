@@ -6,12 +6,10 @@ import QuizSoundContextProvider from "@/src/context/quiz/QuizSoundProvider";
 import QuizResultScreen from "@/src/screens/quiz/quiz-result-screen";
 import { MainHeader } from "@/src/components/navigation";
 import { useUnistyles } from "react-native-unistyles";
-import { useQuizRealtimeSync } from "@/src/api/cache/quiz";
 
 const Stack = createNativeStackNavigator<QuizStackParamList>();
 
 export default function QuizStackNavigator() {
-  useQuizRealtimeSync()
   const { theme } = useUnistyles();
 
   return (

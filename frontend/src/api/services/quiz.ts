@@ -7,8 +7,7 @@ import {
   toQuizListItem,
   toQuizWithQuestions,
 } from "@/src/api/mappers/quiz";
-
-const pageLimit = 10;
+import { fetchPage } from "./paging";
 
 export async function getQuizzes({
   page,
@@ -17,27 +16,19 @@ export async function getQuizzes({
 }): Promise<PageResult<QuizListItem>> {
   const userId = await getUserIdAsync();
 
-  const from_ = (page - 1) * pageLimit;
-  const to_ = from_ + pageLimit;
+  const { results, next } = await fetchPage(
+    ({ from, to }) =>
+      supabase
+        .from("quizzes")
+        .select(
+          `*, summaries!inner(owner,title), questions(count), responses(score, submitted_at)`,
+        )
+        .filter("summaries.owner", "eq", userId)
+        .range(from, to),
+    page,
+  );
 
-  const { data: quizzes, error } = await supabase
-    .from("quizzes")
-    .select(
-      `*, summaries!inner(owner,title), questions(count), responses(score, submitted_at)`,
-    )
-    .filter("summaries.owner", "eq", userId)
-    .range(from_, to_);
-
-  if (error) throw error;
-
-  const hasNextPage = quizzes.length > pageLimit;
-
-  const results = hasNextPage ? quizzes.slice(0, pageLimit) : quizzes;
-
-  return {
-    results: results.map(toQuizListItem),
-    next: hasNextPage ? page + 1 : undefined,
-  };
+  return { results: results.map(toQuizListItem), next };
 }
 
 export async function getQuiz(id: string): Promise<QuizWithQuestions> {

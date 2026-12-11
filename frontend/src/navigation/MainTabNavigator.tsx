@@ -8,6 +8,8 @@ import {
   TAB_BAR_HEIGHT,
   TAB_BAR_ROOT_ROUTES,
 } from "@/src/components/navigation";
+import { useQuizRealtimeSync } from "@/src/api/cache/quiz";
+import { useSummaryRealtimeSync } from "@/src/api/cache/summary";
 import QuizStackNavigator from "./quiz";
 import SummaryStackNavigator from "./summary";
 import { MainTabParamList } from "./types";
@@ -25,6 +27,8 @@ const TAB_ICONS: Record<keyof MainTabParamList, TabIcon> = {
 };
 
 function MainTabNavigator() {
+  useSummaryRealtimeSync();
+  useQuizRealtimeSync();
   const { theme } = useUnistyles();
   const { colors, space } = theme;
   const insets = useSafeAreaInsets();

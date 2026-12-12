@@ -10,19 +10,21 @@ function DescriptionInput({ value, onChange }: DescriptionInputProps) {
 
   return (
     <ThemedTextInput
+      bare
       value={value}
       onChangeText={onChange}
-      placeholder={"Describe this summary..."}
+      placeholder={"What is this summary about?"}
       multiline={true}
-      style={styles.descriptionInput}
+      accessibilityLabel="Description"
+      style={styles.input}
     />
   )
 }
 
 const styles = StyleSheet.create(theme => ({
-  descriptionInput: {
-    textAlignVertical: 'top',
-    minHeight: (theme.type.body.lineHeight ?? 24) * 3 + theme.space.xl,
+  input: {
+    textAlignVertical: "top",
+    minHeight: (theme.type.body.lineHeight ?? 24) * 2,
   },
 }))
 

@@ -1,11 +1,12 @@
-import { AttachmentInputButton } from "@/src/components/ui";
+import { PickRow } from "@/src/components/ui";
 import getFileSize from "@/src/utils/file-system/get-file-size";
+import { Ionicons } from "@expo/vector-icons";
 import { decode } from "base64-arraybuffer";
 import * as DocumentPicket from "expo-document-picker"
 import * as FileSystem from "expo-file-system"
 import { useCallback } from "react";
 import Toast from "react-native-toast-message";
-import { StyleSheet } from "react-native-unistyles";
+import { useUnistyles } from "react-native-unistyles";
 import { CreationDocument } from "@/src/screens/summary/summary-creation-screen/hooks/use-summary-creation-form";
 
 const MaxDocumentSize = 5 * 1024 * 1024
@@ -16,6 +17,8 @@ type DocumentInputProps = {
 }
 
 function DocumentInput({ document, onChange }: DocumentInputProps) {
+
+  const { theme } = useUnistyles()
 
   const pickDocument = useCallback(async () => {
 
@@ -60,19 +63,35 @@ function DocumentInput({ document, onChange }: DocumentInputProps) {
   }, [onChange])
 
   return (
-    <AttachmentInputButton
-      placeholder={"Attach PDF"}
-      selectedFileName={document?.title ?? undefined}
+    <PickRow
+      accessibilityLabel={document ? "Remove PDF" : "Add PDF"}
+      caption={document ? "Tap to remove" : "Up to 5 MB"}
+      icon={
+        <Ionicons
+          name="document-text-outline"
+          size={theme.size.icon.md}
+          color={document ? theme.colors.brand : theme.colors.textTertiary}
+        />
+      }
       onPress={() => (document ? onChange(null) : pickDocument())}
-      style={styles.input}
+      title={document?.title ?? "Add a PDF"}
+      trailing={
+        document ? (
+          <Ionicons
+            name="checkmark-circle"
+            size={theme.size.icon.lg}
+            color={theme.colors.success}
+          />
+        ) : (
+          <Ionicons
+            name="add"
+            size={theme.size.icon.lg}
+            color={theme.colors.textTertiary}
+          />
+        )
+      }
     />
   )
 }
-
-const styles = StyleSheet.create(theme => ({
-  input: {
-    flex: 1,
-  },
-}))
 
 export default DocumentInput

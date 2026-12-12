@@ -4,10 +4,13 @@ import { useUnistyles } from "react-native-unistyles";
 
 type ThemedTextInputProps = TextInputProps & {
   error?: boolean
+  /** No well: no background, border or side padding. For inline fields. */
+  bare?: boolean
 }
 
 const ThemedTextInput = forwardRef<TextInput, ThemedTextInputProps>(function ThemedTextInput({
   error,
+  bare,
   style,
   onFocus,
   onBlur,
@@ -36,6 +39,14 @@ const ThemedTextInput = forwardRef<TextInput, ThemedTextInputProps>(function The
         color: colors.textPrimary,
         fontSize: 16,
         lineHeight: 22,
+      },
+      bare && {
+        minHeight: 0,
+        backgroundColor: "transparent",
+        borderRadius: 0,
+        borderWidth: 0,
+        paddingHorizontal: 0,
+        paddingVertical: 0,
       },
       style,
     ]}

@@ -1,13 +1,8 @@
-import { useSummaryCache } from "@/src/api/cache/summary";
-import { requestSummary } from "@/src/api/server/summary";
 import { insertSummary } from "@/src/api/services/summary";
 import { uploadCover, uploadDocument } from "@/src/api/storage/summary_bucket";
-import { SummaryStackParamList } from "@/src/navigation/summary/types";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useNavigation } from "@react-navigation/native";
+import { Summary } from "@/src/api/types/summary";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { Keyboard } from "react-native";
 import Toast from "react-native-toast-message";
 import { CreationCover, CreationDocument } from "./use-summary-creation-form";
 
@@ -16,6 +11,7 @@ type UseSubmitSummaryArgs = {
   description: string;
   cover: CreationCover | null;
   document: CreationDocument | null;
+  onSummaryCreated: (summary: Summary) => void;
 };
 
 export function useSubmitSummary({
@@ -23,12 +19,9 @@ export function useSubmitSummary({
   description,
   cover,
   document,
+  onSummaryCreated,
 }: UseSubmitSummaryArgs) {
-  const navigation =
-    useNavigation<NativeStackNavigationProp<SummaryStackParamList>>();
-  const summaryCache = useSummaryCache();
-
-  const { status, mutate } = useMutation({
+  const { status, mutate } = useMutation<Summary>({
     mutationFn: async () => {
       const {
         data: documentUploaded,
@@ -66,16 +59,10 @@ export function useSubmitSummary({
         cover_url: coverUrl,
       });
 
-      summaryCache.insert(data);
-      requestForSummary(data.id);
-
       return data;
     },
-    onMutate: () => {
-      Keyboard.dismiss();
-    },
-    onSuccess: () => {
-      navigation.replace("CreationSuccess");
+    onSuccess: (summary) => {
+      onSummaryCreated(summary);
     },
     onError: (e) => {
       Toast.show({
@@ -91,17 +78,6 @@ export function useSubmitSummary({
       mutate();
     }
   }, [document, title, mutate]);
-
-  const requestForSummary = useCallback(
-    async (id: string) => {
-      try {
-        await requestSummary(id);
-      } catch {
-        summaryCache.markError(id);
-      }
-    },
-    [summaryCache],
-  );
 
   return { status, handleSubmit };
 }

@@ -8,6 +8,8 @@ export type CreationDocument = {
 export type CreationCover = {
   file: ArrayBuffer;
   fileName: string;
+  /** Local picker URI, used only for the on-screen preview. */
+  uri: string;
 }
 
 export function useSummaryCreationForm() {

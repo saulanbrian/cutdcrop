@@ -1,18 +1,22 @@
-import { ThemedScreen, ThemedText } from "@/src/components/ui";
-import { useHeaderHeight } from "@react-navigation/elements";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import {
+  FormFooter,
+  PressableScale,
+  ThemedScreen,
+  ThemedText,
+  TransparentModalView,
+  TransparentModalViewRef,
+} from "@/src/components/ui";
+import { ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import CreateSummaryButton from "./components/CreateSummaryButton";
-import SamplePdfModal from "./components/SamplePdfModal";
+import SamplePdfPreview from "./components/SamplePdfPreview";
 import SummaryCreationForm from "./components/SummaryCreationForm";
 import { useSummaryCreationForm } from "./hooks/use-summary-creation-form";
 import { useSubmitSummary } from "./hooks/use-submit-summary";
-
-const SummaryRequirements = [
-  "The title of the summary must be unique to all your summaries",
-  "Your PDF file must not exceed 5 MB",
-];
+import { useRef } from "react";
+import { useTrySample } from "./hooks/use-try-sample";
+import { useSummaryCreated } from "./hooks/use-summary-created";
 
 function SummaryCreationScreen() {
   const {
@@ -26,92 +30,96 @@ function SummaryCreationScreen() {
     setDocument,
   } = useSummaryCreationForm();
 
-  const { status, handleSubmit } = useSubmitSummary({
+  const handleSummaryCreated = useSummaryCreated();
+
+  const { status: submitStatus, handleSubmit } = useSubmitSummary({
     title,
     description,
     cover,
     document,
+    onSummaryCreated: handleSummaryCreated,
   });
 
-  const headerHeight = useHeaderHeight();
+  const sampleRef = useRef<TransparentModalViewRef>(null);
+  const { status: tryStatus, mutate: trySample } = useTrySample({
+    onSummaryCreated: handleSummaryCreated,
+  });
+
   const { bottom } = useSafeAreaInsets();
   const { theme } = useUnistyles();
 
+  const hasTitle = title.trim() !== "";
+  const canSubmit = hasTitle && !!document;
+
+  const footerHint = !hasTitle
+    ? "Add a title to continue."
+    : !document
+      ? "Add a PDF to continue."
+      : undefined;
+
   return (
-    <ThemedScreen style={styles.screen}>
-      <KeyboardAvoidingView
-        style={styles.body}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={headerHeight}
+    <ThemedScreen padded={false}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          <SummaryCreationForm
-            title={title}
-            description={description}
-            cover={cover}
-            document={document}
-            onTitleChange={setTitle}
-            onDescriptionChange={setDescription}
-            onCoverChange={setCover}
-            onDocumentChange={setDocument}
-          />
-          <View style={styles.notes}>
-            <ThemedText variant="overline" tone="secondary">
-              Requirements
-            </ThemedText>
-            {SummaryRequirements.map((r, i) => (
-              <ThemedText key={i.toString()} variant="caption" tone="secondary">
-                {`${i + 1}. ${r}`}
+        <SummaryCreationForm
+          title={title}
+          description={description}
+          cover={cover}
+          document={document}
+          onTitleChange={setTitle}
+          onDescriptionChange={setDescription}
+          onCoverChange={setCover}
+          onDocumentChange={setDocument}
+          pdfFooter={
+            /* Opens the sample-PDF preview; "Try it now" creates a demo summary for users without their own PDF */
+            <PressableScale
+              accessibilityRole="button"
+              haptic="none"
+              onPress={() => sampleRef.current?.toggle()}
+              style={styles.samplePdfModalButton}
+            >
+              <ThemedText variant="subhead" tone="brand">
+                Don&apos;t have a PDF? Try a sample
               </ThemedText>
-            ))}
-          </View>
-          <SamplePdfModal />
-        </ScrollView>
-        <View
-          style={[styles.footer, { paddingBottom: bottom + theme.space.md }]}
-        >
-          <CreateSummaryButton
-            title={title}
-            document={document}
-            status={status}
-            onSubmit={handleSubmit}
-          />
-        </View>
-      </KeyboardAvoidingView>
+            </PressableScale>
+          }
+        />
+      </ScrollView>
+      <FormFooter
+        hint={footerHint}
+        style={{ paddingBottom: bottom + theme.space.md }}
+      >
+        <CreateSummaryButton
+          disabled={!canSubmit}
+          status={submitStatus}
+          onSubmit={handleSubmit}
+        />
+      </FormFooter>
+      <TransparentModalView ref={sampleRef}>
+        <SamplePdfPreview onTry={trySample} tryStatus={tryStatus} />
+      </TransparentModalView>
     </ThemedScreen>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  screen: {
-    paddingHorizontal: 0,
-  },
-  body: {
-    flex: 1,
-  },
-  scroll: {
-    flex: 1,
-  },
   content: {
     paddingHorizontal: theme.space.lg,
     paddingTop: theme.space.md,
     paddingBottom: theme.space.xl,
-    gap: theme.space.lg,
   },
-  notes: {
-    gap: theme.space.xs,
+  samplePdfModalButton: {
+    alignSelf: "flex-start",
+    minHeight: theme.size.hit,
+    justifyContent: "center",
+    borderRadius: theme.radius.sm,
   },
-  footer: {
-    paddingHorizontal: theme.space.lg,
-    paddingTop: theme.space.md,
-    borderTopWidth: theme.border.hairline,
-    borderTopColor: theme.colors.border,
-    backgroundColor: theme.colors.canvas,
+  scroll: {
+    flex: 1,
   },
 }));
 

@@ -5,7 +5,10 @@ export { AnimatedThemedView } from "./ThemedView";
 export { default as LoadingScreen } from './LoadingScreen'
 export { default as ThemedAlert } from './ThemedAlert'
 export { default as ErrorScreen } from './ErrorScreen'
-export { default as AttachmentInputButton } from "./AttachmentInputButton"
+export { default as PickRow } from "./PickRow";
+export type { PickRowProps, PickRowVariant } from "./PickRow";
+export { default as FormSection } from "./FormSection";
+export { default as FormFooter } from "./FormFooter";
 export { default as ThemedTextInput } from './ThemedTextInput'
 export { default as FloatingActionButton } from "./FloatingActionButton";
 export type { FloatingActionButtonProps } from "./FloatingActionButton";

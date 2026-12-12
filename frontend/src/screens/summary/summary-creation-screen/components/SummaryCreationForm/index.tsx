@@ -1,4 +1,9 @@
-import { CreationCover, CreationDocument } from "@/src/screens/summary/summary-creation-screen/hooks/use-summary-creation-form";
+import { FormSection } from "@/src/components/ui";
+import {
+  CreationCover,
+  CreationDocument,
+} from "@/src/screens/summary/summary-creation-screen/hooks/use-summary-creation-form";
+import { ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import CoverInput from "./CoverInput";
@@ -11,6 +16,8 @@ type SummaryCreationFormProps = {
   description: string;
   cover: CreationCover | null;
   document: CreationDocument | null;
+  /** Quiet action under the PDF picker, owned by the screen. */
+  pdfFooter?: ReactNode;
   onTitleChange: (title: string) => void;
   onDescriptionChange: (description: string) => void;
   onCoverChange: (cover: CreationCover | null) => void;
@@ -22,6 +29,7 @@ function SummaryCreationForm({
   description,
   cover,
   document,
+  pdfFooter,
   onTitleChange,
   onDescriptionChange,
   onCoverChange,
@@ -29,23 +37,46 @@ function SummaryCreationForm({
 }: SummaryCreationFormProps) {
   return (
     <View style={styles.container}>
-      <TitleInput value={title} onChange={onTitleChange} />
-      <DescriptionInput value={description} onChange={onDescriptionChange} />
-      <View style={styles.attachmentInputsContainer}>
-        <DocumentInput document={document} onChange={onDocumentChange} />
+      <View style={styles.details}>
         <CoverInput cover={cover} onChange={onCoverChange} />
+        <View style={styles.fields}>
+          <TitleInput value={title} onChange={onTitleChange} />
+          <View style={styles.rule} />
+          <DescriptionInput
+            value={description}
+            onChange={onDescriptionChange}
+          />
+        </View>
       </View>
+      <FormSection label="Source PDF">
+        <View style={styles.source}>
+          <DocumentInput document={document} onChange={onDocumentChange} />
+          {pdfFooter}
+        </View>
+      </FormSection>
     </View>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
   container: {
+    gap: theme.space.md,
+  },
+  details: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: theme.space.lg,
+  },
+  fields: {
+    flex: 1,
     gap: theme.space.sm,
   },
-  attachmentInputsContainer: {
-    flexDirection: "row",
+  source: {
     gap: theme.space.sm,
+  },
+  rule: {
+    backgroundColor: theme.colors.border,
+    height: theme.border.hairline,
   },
 }));
 

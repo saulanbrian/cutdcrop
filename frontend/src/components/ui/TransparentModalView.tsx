@@ -4,29 +4,36 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 
 export type TransparentModalViewRef = {
   toggle: () => void;
-}
+};
 
-type TransparentModalViewProps = Omit<ModalProps, "visible"> & {
+export type TransparentModalViewProps = Omit<ModalProps, "visible"> & {
+  /** Pass this to control the modal from state. Leave it out to use `toggle`. */
+  visible?: boolean;
   onBackdropPress?: () => void;
-}
+};
 
 const TransparentModalView = React.forwardRef<
-  TransparentModalViewRef, TransparentModalViewProps
->(function TransparentModalView({ children, onBackdropPress, style, ...props }, ref) {
+  TransparentModalViewRef,
+  TransparentModalViewProps
+>(function TransparentModalView(
+  { children, visible, onBackdropPress, style, ...props },
+  ref,
+) {
+  const { theme } = useUnistyles();
+  const [isToggled, setIsToggled] = useState(false);
 
-  const { theme } = useUnistyles()
-  const [isVisible, setIsVisible] = useState(false)
+  const isVisible = visible ?? isToggled;
 
   useImperativeHandle(ref, () => ({
-    toggle: () => setIsVisible(visible => !visible)
-  }))
+    toggle: () => setIsToggled((toggled) => !toggled),
+  }));
 
   const handleBackdropPress = useCallback(() => {
-    setIsVisible(false)
-    onBackdropPress?.()
-  }, [onBackdropPress])
+    setIsToggled(false);
+    onBackdropPress?.();
+  }, [onBackdropPress]);
 
-  if (!isVisible) return
+  if (!isVisible) return;
 
   return (
     <Modal
@@ -38,25 +45,25 @@ const TransparentModalView = React.forwardRef<
       {...props}
     >
       <Pressable
-        style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]}
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: theme.colors.scrim },
+        ]}
         onPress={handleBackdropPress}
       />
-      <View
-        style={styles.container}
-        pointerEvents="box-none"
-      >
+      <View style={styles.container} pointerEvents="box-none">
         {children}
       </View>
     </Modal>
-  )
-})
+  );
+});
 
-export default TransparentModalView
+export default TransparentModalView;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center'
-  }
-})
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});

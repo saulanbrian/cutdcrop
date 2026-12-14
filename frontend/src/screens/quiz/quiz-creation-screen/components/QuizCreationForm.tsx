@@ -1,5 +1,5 @@
 import { Summary } from "@/src/api/types/summary";
-import { SummaryCardBase } from "@/src/components/summary/SummaryCard";
+import SummaryCard from "@/src/components/summary/SummaryCard";
 import {
   FormSection,
   PickRow,
@@ -7,7 +7,6 @@ import {
   ThemedButton,
   ThemedText,
 } from "@/src/components/ui";
-import SummaryContextProvider from "@/src/context/summary/SummaryContext";
 import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
@@ -66,9 +65,7 @@ function SummaryField({
           overlayRadius={theme.radius.lg}
           style={styles.pickedSummary}
         >
-          <SummaryContextProvider {...selectedSummary}>
-            <SummaryCardBase />
-          </SummaryContextProvider>
+          <SummaryCard {...selectedSummary} />
         </PressableScale>
         <View style={styles.selectedFooter}>
           <ThemedText variant="caption" tone="tertiary">

@@ -1,38 +1,33 @@
 import { PropsWithChildren } from "react";
 import { StyleProp, ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { PressableScale } from "@/src/components/ui";
+import PressableScale from "./PressableScale";
 
-export type ModalActionButtonProps = PropsWithChildren<{
+export type ActionTileProps = PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
-  disabled?: boolean
-}>
+  disabled?: boolean;
+}>;
 
-function ModalActionButton({
-  style,
-  onPress,
-  disabled,
-  children,
-}: ModalActionButtonProps) {
-
+function ActionTile({ style, onPress, disabled, children }: ActionTileProps) {
   return (
     <PressableScale
       accessibilityRole="button"
       disabled={disabled}
       haptic="impact"
       onPress={onPress}
-      style={[styles.button, disabled && styles.disabled, style]}
+      style={[styles.tile, disabled && styles.disabled, style]}
     >
       {children}
     </PressableScale>
-  )
+  );
 }
 
-const styles = StyleSheet.create(theme => ({
-  button: {
+const styles = StyleSheet.create((theme) => ({
+  tile: {
     backgroundColor: theme.colors.raised,
     borderRadius: theme.radius.md,
+    borderCurve: "continuous",
     borderWidth: theme.border.hairline,
     borderColor: theme.colors.border,
     flexDirection: "column",
@@ -41,11 +36,11 @@ const styles = StyleSheet.create(theme => ({
     paddingVertical: theme.space.md,
     paddingHorizontal: theme.space.sm,
     gap: theme.space.xs,
-    minWidth: 72,
+    minWidth: theme.size.tile,
   },
   disabled: {
     opacity: 0.5,
   },
-}))
+}));
 
-export default ModalActionButton
+export default ActionTile;

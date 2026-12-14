@@ -24,6 +24,8 @@ export { default as ExitConfirmationModal } from './ExitConfirmationModal'
 export { default as ActionButton } from "./ActionButton"
 export type { ActionButtonProps } from "./ActionButton"
 export { AnimatedActionButton } from "./ActionButton"
+export { default as ActionTile } from "./ActionTile";
+export type { ActionTileProps } from "./ActionTile";
 export { default as PressableScale } from "./PressableScale";
 export type { PressFeedback, PressHaptic, PressableScaleProps } from "./PressableScale";
 export { default as IconButton } from "./IconButton";

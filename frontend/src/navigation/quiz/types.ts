@@ -1,7 +1,7 @@
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 export type QuizStackParamList = {
-  QuizList: { select?: string };
+  QuizList: undefined;
   QuizCreation: undefined;
   CreationSuccess: undefined;
   QuizPlayScreen: { id: string };

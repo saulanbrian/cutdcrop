@@ -1,34 +1,27 @@
+import React, { useMemo } from "react";
+import { ActivityIndicator, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Image } from "expo-image";
-import { ActivityIndicator, View } from "react-native";
-import extractMonthAndDay from "@/src/utils/extract-month-and-day";
-import React, { useMemo } from "react";
-import { ThemedText, ThemedView } from "@/src/components/ui";
-import { useSummary } from "@/src/context/summary/SummaryContext";
-import { supabase } from "@/supabase/client";
 import { Ionicons } from "@expo/vector-icons";
+import { ThemedText, ThemedView } from "@/src/components/ui";
+import { Summary } from "@/src/api/types/summary";
+import { supabase } from "@/supabase/client";
+import extractMonthAndDay from "@/src/utils/extract-month-and-day";
 
-
-function SummaryCardBase() {
-
-  const {
-    status,
-    cover_url,
-  } = useSummary()
-
-  const { theme } = useUnistyles()
+function SummaryCard({ cover_url, ...summary }: Summary) {
+  const { theme } = useUnistyles();
 
   const publicCoverUrl = useMemo(() => {
-    if (!cover_url) return null
+    if (!cover_url) return null;
     const { data } = supabase.storage
       .from("summary_bucket")
-      .getPublicUrl(cover_url)
-    return data.publicUrl
-  }, [cover_url])
+      .getPublicUrl(cover_url);
+    return data.publicUrl;
+  }, [cover_url]);
 
   return (
     <ThemedView style={styles.container} level="raised">
-      {status === "pending" && <View style={styles.overlay} />}
+      {summary.status === "pending" && <View style={styles.overlay} />}
       {publicCoverUrl ? (
         <Image
           source={{ uri: publicCoverUrl }}
@@ -37,8 +30,7 @@ function SummaryCardBase() {
           cachePolicy={"memory-disk"}
         />
       ) : (
-        // No cover: a plain document mark, not the app logo. A card without a
-        // picture should not look like the app itself.
+        // No cover: a plain document mark, not the app logo.
         <View style={styles.coverPlaceholder}>
           <Ionicons
             name="document-text-outline"
@@ -47,70 +39,53 @@ function SummaryCardBase() {
           />
         </View>
       )}
-      <Details />
+      <Details {...summary} />
     </ThemedView>
-  )
+  );
 }
 
-
-const Details = () => {
-
-  const { title } = useSummary()
-
-  return (
-    <View style={styles.detailsContainer}>
-      <ThemedText
-        variant="headline"
-        numberOfLines={1}
-      >
-        {title}
-      </ThemedText>
-      <DescriptionContainer />
-      <StatusAndDate />
-    </View>
-  )
-}
-
-const DescriptionContainer = () => {
-
-  const { description } = useSummary()
-
-  return (
-    <ThemedText
-      tone="secondary"
-      variant="subhead"
-      numberOfLines={2}
-    >
+const Details = ({
+  title,
+  description,
+  created_at,
+  status,
+}: Omit<Summary, "cover_url">) => (
+  <View style={styles.detailsContainer}>
+    <ThemedText variant="headline" numberOfLines={1}>
+      {title}
+    </ThemedText>
+    <ThemedText tone="secondary" variant="subhead" numberOfLines={2}>
       {description ?? "No description provided"}
     </ThemedText>
-  )
-}
+    <StatusAndDate created_at={created_at} status={status} />
+  </View>
+);
 
-
-const StatusAndDate = () => {
-
-  const { created_at, status } = useSummary()
-
-  const { theme } = useUnistyles()
-  styles.useVariants({ status })
+const StatusAndDate = ({
+  created_at,
+  status,
+}: Pick<Summary, "created_at" | "status">) => {
+  const { theme } = useUnistyles();
+  styles.useVariants({ status });
 
   const statusText = useMemo(() => {
     switch (status) {
       case "pending":
-        return "preparing summary"
+        return "preparing summary";
       case "success":
-        return "ready to view"
+        return "ready to view";
       case "error":
-        return "summarization failed"
+        return "summarization failed";
     }
-  }, [status])
+  }, [status]);
 
   return (
     <View style={styles.statusAndDateContainer}>
-      {status === "pending"
-        ? <ActivityIndicator size={"small"} color={theme.colors.brand} />
-        : <View style={styles.statusIndicator} />
-      }
+      {status === "pending" ? (
+        <ActivityIndicator size={"small"} color={theme.colors.brand} />
+      ) : (
+        <View style={styles.statusIndicator} />
+      )}
       <ThemedText variant="caption" tone="secondary">
         {statusText}
       </ThemedText>
@@ -118,11 +93,10 @@ const StatusAndDate = () => {
         {extractMonthAndDay(created_at)}
       </ThemedText>
     </View>
-  )
-}
+  );
+};
 
-
-const styles = StyleSheet.create(theme => ({
+const styles = StyleSheet.create((theme) => ({
   container: {
     borderRadius: theme.radius.lg,
     borderCurve: "continuous",
@@ -135,7 +109,7 @@ const styles = StyleSheet.create(theme => ({
     overflow: "hidden",
   },
   date: {
-    marginLeft: "auto"
+    marginLeft: "auto",
   },
   detailsContainer: {
     flex: 1,
@@ -176,18 +150,17 @@ const styles = StyleSheet.create(theme => ({
     variants: {
       status: {
         error: {
-          backgroundColor: theme.colors.danger
+          backgroundColor: theme.colors.danger,
         },
         pending: {
-          backgroundColor: theme.colors.warning
+          backgroundColor: theme.colors.warning,
         },
         success: {
-          backgroundColor: theme.colors.success
+          backgroundColor: theme.colors.success,
         },
-      }
-    }
+      },
+    },
   },
-}))
+}));
 
-
-export default SummaryCardBase
+export default SummaryCard;

@@ -1,45 +1,46 @@
 import { useGetInfiniteQuiz } from "@/src/api/queries/quiz";
 import { mapInfiniteDataResult } from "@/src/api/cache/infinite-data";
-import { EmptyQueryScreen } from "@/src/components/ui";
-import { QuizStackParamList } from "@/src/navigation/quiz/types";
-import { RouteProp, useRoute } from "@react-navigation/native";
+import { QuizListItem } from "@/src/api/types/quiz";
+import { EmptyQueryScreen, PressableScale } from "@/src/components/ui";
 import { FlashList } from "@shopify/flash-list";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import QuizCard from "./QuizCard";
 
-function QuizList() {
+type QuizListProps = {
+  onPressQuiz?: (quiz: QuizListItem) => void;
+};
+
+function QuizList({ onPressQuiz }: QuizListProps) {
+  const { theme } = useUnistyles();
   const { data, refetch, isRefetching } = useGetInfiniteQuiz();
 
-  const { params } = useRoute<RouteProp<QuizStackParamList, "QuizList">>();
-  const [selectedQuiz, setSelectedQuiz] = useState<string | undefined>();
   const [height, setHeight] = useState(0);
 
   const quizzes = useMemo(() => {
     return mapInfiniteDataResult(data);
   }, [data]);
 
-  useEffect(() => {
-    setSelectedQuiz(params?.select);
-  }, [params]);
-
   return (
     <FlashList
       data={quizzes}
-      extraData={selectedQuiz}
       keyExtractor={(item) => item.id}
       onRefresh={refetch}
       refreshing={isRefetching}
       showsVerticalScrollIndicator={false}
       renderItem={({ item }) => (
-        <QuizCard
-          onPress={() => {
-            setSelectedQuiz(item.id);
-          }}
-          selected={selectedQuiz === item.id}
-          {...item}
-        />
+        <PressableScale
+          accessibilityRole="button"
+          clip={false}
+          disabled={!onPressQuiz}
+          feedback="row"
+          haptic="selection"
+          onPress={() => onPressQuiz?.(item)}
+          overlayRadius={theme.radius.lg}
+        >
+          <QuizCard {...item} />
+        </PressableScale>
       )}
       estimatedItemSize={96}
       ItemSeparatorComponent={() => <View style={styles.separator} />}

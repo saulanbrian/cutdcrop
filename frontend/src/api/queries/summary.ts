@@ -8,13 +8,10 @@ export const useGetSummaries = () => {
   return useSuspenseInfiniteQuery<PageResult<Summary>>({
     queryKey: summariesKey,
     queryFn: async ({ pageParam }) => {
-      const data = await getSummaries({
-        page: pageParam as number
-      })
-      return data
+      return getSummaries({ page: pageParam as number })
     },
     initialPageParam: 1,
-    getNextPageParam: (lastPage, _) => lastPage.next
+    getNextPageParam: (lastPage) => lastPage.next,
   })
 }
 

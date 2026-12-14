@@ -5,6 +5,7 @@ export const size = {
   hit: 44,
   /** Cover poster beside the title, 3:4. */
   poster: 72,
+  tile: 72,
   /** Main header: the logo leads, the avatar sits a step larger to carry the tap. */
   header: { logo: 28, avatar: 32 },
 } as const

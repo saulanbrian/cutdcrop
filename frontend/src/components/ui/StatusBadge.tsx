@@ -16,10 +16,10 @@ function StatusBadge({ tone, label, style }: StatusBadgeProps) {
   const { colors, space, radius, size } = theme
 
   const toneColors: Record<StatusBadgeTone, { background: string; foreground: string }> = {
-    success: { background: colors.successWash, foreground: colors.success },
-    danger: { background: colors.dangerWash, foreground: colors.danger },
-    warning: { background: colors.warningWash, foreground: colors.warning },
-    neutral: { background: colors.surface, foreground: colors.textSecondary },
+    success: { background: colors.successContainer, foreground: colors.success },
+    danger: { background: colors.errorContainer, foreground: colors.error },
+    warning: { background: colors.warningContainer, foreground: colors.warning },
+    neutral: { background: colors.surfaceContainerLow, foreground: colors.onSurfaceVariant },
   }
 
   const { background, foreground } = toneColors[tone]

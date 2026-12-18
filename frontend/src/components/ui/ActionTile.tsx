@@ -14,6 +14,7 @@ function ActionTile({ style, onPress, disabled, children }: ActionTileProps) {
     <PressableScale
       accessibilityRole="button"
       disabled={disabled}
+      feedback="button"
       haptic="impact"
       onPress={onPress}
       style={[styles.tile, disabled && styles.disabled, style]}
@@ -25,11 +26,11 @@ function ActionTile({ style, onPress, disabled, children }: ActionTileProps) {
 
 const styles = StyleSheet.create((theme) => ({
   tile: {
-    backgroundColor: theme.colors.raised,
+    backgroundColor: theme.colors.surfaceContainerLowest,
     borderRadius: theme.radius.md,
     borderCurve: "continuous",
     borderWidth: theme.border.hairline,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.outlineVariant,
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",

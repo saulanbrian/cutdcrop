@@ -5,7 +5,7 @@ import {
   ThemedAlert,
   ThemedScreen,
 } from "@/src/components/ui";
-import { useQuizSound } from "@/src/context/quiz/QuizSoundProvider";
+import QuizSoundProvider, { useQuizSound } from "./sound-provider";
 import { QuizStackParamList } from "@/src/navigation/quiz/types";
 import { RouteProp, useFocusEffect, useRoute } from "@react-navigation/native";
 import { Suspense, useCallback } from "react";
@@ -25,9 +25,11 @@ function QuizPlayScreen() {
   } = useRoute<QuizPlayScreenRouteProp>();
 
   return (
-    <Suspense fallback={<LoadingScreen />}>
-      <Content id={id} />
-    </Suspense>
+    <QuizSoundProvider>
+      <Suspense fallback={<LoadingScreen />}>
+        <Content id={id} />
+      </Suspense>
+    </QuizSoundProvider>
   );
 }
 

@@ -4,6 +4,7 @@ export const space = {
   sm: 8,
   md: 12,
   lg: 16,
+  page: 20,
   xl: 24,
   xxl: 32,
   xxxl: 48,

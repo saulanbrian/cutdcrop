@@ -27,18 +27,18 @@ const ThemedTextInput = forwardRef<TextInput, ThemedTextInputProps>(function The
       {
         minHeight: size.control.md,
         borderRadius: radius.md,
-        backgroundColor: colors.surface,
+        backgroundColor: colors.surfaceContainerLow,
         paddingHorizontal: space.lg,
         paddingVertical: space.md,
         borderWidth: border.thin,
         borderColor: error
-          ? colors.danger
+          ? colors.error
           : focused
-            ? colors.brand
-            : colors.border,
-        color: colors.textPrimary,
-        fontSize: 16,
-        lineHeight: 22,
+            ? colors.primary
+            : colors.outlineVariant,
+        color: colors.onSurface,
+        fontSize: theme.type.body.fontSize,
+        lineHeight: theme.type.body.lineHeight,
       },
       bare && {
         minHeight: 0,
@@ -50,8 +50,8 @@ const ThemedTextInput = forwardRef<TextInput, ThemedTextInputProps>(function The
       },
       style,
     ]}
-    placeholderTextColor={colors.textTertiary}
-    cursorColor={colors.brand}
+    placeholderTextColor={colors.outline}
+    cursorColor={colors.primary}
     selectionColor={colors.focusRing}
     onFocus={(event) => {
       setFocused(true)

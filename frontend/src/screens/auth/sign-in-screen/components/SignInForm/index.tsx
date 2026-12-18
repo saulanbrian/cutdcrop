@@ -96,7 +96,7 @@ function SignInForm() {
           {authError.message}
         </ThemedText>
       )}
-      <MethodSeparator color={theme.colors.border} />
+      <MethodSeparator color={theme.colors.outlineVariant} />
       <GoogleButton />
     </AnimatedThemedView>
   )
@@ -126,6 +126,7 @@ const SignupAnchor = () => {
   return (
     <PressableScale
       accessibilityRole="button"
+      feedback="button"
       haptic="none"
       onPress={handlePress}
       style={styles.anchorButton}
@@ -163,7 +164,7 @@ const styles = StyleSheet.create(theme => ({
     borderTopRightRadius: theme.radius.xl,
     borderTopLeftRadius: theme.radius.xl,
     borderTopWidth: theme.border.hairline,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.outlineVariant,
     marginTop: "auto",
     padding: theme.space.xl,
     paddingBottom: theme.space.xxl,

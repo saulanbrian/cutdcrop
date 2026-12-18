@@ -30,15 +30,15 @@ function ThemedText({
   const { colors } = theme
 
   const toneColor = {
-    primary: colors.textPrimary,
-    secondary: colors.textSecondary,
-    tertiary: colors.textTertiary,
+    primary: colors.onSurface,
+    secondary: colors.onSurfaceVariant,
+    tertiary: colors.outline,
     disabled: colors.textDisabled,
-    brand: colors.brand,
-    onAccent: colors.onAccent,
+    brand: colors.primary,
+    onAccent: colors.onPrimary,
     success: colors.success,
     warning: colors.warning,
-    danger: colors.danger,
+    danger: colors.error,
   }[tone]
 
   return <Text style={[theme.type[variant], { color: toneColor }, style]} {...props} />

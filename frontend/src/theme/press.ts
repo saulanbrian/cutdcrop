@@ -1,5 +1,5 @@
-// Press feedback values live outside the themes: they are identical in light and
-// dark, and Reanimated reads them from worklets.
+// Press feedback values live outside the theme: they do not depend on the
+// palette, and Reanimated reads them from worklets.
 export const press = {
   scale: {
     button: 0.97,

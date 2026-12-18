@@ -3,7 +3,7 @@ import { getFocusedRouteNameFromRoute } from "@react-navigation/native";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { TAB_BAR_HEIGHT, TAB_BAR_ROOT_ROUTES } from "./constants";
+import { TAB_BAR_ROOT_ROUTES } from "./constants";
 import TabBarActionButton from "./TabBarActionButton";
 import TabBarChip from "./TabBarChip";
 import { useActionSwap } from "./use-action-swap";
@@ -14,9 +14,9 @@ type FloatingTabBarProps = BottomTabBarProps & {
 };
 
 /**
- * Floating rounded tab bar, sized to its tabs, with the focused tab's create
- * action beside it. Only shown on the root list screens. The create action
- * animates out and in on a tab change so its new purpose is clear.
+ * Docked bottom tab bar: a bordered pill switcher on the left and the focused
+ * tab's round create action on the right. Only shown on the root list screens.
+ * The create action swaps on a tab change so its new purpose is clear.
  */
 function FloatingTabBar({
   state,
@@ -25,7 +25,6 @@ function FloatingTabBar({
   actions,
 }: FloatingTabBarProps) {
   const { theme } = useUnistyles();
-  const { space } = theme;
   const insets = useSafeAreaInsets();
 
   const focusedTab = state.routes[state.index];
@@ -42,7 +41,10 @@ function FloatingTabBar({
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.container, { bottom: insets.bottom + space.md }]}
+      style={[
+        styles.container,
+        { paddingBottom: insets.bottom + theme.space.md },
+      ]}
     >
       <View style={styles.group}>
         <View style={styles.bar}>
@@ -78,26 +80,29 @@ const styles = StyleSheet.create((theme) => ({
     position: "absolute",
     left: 0,
     right: 0,
-    alignItems: "center",
-    paddingHorizontal: theme.space.md,
+    bottom: 0,
+    backgroundColor: theme.colors.surface,
+    borderTopWidth: theme.border.outline,
+    borderTopColor: theme.colors.outlineVariant,
+    paddingHorizontal: theme.space.page,
+    paddingTop: theme.space.md,
   },
   group: {
+    minHeight: theme.size.action,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: theme.space.md,
   },
   bar: {
-    height: TAB_BAR_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     gap: theme.space.xs,
-    paddingHorizontal: theme.space.sm,
-    paddingVertical: theme.space.sm,
+    padding: theme.space.xs,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.raised,
-    borderWidth: theme.border.hairline,
-    borderColor: theme.colors.border,
-    boxShadow: theme.elevation.raised,
+    backgroundColor: theme.colors.surfaceContainerLowest,
+    borderWidth: theme.border.outline,
+    borderColor: theme.colors.outlineVariant,
   },
 }));
 

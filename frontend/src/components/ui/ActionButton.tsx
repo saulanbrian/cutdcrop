@@ -25,10 +25,10 @@ function ActionButton({
 
   const { theme } = useUnistyles()
   const labelColor = {
-    primary: theme.colors.onAccent,
-    secondary: theme.colors.textPrimary,
-    quiet: theme.colors.brand,
-    danger: theme.colors.danger,
+    primary: theme.colors.onPrimary,
+    secondary: theme.colors.onSurface,
+    quiet: theme.colors.primary,
+    danger: theme.colors.error,
   }[variant]
 
   return (
@@ -66,13 +66,13 @@ function ActionButton({
 
 export const AnimatedActionButton = Animated.createAnimatedComponent(ActionButton)
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create((theme) => ({
   labelRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: theme.space.sm,
   },
-})
+}))
 
 export default ActionButton

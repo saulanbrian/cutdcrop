@@ -75,7 +75,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space.sm,
   },
   rule: {
-    backgroundColor: theme.colors.border,
+    backgroundColor: theme.colors.outlineVariant,
     height: theme.border.hairline,
   },
 }));

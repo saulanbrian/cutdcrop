@@ -30,7 +30,7 @@ function PlayButton({ quiz, onDismiss }: PlayButtonProps) {
     >
       <Ionicons
         name={"play"}
-        color={theme.colors.onAccent}
+        color={theme.colors.onPrimary}
         size={theme.size.icon.lg}
       />
       <ThemedText variant="caption" tone="onAccent">
@@ -44,8 +44,8 @@ const styles = StyleSheet.create((theme) => ({
   button: {
     flexDirection: "row",
     flexGrow: 1,
-    backgroundColor: theme.colors.brand,
-    borderColor: theme.colors.brand,
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
     gap: theme.space.sm,
   },
 }));

@@ -23,7 +23,7 @@ type TabIcon = {
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const TAB_ICONS: Record<keyof MainTabParamList, TabIcon> = {
-  Summary: { focused: "library", idle: "library-outline" },
+  Summary: { focused: "book", idle: "book-outline" },
   Quiz: { focused: "help-circle", idle: "help-circle-outline" },
 };
 
@@ -40,8 +40,8 @@ function MainTabNavigator() {
   const { colors, space } = theme;
   const insets = useSafeAreaInsets();
 
-  /** Space the floating bar occupies: gap below + bar + gap above. */
-  const tabBarClearance = insets.bottom + space.md + TAB_BAR_HEIGHT + space.md;
+  /** Space the docked bar occupies: bar + safe area + gap above. */
+  const tabBarClearance = insets.bottom + TAB_BAR_HEIGHT + space.md;
 
   return (
     <Tab.Navigator
@@ -56,10 +56,10 @@ function MainTabNavigator() {
         return {
           headerShown: false,
           sceneStyle: {
-            backgroundColor: colors.canvas,
+            backgroundColor: colors.background,
             paddingBottom: hideTabBar ? 0 : tabBarClearance,
           },
-          tabBarInactiveTintColor: colors.textSecondary,
+          tabBarInactiveTintColor: colors.onSurfaceVariant,
           tabBarIcon: ({ focused, color, size: iconSize }) => (
             <Ionicons
               name={focused ? icon.focused : icon.idle}

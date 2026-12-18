@@ -6,7 +6,7 @@ import {
 import { Suspense, useCallback, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import SummaryList from "@/src/components/summary/SummaryList";
+import SummaryListSection from "./components/SummaryListSection";
 import SummaryCard from "@/src/components/summary/SummaryCard";
 import SummaryActions from "./components/SummaryActions";
 import { Summary } from "@/src/api/types/summary";
@@ -21,7 +21,7 @@ function SummaryListScreen() {
   return (
     <ThemedScreen style={styles.screen}>
       <Suspense fallback={<LoadingScreen />}>
-        <SummaryList onPressSummary={setPressedSummary} />
+        <SummaryListSection onPressSummary={setPressedSummary} />
       </Suspense>
       <TransparentModalView
         visible={!!pressedSummary}

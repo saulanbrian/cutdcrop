@@ -16,7 +16,7 @@ function ReviewFilter({ value, onChange, total, incorrect }: ReviewFilterProps) 
   const { theme } = useUnistyles()
 
   return (
-    <View style={[styles.track, { backgroundColor: theme.colors.surface }]}>
+    <View style={[styles.track, { backgroundColor: theme.colors.surfaceContainerLow }]}>
       <Segment
         label={`All (${total})`}
         selected={value === "all"}
@@ -55,15 +55,14 @@ const Segment = ({
       style={[
         styles.segment,
         selected && {
-          backgroundColor: theme.colors.raised,
+          backgroundColor: theme.colors.surfaceContainerLowest,
           boxShadow: theme.elevation.card,
         },
       ]}
     >
       <ThemedText
-        variant="subhead"
+        variant="labelLg"
         tone={selected ? "primary" : "secondary"}
-        style={styles.label}
       >
         {label}
       </ThemedText>
@@ -83,9 +82,6 @@ const styles = StyleSheet.create(theme => ({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: theme.radius.full,
-  },
-  label: {
-    fontWeight: "600",
   },
 }))
 

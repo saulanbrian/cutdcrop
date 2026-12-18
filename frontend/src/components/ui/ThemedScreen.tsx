@@ -38,7 +38,7 @@ const styles = StyleSheet.create(theme => ({
   container: {
     flex: 1,
     paddingHorizontal: theme.space.lg,
-    backgroundColor: theme.colors.canvas
+    backgroundColor: theme.colors.background
   },
   unpadded: {
     paddingHorizontal: 0,

@@ -22,7 +22,16 @@ const RootStack = createNativeStackNavigator<AppStackParamList>();
 
 async function loadFonts() {
   try {
-    await Fonts.loadAsync(FontAwesome.font, Ionicons.font);
+    await Fonts.loadAsync({
+      ...FontAwesome.font,
+      ...Ionicons.font,
+      "InstrumentSerif-Regular": require("@/assets/fonts/InstrumentSerif-Regular.ttf"),
+      "PlusJakartaSans-SemiBold": require("@/assets/fonts/PlusJakartaSans-SemiBold.ttf"),
+      "PlusJakartaSans-Bold": require("@/assets/fonts/PlusJakartaSans-Bold.ttf"),
+      "InstrumentSans-Regular": require("@/assets/fonts/InstrumentSans-Regular.ttf"),
+      "InstrumentSans-SemiBold": require("@/assets/fonts/InstrumentSans-SemiBold.ttf"),
+      "SourceCodePro-SemiBold": require("@/assets/fonts/SourceCodePro-SemiBold.ttf"),
+    });
   } catch {
     return;
   }
@@ -35,7 +44,7 @@ export default function RootNavigator() {
 
   useEffect(() => {
     (async () => {
-      loadFonts();
+      await loadFonts();
 
       const { data } = await supabase.auth.getSession();
       if (data) {
@@ -61,12 +70,12 @@ export default function RootNavigator() {
               screenOptions={{
                 animation: "ios_from_right",
                 headerStyle: {
-                  backgroundColor: theme.colors.header,
+                  backgroundColor: theme.colors.surface,
                 },
-                headerTintColor: theme.colors.textPrimary,
+                headerTintColor: theme.colors.onSurface,
                 headerTitleStyle: {
                   ...theme.type.headline,
-                  color: theme.colors.textPrimary,
+                  color: theme.colors.onSurface,
                 },
                 headerShadowVisible: false,
                 headerBackButtonDisplayMode: "minimal",

@@ -10,14 +10,13 @@ function MainHeader({ style }: { style?: StyleProp<ViewStyle> }) {
 
   return (
     <View
-      style={[styles.container, { paddingTop: top + theme.space.md }, style]}
+      style={[styles.container, { paddingTop: top + theme.space.lg }, style]}
     >
       <View style={styles.brand}>
-        <AppLogo
-          style={{ height: theme.size.header.logo }}
-          accessibilityLabel="Cut D' Crop"
-        />
-        <ThemedText variant="title3" numberOfLines={1} style={styles.name}>
+        <View style={styles.logoFrame}>
+          <AppLogo style={styles.logo} accessibilityLabel="Cut D' Crop" />
+        </View>
+        <ThemedText variant="wordmark" numberOfLines={1} style={styles.name}>
           Cut D&apos; Crop
         </ThemedText>
       </View>
@@ -31,18 +30,32 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: theme.space.lg,
     minHeight: theme.size.hit,
-    paddingHorizontal: theme.space.lg,
-    paddingBottom: theme.space.md,
-    backgroundColor: theme.colors.header,
-    borderBottomWidth: theme.border.hairline,
-    borderBottomColor: theme.colors.border,
+    paddingHorizontal: theme.space.page,
+    paddingBottom: theme.space.lg,
+    backgroundColor: theme.colors.surface,
+    borderBottomWidth: theme.border.outline,
+    borderBottomColor: theme.colors.outlineVariant,
   },
   brand: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.space.sm,
     flexShrink: 1,
+  },
+  logoFrame: {
+    width: theme.size.header.logo,
+    height: theme.size.header.logo,
+    borderRadius: theme.radius.card,
+    borderWidth: theme.border.hairline,
+    borderColor: theme.colors.outlineVariant,
+    backgroundColor: theme.colors.surfaceContainerLow,
+    overflow: "hidden",
+  },
+  logo: {
+    width: theme.size.header.logo,
+    height: theme.size.header.logo,
   },
   name: {
     flexShrink: 1,

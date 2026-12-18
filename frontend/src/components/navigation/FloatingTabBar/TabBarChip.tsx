@@ -11,8 +11,8 @@ type TabBarChipProps = {
 };
 
 /**
- * One tab. Focused tabs sit on a brand pill; idle tabs sit on the bar with the
- * inactive tint.
+ * One tab. The focused tab sits on a primary pill; idle tabs sit on the bar
+ * with the inactive tint.
  */
 function TabBarChip({
   route,
@@ -28,7 +28,7 @@ function TabBarChip({
       ? options.tabBarLabel
       : (options.title ?? route.name);
 
-  const inactiveTint = options.tabBarInactiveTintColor ?? colors.textSecondary;
+  const inactiveTint = options.tabBarInactiveTintColor ?? colors.onSurfaceVariant;
 
   const onPress = () => {
     const event = navigation.emit({
@@ -61,11 +61,11 @@ function TabBarChip({
       >
         {options.tabBarIcon?.({
           focused,
-          color: focused ? colors.onAccent : inactiveTint,
+          color: focused ? colors.onPrimary : inactiveTint,
           size: size.icon.md,
         })}
         <ThemedText
-          variant="subhead"
+          variant="labelMd"
           tone={focused ? "onAccent" : "secondary"}
           numberOfLines={1}
         >
@@ -78,7 +78,6 @@ function TabBarChip({
 
 const styles = StyleSheet.create((theme) => ({
   item: {
-    height: "100%",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -87,12 +86,12 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     justifyContent: "center",
     gap: theme.space.sm,
-    height: "100%",
-    paddingHorizontal: theme.space.md,
+    height: theme.size.tabChip,
+    paddingHorizontal: theme.space.lg,
     borderRadius: theme.radius.full,
   },
   chipActive: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.primary,
   },
 }));
 

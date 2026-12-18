@@ -42,25 +42,25 @@ function ThemedButton({
   const { colors, space, radius, size: sizes, border } = theme
 
   const variantStyles: Record<ThemedButtonVariant, ViewStyle> = {
-    primary: { backgroundColor: colors.brand },
+    primary: { backgroundColor: colors.primary },
     secondary: {
-      backgroundColor: colors.surface,
+      backgroundColor: colors.surfaceContainerLow,
       borderWidth: border.hairline,
-      borderColor: colors.borderStrong,
+      borderColor: colors.outline,
     },
     quiet: { backgroundColor: "transparent" },
     danger: {
-      backgroundColor: colors.dangerWash,
+      backgroundColor: colors.errorContainer,
       borderWidth: border.hairline,
-      borderColor: colors.danger,
+      borderColor: colors.error,
     },
   }
 
   const labelColor: Record<ThemedButtonVariant, string> = {
-    primary: colors.onAccent,
-    secondary: colors.textPrimary,
-    quiet: colors.brand,
-    danger: colors.danger,
+    primary: colors.onPrimary,
+    secondary: colors.onSurface,
+    quiet: colors.primary,
+    danger: colors.error,
   }
 
   const sizeStyles: Record<ThemedButtonSize, ViewStyle> = {
@@ -77,6 +77,7 @@ function ThemedButton({
       accessibilityRole="button"
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
+      feedback="button"
       haptic={variant === "quiet" ? "none" : "impact"}
       style={[
         {

@@ -33,7 +33,7 @@ function QuizOption({ label, icon, onPress }: QuizOptionProps) {
           <Entypo
             name={icon}
             size={theme.size.icon.md}
-            color={theme.colors.textSecondary}
+            color={theme.colors.onSurfaceVariant}
           />
         )}
         <ThemedText style={optionStyles.label}>{label}</ThemedText>
@@ -90,8 +90,8 @@ const styles = StyleSheet.create((theme) => ({
 
 const optionStyles = StyleSheet.create((theme) => ({
   card: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surfaceContainerLow,
+    borderColor: theme.colors.outlineVariant,
     borderRadius: theme.radius.md,
     borderWidth: theme.border.hairline,
     paddingHorizontal: theme.space.lg,

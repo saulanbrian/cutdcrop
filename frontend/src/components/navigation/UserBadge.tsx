@@ -33,11 +33,10 @@ function UserBadge() {
 
 const styles = StyleSheet.create((theme) => ({
   container: {
-    alignItems: "center",
-    justifyContent: "center",
     width: theme.size.hit,
     height: theme.size.hit,
-    marginRight: theme.space.xs,
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: theme.radius.full,
   },
 }));

@@ -29,7 +29,7 @@ function AttachmentButton({ quiz, onDismiss }: AttachmentButtonProps) {
       <Ionicons
         name={"open-outline"}
         size={theme.size.icon.lg}
-        color={theme.colors.brand}
+        color={theme.colors.primary}
       />
       <ThemedText variant="caption" tone="secondary">
         Summary

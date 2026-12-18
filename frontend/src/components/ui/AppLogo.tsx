@@ -6,9 +6,9 @@ type AppLogoProps = Omit<ImageProps, "source">
 function AppLogo({ style, ...props }: AppLogoProps) {
 
   return <Image
-    source={require("@/assets/images/new-icon.png")}
+    source={require("@/assets/images/logo.jpeg")}
     cachePolicy={"memory-disk"}
-    contentFit="contain"
+    contentFit="cover"
     style={[styles.image, style]}
     {...props}
   />
@@ -18,7 +18,7 @@ const styles = StyleSheet.create(theme => ({
   image: {
     height: theme.size.control.md,
     aspectRatio: 1,
-    borderRadius: theme.radius.sm
+    borderRadius: theme.radius.card
   }
 }))
 

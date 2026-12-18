@@ -20,6 +20,7 @@ function FloatingActionButton({
     <PressableScale
       accessibilityLabel={label}
       accessibilityRole="button"
+      feedback="icon"
       haptic="impact"
       onPress={onPress}
       clip={false}
@@ -29,7 +30,7 @@ function FloatingActionButton({
       <Ionicons
         name={icon}
         size={theme.size.icon.lg}
-        color={theme.colors.onBrand}
+        color={theme.colors.onPrimary}
       />
     </PressableScale>
   );
@@ -37,10 +38,10 @@ function FloatingActionButton({
 
 const styles = StyleSheet.create((theme) => ({
   button: {
-    width: theme.size.control.lg,
-    height: theme.size.control.lg,
+    width: theme.size.action,
+    height: theme.size.action,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.primary,
     alignItems: "center",
     justifyContent: "center",
     boxShadow: theme.elevation.raised,

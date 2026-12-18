@@ -1,5 +1,5 @@
 import { ThemedText } from "@/src/components/ui";
-import { useQuizSound } from "@/src/context/quiz/QuizSoundProvider";
+import { useQuizSound } from "@/src/screens/quiz/quiz-play-screen/sound-provider";
 import { useFocusEffect } from "@react-navigation/native";
 import { PropsWithChildren, useCallback, useEffect, useState } from "react";
 import { View } from "react-native";

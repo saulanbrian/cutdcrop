@@ -40,7 +40,7 @@ function DeleteButton({ quiz, onDismiss }: DeleteButtonProps) {
         <Ionicons
           name={"trash-bin"}
           size={theme.size.icon.lg}
-          color={theme.colors.danger}
+          color={theme.colors.error}
         />
         <ThemedText variant="caption" tone="danger">
           Delete

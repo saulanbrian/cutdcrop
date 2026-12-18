@@ -7,7 +7,7 @@ import { Suspense, useCallback, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { QuizListItem } from "@/src/api/types/quiz";
-import QuizList from "./components/QuizList";
+import QuizListSection from "./components/QuizListSection";
 import QuizCard from "./components/QuizList/QuizCard";
 import QuizActions from "./components/QuizActions";
 
@@ -21,7 +21,7 @@ function QuizListScreen() {
   return (
     <ThemedScreen style={styles.screen}>
       <Suspense fallback={<LoadingScreen />}>
-        <QuizList onPressQuiz={setPressedQuiz} />
+        <QuizListSection onPressQuiz={setPressedQuiz} />
       </Suspense>
       <TransparentModalView
         visible={!!pressedQuiz}

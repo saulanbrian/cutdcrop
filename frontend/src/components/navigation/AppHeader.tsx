@@ -17,7 +17,7 @@ function AppHeader() {
       ]}
     >
       <AppLogo />
-      <ThemedText variant="title3">
+      <ThemedText variant="wordmark">
         Cut D&apos; Crop
       </ThemedText>
     </View>
@@ -31,9 +31,9 @@ const styles = StyleSheet.create(theme => ({
     paddingHorizontal: theme.space.lg,
     gap: theme.space.md,
     alignItems: "center",
-    backgroundColor: theme.colors.canvas,
+    backgroundColor: theme.colors.background,
     borderBottomWidth: theme.border.hairline,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: theme.colors.outlineVariant,
   },
 }))
 

@@ -2,7 +2,7 @@ import { QuestionWithOptions } from "@/src/api/types/quiz";
 import { ThemedText } from "@/src/components/ui";
 import { Entypo } from "@expo/vector-icons";
 import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 
 type QuestionReviewOptionProps = {
   option: QuestionWithOptions["options"][number];
@@ -17,6 +17,7 @@ function QuestionReviewOption({
   trueOrFalse,
   picked,
 }: QuestionReviewOptionProps) {
+  const { theme } = useUnistyles();
   const state: ReviewState = option.is_correct
     ? "correct"
     : picked
@@ -43,7 +44,11 @@ function QuestionReviewOption({
       <View style={optionStyles.row}>
         <ThemedText style={optionStyles.label}>{label}</ThemedText>
         {marker && (
-          <Entypo name={marker} style={[optionStyles.icon, optionStyles.marker]} />
+          <Entypo
+            name={marker}
+            size={theme.size.icon.md}
+            style={[optionStyles.icon, optionStyles.marker]}
+          />
         )}
       </View>
       {picked && (
@@ -66,16 +71,16 @@ const optionStyles = StyleSheet.create((theme) => ({
     variants: {
       state: {
         correct: {
-          backgroundColor: theme.colors.successWash,
+          backgroundColor: theme.colors.successContainer,
           borderColor: theme.colors.success,
         },
         wrong: {
-          backgroundColor: theme.colors.dangerWash,
-          borderColor: theme.colors.danger,
+          backgroundColor: theme.colors.errorContainer,
+          borderColor: theme.colors.error,
         },
         muted: {
           backgroundColor: "transparent",
-          borderColor: theme.colors.border,
+          borderColor: theme.colors.outlineVariant,
         },
       },
     },
@@ -89,19 +94,18 @@ const optionStyles = StyleSheet.create((theme) => ({
     flexShrink: 1,
     variants: {
       state: {
-        correct: { color: theme.colors.textPrimary },
-        wrong: { color: theme.colors.textPrimary },
-        muted: { color: theme.colors.textSecondary },
+        correct: { color: theme.colors.onSurface },
+        wrong: { color: theme.colors.onSurface },
+        muted: { color: theme.colors.onSurfaceVariant },
       },
     },
   },
   icon: {
-    fontSize: theme.size.icon.md,
     variants: {
       state: {
         correct: { color: theme.colors.success },
-        wrong: { color: theme.colors.danger },
-        muted: { color: theme.colors.textTertiary },
+        wrong: { color: theme.colors.error },
+        muted: { color: theme.colors.outline },
       },
     },
   },
@@ -112,8 +116,8 @@ const optionStyles = StyleSheet.create((theme) => ({
     variants: {
       state: {
         correct: { color: theme.colors.success },
-        wrong: { color: theme.colors.danger },
-        muted: { color: theme.colors.textTertiary },
+        wrong: { color: theme.colors.error },
+        muted: { color: theme.colors.outline },
       },
     },
   },

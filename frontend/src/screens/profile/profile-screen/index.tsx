@@ -32,7 +32,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.radius.lg,
     borderCurve: "continuous",
     borderWidth: theme.border.hairline,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.outlineVariant,
     boxShadow: theme.elevation.card,
     overflow: "hidden",
   },

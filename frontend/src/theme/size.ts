@@ -6,6 +6,32 @@ export const size = {
   /** Cover poster beside the title, 3:4. */
   poster: 72,
   tile: 72,
+  /** Icon tile on a list row or failed card. */
+  cardIcon: 40,
+  /** Quiz progress ring. */
+  ring: 56,
+  /** Stroke width of the quiz progress ring. */
+  ringStroke: 5,
+  /** Inset between the quiz progress ring track and its outer edge. */
+  ringInset: 6,
+  /** Round create button in the docked tab bar. */
+  action: 56,
+  /** Tab bar chip height. */
+  tabChip: 40,
+  /** Skeleton bar height (summary list). */
+  skeletonHeight: 10,
+  /** Skeleton bar widths (summary list). */
+  summarySkeletonWidth: { wide: "80%", narrow: "50%" },
+  /** Skeleton bar width (quiz card). */
+  skeletonWidth: 144,
+  /** Vertical hit slop for filter chips. */
+  chipHitSlop: 6,
+  /** Estimated row height for the summary list. */
+  summaryRowEstimate: 88,
+  /** Estimated row height for the quiz list. */
+  quizRowEstimate: 116,
+  /** Empty list state minimum height and header/footer offset. */
+  emptyList: { minHeight: 220, offset: 150 },
   /** Main header: the logo leads, the avatar sits a step larger to carry the tap. */
-  header: { logo: 28, avatar: 32 },
+  header: { logo: 40, avatar: 40 },
 } as const

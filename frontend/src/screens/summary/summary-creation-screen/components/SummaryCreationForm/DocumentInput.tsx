@@ -70,7 +70,7 @@ function DocumentInput({ document, onChange }: DocumentInputProps) {
         <Ionicons
           name="document-text-outline"
           size={theme.size.icon.md}
-          color={document ? theme.colors.brand : theme.colors.textTertiary}
+          color={document ? theme.colors.primary : theme.colors.outline}
         />
       }
       onPress={() => (document ? onChange(null) : pickDocument())}
@@ -86,7 +86,7 @@ function DocumentInput({ document, onChange }: DocumentInputProps) {
           <Ionicons
             name="add"
             size={theme.size.icon.lg}
-            color={theme.colors.textTertiary}
+            color={theme.colors.outline}
           />
         )
       }

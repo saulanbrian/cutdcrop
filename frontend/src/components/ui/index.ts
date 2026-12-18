@@ -31,5 +31,8 @@ export type { PressFeedback, PressHaptic, PressableScaleProps } from "./Pressabl
 export { default as IconButton } from "./IconButton";
 export { default as StatusBadge } from "./StatusBadge";
 export type { StatusBadgeTone } from "./StatusBadge";
+export { default as FilterChips } from "./FilterChips";
+export type { FilterChipOption } from "./FilterChips";
+export { default as ListHeader } from "./ListHeader";
 export type { ThemedTextProps, ThemedTextTone } from "./ThemedText";
 export type { ThemedSurface, ThemedViewProps } from "./ThemedView";

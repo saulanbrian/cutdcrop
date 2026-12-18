@@ -18,12 +18,12 @@ export default function SummaryStackNavigator() {
       screenOptions={{
         animation: "ios_from_right",
         headerStyle: {
-          backgroundColor: theme.colors.header,
+          backgroundColor: theme.colors.surface,
         },
-        headerTintColor: theme.colors.textPrimary,
+        headerTintColor: theme.colors.onSurface,
         headerTitleStyle: {
           ...theme.type.headline,
-          color: theme.colors.textPrimary,
+          color: theme.colors.onSurface,
         },
         headerShadowVisible: false,
         headerBackButtonDisplayMode: "minimal",

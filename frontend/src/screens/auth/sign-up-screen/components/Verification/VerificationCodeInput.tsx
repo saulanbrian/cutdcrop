@@ -68,7 +68,7 @@ const styles = StyleSheet.create(theme => ({
     aspectRatio: 1,
     flexShrink: 1,
     borderWidth: theme.border.hairline,
-    borderColor: theme.colors.borderStrong,
+    borderColor: theme.colors.outline,
     justifyContent: "center",
     alignItems: "center"
   },

@@ -40,7 +40,7 @@ function IconButton({
           justifyContent: "center",
           borderRadius: radius.full,
           backgroundColor:
-            variant === "surface" ? colors.surface : "transparent",
+            variant === "surface" ? colors.surfaceContainerLow : "transparent",
           opacity: disabled ? 0.4 : 1,
         },
         style,

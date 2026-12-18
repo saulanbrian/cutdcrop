@@ -29,8 +29,8 @@ function FormFooter({ hint, children, style }: FormFooterProps) {
 
 const styles = StyleSheet.create(theme => ({
   footer: {
-    backgroundColor: theme.colors.canvas,
-    borderTopColor: theme.colors.border,
+    backgroundColor: theme.colors.background,
+    borderTopColor: theme.colors.outlineVariant,
     borderTopWidth: theme.border.hairline,
     gap: theme.space.sm,
     paddingHorizontal: theme.space.lg,

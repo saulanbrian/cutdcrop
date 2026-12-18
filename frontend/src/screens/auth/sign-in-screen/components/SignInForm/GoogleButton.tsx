@@ -52,13 +52,14 @@ function GoogleButton({ style }: GoogleButtonProps) {
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel="Continue with Google"
+      feedback="button"
       haptic="impact"
       onPress={signIn}
       style={[styles.button, style]}
     >
       <AntDesign
         name={"google"}
-        color={theme.colors.textPrimary}
+        color={theme.colors.onSurface}
         size={theme.size.icon.md}
       />
       <ThemedText variant="headline">
@@ -76,9 +77,9 @@ const styles = StyleSheet.create(theme => ({
     gap: theme.space.sm,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.surfaceContainerLow,
     borderWidth: theme.border.hairline,
-    borderColor: theme.colors.borderStrong,
+    borderColor: theme.colors.outline,
     borderRadius: theme.radius.md,
   },
 }))

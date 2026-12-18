@@ -2,7 +2,7 @@ import { QuestionType, QuestionWithOptions } from "@/src/api/types/quiz";
 import { ThemedText } from "@/src/components/ui";
 import { Entypo } from "@expo/vector-icons";
 import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import QuestionReviewOption from "./QuestionReviewOption";
 
 type QuestionReviewProps = {
@@ -12,6 +12,7 @@ type QuestionReviewProps = {
 };
 
 function QuestionResultBadge({ correct }: { correct: boolean }) {
+  const { theme } = useUnistyles();
   const status = correct ? "correct" : "wrong";
   badgeStyles.useVariants({ status });
 
@@ -19,6 +20,7 @@ function QuestionResultBadge({ correct }: { correct: boolean }) {
     <View style={badgeStyles.badge}>
       <Entypo
         name={correct ? "check" : "cross"}
+        size={theme.size.icon.sm}
         style={badgeStyles.icon}
       />
     </View>
@@ -67,7 +69,7 @@ const styles = StyleSheet.create((theme) => ({
   numberBadge: {
     width: theme.size.icon.xl,
     height: theme.size.icon.xl,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.surfaceContainerLow,
     borderRadius: theme.radius.full,
     justifyContent: "center",
     alignItems: "center",
@@ -91,17 +93,16 @@ const badgeStyles = StyleSheet.create((theme) => ({
     alignItems: "center",
     variants: {
       status: {
-        correct: { backgroundColor: theme.colors.successWash },
-        wrong: { backgroundColor: theme.colors.dangerWash },
+        correct: { backgroundColor: theme.colors.successContainer },
+        wrong: { backgroundColor: theme.colors.errorContainer },
       },
     },
   },
   icon: {
-    fontSize: theme.size.icon.sm,
     variants: {
       status: {
         correct: { color: theme.colors.success },
-        wrong: { color: theme.colors.danger },
+        wrong: { color: theme.colors.error },
       },
     },
   },

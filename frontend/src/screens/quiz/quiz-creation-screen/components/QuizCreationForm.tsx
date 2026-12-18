@@ -90,7 +90,7 @@ function SummaryField({
         <Ionicons
           name="sparkles-outline"
           size={theme.size.icon.md}
-          color={theme.colors.brand}
+          color={theme.colors.primary}
         />
       }
       onPress={onPress}

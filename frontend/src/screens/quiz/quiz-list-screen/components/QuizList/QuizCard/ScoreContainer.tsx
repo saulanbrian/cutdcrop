@@ -1,48 +1,99 @@
-import { View } from "react-native"
-import { StyleSheet } from "react-native-unistyles"
-import { ThemedText } from "@/src/components/ui"
-import { useQuiz } from "@/src/context/quiz/QuizContext"
+import { Ionicons } from "@expo/vector-icons";
+import { QuizListItem } from "@/src/api/types/quiz";
+import { ThemedText } from "@/src/components/ui";
+import { View } from "react-native";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import Svg, { Circle } from "react-native-svg";
 
-export const ScoreContainer = () => {
+type ScoreContainerProps = Pick<QuizListItem, "score" | "questionCount">;
 
-  const { score, questionCount } = useQuiz()
+export const ScoreContainer = ({ score, questionCount }: ScoreContainerProps) => {
+  const { theme } = useUnistyles();
 
-  // Never attempted: there is no score to show. Rendering `0/0` here would tell
-  // the user they scored zero.
-  if (score === null || questionCount === 0) return null
+  if (questionCount === 0) return null;
 
-  const ratio = Math.min(score / questionCount, 1)
+  const size = theme.size.ring;
+  const center = size / 2;
+
+  if (score === null) {
+    return (
+      <View
+        style={styles.playRing}
+        accessibilityLabel="Quiz not started"
+        accessible
+      >
+        <Ionicons
+          name="play"
+          size={theme.size.icon.lg}
+          color={theme.colors.primary}
+        />
+      </View>
+    );
+  }
+
+  const radius = size / 2 - theme.size.ringInset;
+  const circumference = 2 * Math.PI * radius;
+  const ratio = Math.min(score / questionCount, 1);
+
+  const questionLabel = questionCount === 1 ? "question" : "questions";
 
   return (
-    <View style={styles.container}>
-      <ThemedText variant="caption" tone="secondary">
-        {`${score}/${questionCount} correct`}
-      </ThemedText>
-      {/* Decorative: the label above already states the score. */}
+    <View
+      style={styles.ring}
+      accessibilityLabel={`${score} of ${questionCount} ${questionLabel} completed`}
+      accessible
+    >
+      {/* Decorative: the text inside already states the score. */}
       <View
         accessibilityElementsHidden
         importantForAccessibility="no"
-        style={styles.track}
+        style={StyleSheet.absoluteFill}
       >
-        <View style={[styles.fill, { width: `${ratio * 100}%` }]} />
+        <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+          <Circle
+            cx={center}
+            cy={center}
+            r={radius}
+            stroke={theme.colors.surfaceContainerHigh}
+            strokeWidth={theme.size.ringStroke}
+            fill="none"
+          />
+          <Circle
+            cx={center}
+            cy={center}
+            r={radius}
+            stroke={theme.colors.primary}
+            strokeWidth={theme.size.ringStroke}
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - ratio)}
+            transform={`rotate(-90 ${center} ${center})`}
+          />
+        </Svg>
       </View>
+      <ThemedText variant="monoMd">
+        {`${score}/${questionCount}`}
+      </ThemedText>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create((theme) => ({
-  container: {
-    gap: theme.space.xs,
-    marginTop: theme.space.xs,
+  ring: {
+    width: theme.size.ring,
+    height: theme.size.ring,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  track: {
-    height: theme.size.dot.sm,
+  playRing: {
+    width: theme.size.ring,
+    height: theme.size.ring,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.border,
-    overflow: "hidden",
+    backgroundColor: theme.colors.surfaceContainerLow,
+    borderWidth: theme.border.outline,
+    borderColor: theme.colors.outlineVariant,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  fill: {
-    height: theme.size.dot.sm,
-    backgroundColor: theme.colors.brand,
-  },
-}))
+}));

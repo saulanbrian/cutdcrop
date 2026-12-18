@@ -1,7 +1,7 @@
 export const motion = {
-  fast: 150,
-  base: 250,
-  slow: 400,
+  fast: 120,
+  base: 220,
+  slow: 220,
 } as const
 
 /**

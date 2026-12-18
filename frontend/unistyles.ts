@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native-unistyles'
-import { darkColors, lightColors } from './src/theme/colors'
+import { colors } from './src/theme/colors'
 import { space } from './src/theme/space'
 import { radius } from './src/theme/radius'
 import { type } from './src/theme/type'
@@ -8,7 +8,8 @@ import { border } from './src/theme/border'
 import { elevation } from './src/theme/elevation'
 import { motion } from './src/theme/motion'
 
-const NeutralThemeTokens = {
+const appTheme = {
+  colors,
   space,
   radius,
   type,
@@ -16,21 +17,6 @@ const NeutralThemeTokens = {
   border,
   elevation,
   motion,
-}
-
-const lightTheme = {
-  colors: lightColors,
-  ...NeutralThemeTokens
-}
-
-const darkTheme = {
-  colors: darkColors,
-  ...NeutralThemeTokens
-}
-
-const appThemes = {
-  light: lightTheme,
-  dark: darkTheme
 }
 
 const breakpoints = {
@@ -42,7 +28,7 @@ const breakpoints = {
 }
 
 type AppBreakpoints = typeof breakpoints
-type AppThemes = typeof appThemes
+type AppThemes = { app: typeof appTheme }
 
 declare module 'react-native-unistyles' {
   export interface UnistylesThemes extends AppThemes { }
@@ -50,9 +36,7 @@ declare module 'react-native-unistyles' {
 }
 
 StyleSheet.configure({
-  settings: {
-    adaptiveThemes: true
-  },
+  settings: { adaptiveThemes: false },
   breakpoints,
-  themes: appThemes
+  themes: { app: appTheme }
 })

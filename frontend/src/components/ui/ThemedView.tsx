@@ -19,19 +19,20 @@ const ThemedView = forwardRef<View, ThemedViewProps>(function ThemedView({
 })
 
 export const AnimatedThemedView = Animated.createAnimatedComponent(ThemedView)
-export default ThemedView
 
 const styles = StyleSheet.create(theme => ({
   container: {
-    backgroundColor: theme.colors.canvas,
+    backgroundColor: theme.colors.background,
   },
   canvas: {
-    backgroundColor: theme.colors.canvas,
+    backgroundColor: theme.colors.background,
   },
   surface: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.surfaceContainerLow,
   },
   raised: {
-    backgroundColor: theme.colors.raised,
+    backgroundColor: theme.colors.surfaceContainerLowest,
   },
 }))
+
+export default ThemedView

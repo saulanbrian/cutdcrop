@@ -26,12 +26,12 @@ function ResultSummary({ correct, total }: ResultSummaryProps) {
           {`${percentage}%`}
         </ThemedText>
       </View>
-      <View style={[styles.track, { backgroundColor: theme.colors.surface }]}>
+      <View style={[styles.track, { backgroundColor: theme.colors.surfaceContainerLow }]}>
         <View
           style={[
             styles.fill,
             {
-              backgroundColor: theme.colors.brand,
+              backgroundColor: theme.colors.primary,
               width: `${percentage}%`,
             },
           ]}
@@ -43,7 +43,7 @@ function ResultSummary({ correct, total }: ResultSummaryProps) {
           label={`${correct} correct`}
         />
         <LegendItem
-          color={theme.colors.danger}
+          color={theme.colors.error}
           label={`${incorrect} incorrect`}
         />
       </View>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create(theme => ({
     borderRadius: theme.radius.lg,
     borderCurve: "continuous",
     borderWidth: theme.border.hairline,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.outlineVariant,
     boxShadow: theme.elevation.card,
   },
   scoreRow: {

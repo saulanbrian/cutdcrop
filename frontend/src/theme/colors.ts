@@ -1,106 +1,109 @@
 type Palette = {
-  brand: string;
-  brandStrong: string;
-  accent: string;
-
-  canvas: string;
-  surface: string;
-  raised: string;
-  /** Navigation header bar — distinct from canvas so it can sit above the content. */
-  header: string;
-
-  border: string;
-  borderStrong: string;
-
-  textPrimary: string;
-  textSecondary: string;
-  textTertiary: string;
-  textDisabled: string;
-  onAccent: string;
-  /** Fixed white for the FAB icon on brand; content inside brand fills (tab pill) uses onAccent's adaptive value. */
-  onBrand: string;
+  primary: string;
+  onPrimary: string;
+  primaryContainer: string;
+  onPrimaryContainer: string;
+  secondary: string;
+  onSecondary: string;
+  secondaryContainer: string;
+  onSecondaryContainer: string;
+  tertiary: string;
+  onTertiary: string;
+  tertiaryContainer: string;
+  onTertiaryContainer: string;
+  error: string;
+  onError: string;
+  errorContainer: string;
+  onErrorContainer: string;
 
   success: string;
-  successWash: string;
+  onSuccess: string;
+  successContainer: string;
+  onSuccessContainer: string;
   warning: string;
-  warningWash: string;
-  danger: string;
-  dangerWash: string;
+  warningContainer: string;
   info: string;
-  infoWash: string;
+  infoContainer: string;
 
+  background: string;
+  onBackground: string;
+  surface: string;
+  surfaceDim: string;
+  surfaceBright: string;
+  surfaceContainerLowest: string;
+  surfaceContainerLow: string;
+  surfaceContainer: string;
+  surfaceContainerHigh: string;
+  surfaceContainerHighest: string;
+  onSurface: string;
+  surfaceVariant: string;
+  onSurfaceVariant: string;
+  outline: string;
+  outlineVariant: string;
+  inverseSurface: string;
+  inverseOnSurface: string;
+  inversePrimary: string;
+
+  textDisabled: string;
   scrim: string;
   pressedOverlay: string;
   disabledOverlay: string;
   focusRing: string;
+  errorContainerSoft: string;
+  primarySoft: string;
 }
 
-export const lightColors: Palette = {
-  brand: '#4F46E5',
-  brandStrong: '#4338CA',
-  accent: '#DB2777',
+export const colors: Palette = {
+  primary: '#433371',
+  onPrimary: '#FFFFFF',
+  primaryContainer: '#5B4B8A',
+  onPrimaryContainer: '#D2C1FF',
+  secondary: '#A92F61',
+  onSecondary: '#FFFFFF',
+  secondaryContainer: '#FD71A4',
+  onSecondaryContainer: '#710039',
+  tertiary: '#695F0A',
+  onTertiary: '#FFFFFF',
+  tertiaryContainer: '#BAAD54',
+  onTertiaryContainer: '#484000',
+  error: '#BA1A1A',
+  onError: '#FFFFFF',
+  errorContainer: '#FFDAD6',
+  onErrorContainer: '#93000A',
 
-  canvas: '#F7F7F8',
-  surface: '#EFEFF2',
-  raised: '#FFFFFF',
-  header: '#FFFFFF',
-
-  border: '#E3E3E8',
-  borderStrong: '#CFCFD6',
-
-  textPrimary: '#111827',
-  textSecondary: '#6B7280',
-  textTertiary: '#9CA3AF',
-  textDisabled: 'rgba(17,24,39,0.35)',
-  onAccent: '#FFFFFF',
-  onBrand: '#FFFFFF',
-
-  success: '#059669',
-  successWash: '#ECFDF5',
+  success: '#15803D',
+  onSuccess: '#FFFFFF',
+  successContainer: '#DCFCE7',
+  onSuccessContainer: '#14532D',
   warning: '#B45309',
-  warningWash: '#FFF7ED',
-  danger: '#DC2626',
-  dangerWash: '#FEF2F2',
+  warningContainer: '#FFF7ED',
   info: '#2563EB',
-  infoWash: '#EFF6FF',
+  infoContainer: '#EFF6FF',
 
+  background: '#FAF9FE',
+  onBackground: '#1A1C1F',
+  surface: '#FAF9FE',
+  surfaceDim: '#DAD9DE',
+  surfaceBright: '#FAF9FE',
+  surfaceContainerLowest: '#FFFFFF',
+  surfaceContainerLow: '#F4F3F8',
+  surfaceContainer: '#EEEDF2',
+  surfaceContainerHigh: '#E8E7EC',
+  surfaceContainerHighest: '#E3E2E7',
+  onSurface: '#1A1C1F',
+  surfaceVariant: '#E7E0ED',
+  onSurfaceVariant: '#49454F',
+  outline: '#7A7580',
+  outlineVariant: '#CAC4D1',
+  inverseSurface: '#2F3034',
+  inverseOnSurface: '#F1F0F5',
+  inversePrimary: '#CEBDFF',
+
+  textDisabled: 'rgba(26,28,31,0.38)',
   scrim: 'rgba(0,0,0,0.5)',
   pressedOverlay: 'rgba(0,0,0,0.06)',
   disabledOverlay: 'rgba(120,120,128,0.12)',
-  focusRing: 'rgba(79,70,229,0.35)',
-}
-
-export const darkColors: Palette = {
-  brand: '#8B84FF',
-  brandStrong: '#A29BFE',
-  accent: '#FB94D4',
-
-  canvas: '#121212',
-  surface: '#242428',
-  raised: '#1C1C1E',
-  header: '#1C1C1E',
-
-  border: '#38383D',
-  borderStrong: '#4A4A50',
-
-  textPrimary: '#ECEFF3',
-  textSecondary: '#A1A1AA',
-  textTertiary: '#7C7C85',
-  textDisabled: 'rgba(236,239,243,0.35)',
-  onAccent: '#111114',
-  onBrand: '#FFFFFF',
-
-  success: '#34D399',
-  successWash: 'rgba(52,211,153,0.14)',
-  warning: '#FBBF24',
-  warningWash: 'rgba(251,191,36,0.14)',
-  danger: '#F87171',
-  dangerWash: 'rgba(248,113,113,0.14)',
-  info: '#60A5FA',
-  infoWash: 'rgba(96,165,250,0.14)',
-
-  scrim: 'rgba(0,0,0,0.6)',
-  pressedOverlay: 'rgba(255,255,255,0.08)',
-  disabledOverlay: 'rgba(255,255,255,0.06)',
-  focusRing: 'rgba(139,132,255,0.45)',
+  errorContainerSoft: '#FFDAD666',
+  primarySoft: '#4333711A',
+  focusRing: 'rgba(67,51,113,0.35)',
 }

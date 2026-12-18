@@ -18,13 +18,14 @@ function LogoutButton() {
     <View>
       <PressableScale
         accessibilityRole="button"
+        feedback="button"
         haptic="impact"
         onPress={handlePress}
         style={styles.button}
       >
         <FontAwesome
           name="sign-out"
-          color={theme.colors.danger}
+          color={theme.colors.error}
           size={theme.size.icon.md}
         />
         <ThemedText variant="headline" tone="danger">
@@ -59,9 +60,9 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.space.lg,
     paddingVertical: theme.space.md,
     borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.dangerWash,
+    backgroundColor: theme.colors.errorContainer,
     borderWidth: theme.border.thin,
-    borderColor: theme.colors.danger,
+    borderColor: theme.colors.error,
   },
 }));
 

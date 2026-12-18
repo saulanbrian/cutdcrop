@@ -13,9 +13,9 @@ export default function AuthStackNavigator() {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerTintColor: colors.textPrimary,
+        headerTintColor: colors.onSurface,
         headerStyle: {
-          backgroundColor: colors.canvas,
+          backgroundColor: colors.background,
         },
         headerShadowVisible: false,
       }}

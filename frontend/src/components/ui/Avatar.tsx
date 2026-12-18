@@ -22,6 +22,8 @@ function Avatar({ uri, size, label }: AvatarProps) {
     width: size,
     height: size,
     borderRadius: theme.radius.full,
+    borderWidth: theme.border.outline,
+    borderColor: theme.colors.outlineVariant,
   }
 
   if (!uri) {
@@ -30,7 +32,7 @@ function Avatar({ uri, size, label }: AvatarProps) {
         <Ionicons
           name="person"
           size={Math.round(size / 2)}
-          color={theme.colors.textTertiary}
+          color={theme.colors.outline}
         />
       </View>
     )
@@ -51,9 +53,7 @@ const styles = StyleSheet.create((theme) => ({
   fallback: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: theme.colors.surface,
-    borderWidth: theme.border.hairline,
-    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surfaceContainerLowest,
   },
 }))
 

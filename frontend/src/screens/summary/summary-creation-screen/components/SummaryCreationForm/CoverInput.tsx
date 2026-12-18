@@ -71,7 +71,7 @@ function CoverInput({ cover, onChange }: CoverInputProps) {
             <Ionicons
               name="image-outline"
               size={theme.size.icon.md}
-              color={theme.colors.textTertiary}
+              color={theme.colors.outline}
             />
           </View>
         )}
@@ -88,7 +88,7 @@ function CoverInput({ cover, onChange }: CoverInputProps) {
           <Ionicons
             name="close"
             size={theme.size.icon.xs}
-            color={theme.colors.onAccent}
+            color={theme.colors.onPrimary}
           />
         </PressableScale>
       ) : null}
@@ -111,8 +111,8 @@ const styles = StyleSheet.create(theme => ({
   placeholder: {
     alignItems: "center",
     aspectRatio: 3 / 4,
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surfaceContainerLow,
+    borderColor: theme.colors.outlineVariant,
     borderRadius: theme.radius.md,
     borderWidth: theme.border.hairline,
     justifyContent: "center",
@@ -120,7 +120,7 @@ const styles = StyleSheet.create(theme => ({
   },
   remove: {
     alignItems: "center",
-    backgroundColor: theme.colors.textPrimary,
+    backgroundColor: theme.colors.onSurface,
     borderRadius: theme.radius.full,
     height: theme.size.icon.lg,
     justifyContent: "center",

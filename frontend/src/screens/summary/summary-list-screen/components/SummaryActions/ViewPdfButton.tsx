@@ -28,7 +28,7 @@ function ViewPdfButton({ summary, onDismiss }: ViewPdfButtonProps) {
       <FontAwesome
         name={"file-pdf-o"}
         size={theme.size.icon.lg}
-        color={theme.colors.brand}
+        color={theme.colors.primary}
       />
       <ThemedText variant="caption" tone="secondary">
         PDF

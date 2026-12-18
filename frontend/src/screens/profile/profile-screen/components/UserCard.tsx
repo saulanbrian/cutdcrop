@@ -11,7 +11,7 @@ function UserCard({
   const { theme } = useUnistyles()
   const { data: profile, isLoading } = useGetProfile()
 
-  if (isLoading) return <ActivityIndicator color={theme.colors.brand} />
+  if (isLoading) return <ActivityIndicator color={theme.colors.primary} />
 
   return (
     <View

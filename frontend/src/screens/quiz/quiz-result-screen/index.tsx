@@ -5,6 +5,7 @@ import { RouteProp, useRoute } from "@react-navigation/native";
 import { Suspense, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import NotFound from "./components/NotFound";
 import QuestionReview from "./components/QuestionReview";
 import ReviewFilter, { ReviewFilterValue } from "./components/ReviewFilter";
 import ResultSummary from "./components/ResultSummary";
@@ -93,20 +94,6 @@ const Content = ({ id }: { id: string }) => {
   )
 }
 
-const NotFound = () => {
-
-  return (
-    <View style={styles.notFound}>
-      <ThemedText variant="title2">
-        No attempts yet
-      </ThemedText>
-      <ThemedText variant="subhead" tone="secondary" style={styles.notFoundHint}>
-        Finish the quiz first to see your review.
-      </ThemedText>
-    </View>
-  )
-}
-
 const styles = StyleSheet.create(theme => ({
   screen: {
     paddingHorizontal: 0,
@@ -119,20 +106,11 @@ const styles = StyleSheet.create(theme => ({
   },
   divider: {
     height: theme.border.hairline,
-    backgroundColor: theme.colors.border,
+    backgroundColor: theme.colors.outlineVariant,
     marginVertical: theme.space.xl,
   },
   empty: {
     paddingVertical: theme.space.xl,
-    textAlign: "center",
-  },
-  notFound: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: theme.space.sm,
-  },
-  notFoundHint: {
     textAlign: "center",
   },
 }))

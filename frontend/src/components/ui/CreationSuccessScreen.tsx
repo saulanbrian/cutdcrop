@@ -79,7 +79,7 @@ const styles = StyleSheet.create((theme) => ({
     width: theme.size.control.lg,
     height: theme.size.control.lg,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.successWash,
+    backgroundColor: theme.colors.successContainer,
     alignItems: "center",
     justifyContent: "center",
   },

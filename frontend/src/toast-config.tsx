@@ -16,9 +16,9 @@ const CustomToast = ({ tone, ...props }: BaseToastProps & { tone: ToastTone }) =
   const { colors } = theme
 
   const accent: Record<ToastTone, string> = {
-    neutral: colors.brand,
+    neutral: colors.primary,
     success: colors.success,
-    error: colors.danger,
+    error: colors.error,
     warning: colors.warning,
   }
 
@@ -28,13 +28,13 @@ const CustomToast = ({ tone, ...props }: BaseToastProps & { tone: ToastTone }) =
       style={[
         styles.toast,
         {
-          backgroundColor: colors.raised,
+          backgroundColor: colors.surfaceContainerLowest,
           borderLeftColor: accent[tone],
           boxShadow: theme.elevation.raised,
         },
       ]}
-      text1Style={[theme.type.subhead, styles.text, { color: colors.textPrimary }]}
-      text2Style={[theme.type.caption, { color: colors.textSecondary }]}
+      text1Style={[theme.type.labelLg, { color: colors.onSurface }]}
+      text2Style={[theme.type.caption, { color: colors.onSurfaceVariant }]}
     />
   )
 }
@@ -43,8 +43,5 @@ const styles = StyleSheet.create(theme => ({
   toast: {
     borderRadius: theme.radius.md,
     minHeight: theme.size.control.md,
-  },
-  text: {
-    fontWeight: "600",
   },
 }))

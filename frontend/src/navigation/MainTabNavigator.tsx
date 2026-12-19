@@ -7,12 +7,12 @@ import {
   FloatingTabBar,
   TAB_BAR_HEIGHT,
   TAB_BAR_ROOT_ROUTES,
-} from "@/src/components/navigation";
-import type { TabBarAction } from "@/src/components/navigation";
+} from "@/src/navigation/components";
+import type { TabBarAction } from "@/src/navigation/components";
 import { useQuizRealtimeSync } from "@/src/api/cache/quiz";
 import { useSummaryRealtimeSync } from "@/src/api/cache/summary";
-import QuizStackNavigator from "./quiz";
-import SummaryStackNavigator from "./summary";
+import QuizStackNavigator from "@/src/features/quiz/navigation";
+import SummaryStackNavigator from "@/src/features/summary/navigation";
 import { MainTabParamList } from "./types";
 
 type TabIcon = {

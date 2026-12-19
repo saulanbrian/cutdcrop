@@ -43,9 +43,29 @@ module.exports = defineConfig([
               message:
                 "Import palette values only inside src/theme; use theme.colors from useUnistyles elsewhere.",
             },
+            {
+              group: [
+                "@/src/features/*/components/*",
+                "@/src/features/*/screens/*",
+              ],
+              message:
+                "Import from @/src/features/<name> (the public surface), not a feature's internals.",
+            },
           ],
         },
       ],
+    },
+  },
+  // Features must not import each other's internals or form import cycles.
+  {
+    files: ["src/features/**/*.{ts,tsx}"],
+    settings: {
+      "import/resolver": {
+        typescript: { project: "./tsconfig.json" },
+      },
+    },
+    rules: {
+      "import/no-cycle": ["error", { ignoreExternal: true }],
     },
   },
 ]);

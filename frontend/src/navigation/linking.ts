@@ -28,7 +28,11 @@ export const linking: LinkingOptions<AppStackParamList> = {
           }
         }
       },
-      Profile: "profile"
+      Profile: {
+        screens: {
+          Account: "",
+        },
+      }
     }
   }
 }

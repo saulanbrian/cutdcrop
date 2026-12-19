@@ -5,8 +5,8 @@ import { useUnistyles } from "react-native-unistyles";
 import { linking } from "./linking";
 import { navigationRef } from "./navigation-ref";
 import MainTabNavigator from "./MainTabNavigator";
-import AuthStackNavigator from "./auth";
-import ProfileScreen from "@/src/screens/profile/profile-screen";
+import AuthStackNavigator from "@/src/features/auth/navigation";
+import ProfileStackNavigator from "@/src/features/profile/navigation";
 import { AppStackParamList } from "./types";
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
@@ -88,8 +88,8 @@ export default function RootNavigator() {
               />
               <RootStack.Screen
                 name="Profile"
-                component={ProfileScreen}
-                options={{ title: "Profile" }}
+                component={ProfileStackNavigator}
+                options={{ headerShown: false }}
               />
             </RootStack.Navigator>
           ) : isLoadingSession ? (

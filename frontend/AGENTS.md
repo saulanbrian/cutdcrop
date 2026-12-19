@@ -57,41 +57,50 @@ src/api/
 
 ### Naming
 
-- **Directories:** all lowercase; kebab-case for multi-word (`quiz-card`, `file-system`).
-  - **Exception — component folders:** a folder that holds *one component split into multiple files* is **PascalCase** (`SummaryCard/`, `SummaryList/`, `QuizCard/`) wherever it lives. Domain parents (`summary/`), collections (`ui/`, `navigation/`), screen folders, and their `components/` section containers stay lowercase.
-- **Files:** PascalCase **iff** the module's primary export is a React component; otherwise kebab-case (`page-result.ts`, `use-query-updater.ts`). A folder that *is* the unit — screen folder or single-component folder — uses `index.tsx` as its main file; the folder name carries the identity (`quiz-list-screen/index.tsx`, `SummaryCard/index.tsx`).
-- **List components** whose primary render is a list of items carry a `List` suffix: `SummaryList/`, `QuizList/` (never a bare plural like `Quizzes/`). Screen folder names follow the same rule (`quiz-list-screen`, `summary-list-screen`).
-- **Extension = content:** `.tsx` only when the file contains JSX.
-- **Exceptions:** `App.tsx` (Expo entry, imports resolve to it by name — never rename) and navigator/context barrels that export components.
+Casing tells you what a thing is before you open it.
+
+- **Folders:** `lowercase` / kebab-case are containers and namespaces — `features/`, `screens/`, `list/`, `pdf-view/`, `hooks/`, `ui/`, `navigation/`. **PascalCase is a component unit**: one component split across files, whose `index.tsx` is the component — `SummaryCard/`, `SummaryActions/`, `FloatingTabBar/`. No PascalCase folder inside a PascalCase folder; subcomponents are sibling files (`SummaryList/index.tsx` + `ListItem.tsx`).
+- **Files:** PascalCase **iff** the module's primary export is a React component (`Countdown.tsx`, `RootNavigator.tsx`); kebab-case for everything else (`use-quiz-tracking.ts`, `types.ts`, `sound-provider.tsx`). Extension follows content: `.tsx` only when the file contains JSX.
+- **`index.ts` vs `index.tsx`:** a barrel / public surface uses `index.ts`; a screen or component unit uses `index.tsx`.
+- **Feature-owned screens:** `features/<feature>/screens/<screen>/` with short role names only — no feature prefix, no `screen` suffix (`list/`, `creation/`, `play/`, `result/`, `sign-in/`, `pdf-view/`, `account/`). Component *names* keep a prefix where it means something (`SummaryCard` is shared across features; `QuizStackNavigator` sits beside `SummaryStackNavigator`).
+- **List components** whose primary render is a list still carry a `List` suffix: `SummaryList/`, `QuizList/`.
+- **Exceptions:** `App.tsx` (Expo entry — never rename) and feature public-surface barrels.
 - Case-sensitive filesystems (Linux CI, Android builds): imports must match path casing exactly. Case-only renames need two-step `git mv` (`git mv Quiz tmp && git mv tmp quiz`) so macOS checkouts stay safe.
 
-### Component placement
+### Feature structure and placement
 
 ```
-src/components/
-├── ui/                # generic presentational primitives — Themed*, buttons, state screens
-│   └── index.ts       # the only components barrel
-├── navigation/        # components consumed by navigators (AppHeader, CustomDrawerContent, UserCard)
-├── summary/SummaryCard/   # cross-feature shared — stays here, not in a screen folder
-src/screens/{feature}/{screen-kebab}/             # one folder per screen, e.g. quiz/quiz-list-screen/
-│   ├── index.tsx                                  # orchestrator only — see rule below
-│   └── components/                               # sections of exactly this screen
-src/screens/{feature}/components/                 # shared by 2+ screens of that feature (OptionButton)
+src/
+├── api/                              # unchanged — see above
+├── theme/  constants/  utils/  components/ui/   # cross-cutting
+├── navigation/                       # app-wide wiring + navigator chrome
+│   ├── RootNavigator.tsx  MainTabNavigator.tsx
+│   ├── linking.ts  navigation-ref.ts  types.ts
+│   └── components/                   # AppHeader, MainHeader, UserBadge, FloatingTabBar/
+└── features/
+    └── <feature>/
+        ├── index.ts                  # public surface — only when consumed outside the feature
+        ├── navigation/               # stack navigator + types (every feature with screens has one)
+        ├── components/               # shared by 2+ screens of this feature
+        ├── hooks/  utils/  constants/   # non-component units shared by 2+ screens
+        └── screens/<screen>/
+            ├── index.tsx             # orchestrator + state
+            └── <Section>.tsx         # sections directly here, never in a components/ folder
 ```
 
-- Pick the deepest tier that covers **all** consumers; consumers count transitively. A component whose consumers span features is shared → `src/components/ui/` (or `navigation/` if it takes navigator props).
-- A unit shared by 2+ screens of one feature belongs in `screens/{feature}/components/`; `components/{feature}/` only when a deliberate decision keeps it out of `screens/`. A single-consumer unit stays in its own screen's folder (e.g. `quiz-play-screen/components/QuizForm.tsx`).
-- **Screen-local ownership:** Anything that serves only one screen — context/provider, component, hook, constant, utility — lives inside that screen's folder, not in shared top-level folders (`src/context/`, `src/hooks/`, `src/utils/`). `src/api/` is the only exception: its modules stay in the layer folders defined above. Units shared across screens or features still follow the deepest-tier rule above.
-- **Single local unit:** When a screen owns just one unit of a kind (for example one context/provider), place it directly in the screen folder as a kebab-case file (`quiz-play-screen/sound-provider.tsx`) instead of creating a subfolder or a shared top-level directory.
-- `navigation/` components may import from `ui/`, never the reverse.
-- Cross-feature ≠ duplicated: e.g. `SummaryCardBase` consumed by quiz screens too — it stays in `components/summary/SummaryCard/`.
-- **Composition root:** a folder's `index.tsx` is the only file that imports its sibling files; components never import sibling files. Exception: a thin override/wrapper pair where a leaf renders its base (`Option` → `OptionBase`) — that's an override, not composition. Private subcomponents stay inline in the file that renders them; shared non-component helpers (`constants.ts`) are fine. Cross-folder imports go through the folder's index.
+- **Every screen** lives at `features/<feature>/screens/<screen>/` — no exceptions and no top-level `src/screens/`.
+- Pick the deepest tier covering **all** consumers; consumers count transitively. One screen → inside that screen folder. 2+ screens of one feature → that feature's `components/`, `hooks/`, `utils/`, or `constants/`. Across features → the owning feature's `index.ts`. Generic UI → `components/ui/`; navigator chrome → `navigation/components/`; domain-agnostic helpers → `src/utils/` or `src/hooks/`. `src/api/` is the only layer that stays outside features.
+- **Shared across features:** the component stays in the owning feature and is re-exported from that feature's `index.ts`. Consumers import `@/src/features/<owner>` — never `@/src/features/<owner>/components/...` or `/screens/...`. Today the only such export is `SummaryCard` (used by quiz creation). Screens are **not** exported this way: each feature with screens has a `navigation/` stack that wires them, and app-level navigation imports that stack from `@/src/features/<owner>/navigation`.
+- **No cycles.** A feature may import another feature's public surface; two features must not import each other. `import/no-cycle` and the deep-import pattern in `eslint.config.js` enforce this. If two features need each other, extract the shared concept upward (`components/ui/` or `src/utils/`).
+- **Promotion trigger:** when a domain component is used by 3+ features and no longer has a clear owner, move it to a top-level shared domain folder. That is a deliberate decision, not an automatic consequence of a second consumer.
+- `navigation/components/` may import from `ui/`, never the reverse.
 
 ### Screen orchestrator rule
 
-- `screens/{feature}/{screen-kebab}/index.tsx` is only the orchestrator + state holder: it composes section components and passes `onX` props. Sections live in `components/{screen-kebab}/` and own their markup **and** their `StyleSheet` slice. Really small sections may stay inline in the screen file.
-- **Context only at ≥3 levels of prop drilling.** Same-level section components receive props from the screen (or a screen-local hook like `use-summary-creation-form.ts`), not context.
-- **`export default` is always the last statement of the file** when other declarations share it (applies repo-wide, except navigator/context provider barrels).
+- `<screen>/index.tsx` is only the orchestrator + state holder: it composes section components and passes `onX` props. Sections are sibling files in the same screen folder and own their markup **and** their `StyleSheet` slice. A section with supporting files becomes a PascalCase folder (`SummaryActions/`, `SummaryCreationForm/`) whose `index.tsx` is the section.
+- Sibling imports within a folder are fine — the screen folder is itself a unit. Intra-feature cross-folder imports are relative (`../../navigation/types`); cross-feature imports go through the public surface.
+- **Context only at ≥3 levels of prop drilling.** Same-level sections receive props from the screen (or a screen-local hook like `use-summary-creation-form.ts`), not context.
+- **`export default` is always the last statement of the file** when other declarations share it (applies repo-wide, except barrels).
 
 ### Theme
 
@@ -123,7 +132,12 @@ npx expo start -c       # after renames: clear Metro cache
 
 - Do **not** use `yarn` for anything: `/usr/bin/yarn` on this machine is an unrelated Python tool. Use `npx expo lint` / `npx eslint` (never `yarn lint`) and `npm install` (never `yarn install` — `npx expo install` also defaults to yarn here when a `yarn.lock` exists). `package-lock.json` is the lockfile.
 - npm does not always hoist transitive deps that Metro needs (`expo-asset` ended up nested under `expo/` and unresolvable from `expo-font`). Such packages must be declared as **direct dependencies** in `package.json` so they land top-level.
+- `npx eslint src` also enforces the feature-boundary rules (no deep imports into another feature, no import cycles). Both `eslint-plugin-import` and `eslint-import-resolver-typescript` are declared as direct devDependencies for that reason.
+
+### Known gap: no app test suite
+
+There are no automated app tests. Verification is `npx tsc --noEmit`, `npx eslint src`, then `npx expo start -c` and a manual navigation smoke test. Adding tests (`jest-expo` + `@testing-library/react-native`, starting with pure mapper/util tests that need no mocks) is a separate follow-up — do not bundle a test framework into a structural refactor.
 
 ### Layer note: summary creation orchestration
 
-Upload (storage) + insert (services) for summary creation is orchestrated in the screen-local hook `summary-creation-screen/hooks/use-submit-summary.ts`, not in `api/` — single consumer, and `queries/` stays read-only. `services/` remains records-only (`insertSummary`).
+Upload (storage) + insert (services) for summary creation is orchestrated in the screen-local hook `features/summary/screens/creation/hooks/use-submit-summary.ts`, not in `api/` — single consumer, and `queries/` stays read-only. `services/` remains records-only (`insertSummary`).

@@ -1,9 +1,7 @@
 import { useSummaryCache } from "@/src/api/cache/summary";
 import { requestSummary } from "@/src/api/server/summary";
 import { Summary } from "@/src/api/types/summary";
-import { SummaryStackParamList } from "../../../navigation/types";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useRouter } from "expo-router";
 import { useCallback } from "react";
 
 /**
@@ -11,8 +9,7 @@ import { useCallback } from "react";
  * the server starts building it, and the user lands on the success screen.
  */
 export function useSummaryCreated() {
-  const navigation =
-    useNavigation<NativeStackNavigationProp<SummaryStackParamList>>();
+  const router = useRouter();
   const summaryCache = useSummaryCache();
 
   const requestForSummary = useCallback(
@@ -30,8 +27,8 @@ export function useSummaryCreated() {
     (summary: Summary) => {
       summaryCache.insert(summary);
       requestForSummary(summary.id);
-      navigation.replace("CreationSuccess");
+      router.replace("/creation-success/summary");
     },
-    [navigation, requestForSummary, summaryCache],
+    [requestForSummary, router, summaryCache],
   );
 }

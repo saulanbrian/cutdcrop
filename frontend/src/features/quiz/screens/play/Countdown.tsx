@@ -1,6 +1,6 @@
 import { ThemedText } from "@/src/components/ui";
 import { useQuizSound } from "./sound-provider";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import { PropsWithChildren, useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

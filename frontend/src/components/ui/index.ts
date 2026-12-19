@@ -3,6 +3,7 @@ export { default as ThemedText } from "./ThemedText";
 export { default as ThemedView } from "./ThemedView";
 export { AnimatedThemedView } from "./ThemedView";
 export { default as LoadingScreen } from './LoadingScreen'
+export { default as ScreenBoundary } from "./ScreenBoundary"
 export { default as ThemedAlert } from './ThemedAlert'
 export { default as ErrorScreen } from './ErrorScreen'
 export { default as PickRow } from "./PickRow";

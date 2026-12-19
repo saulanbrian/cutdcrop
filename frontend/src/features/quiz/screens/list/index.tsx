@@ -1,9 +1,5 @@
-import {
-  LoadingScreen,
-  ThemedScreen,
-  TransparentModalView,
-} from "@/src/components/ui";
-import { Suspense, useCallback, useState } from "react";
+import { ThemedScreen, TransparentModalView } from "@/src/components/ui";
+import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { QuizListItem } from "@/src/api/types/quiz";
@@ -20,9 +16,7 @@ function QuizListScreen() {
 
   return (
     <ThemedScreen style={styles.screen}>
-      <Suspense fallback={<LoadingScreen />}>
-        <QuizListSection onPressQuiz={setPressedQuiz} />
-      </Suspense>
+      <QuizListSection onPressQuiz={setPressedQuiz} />
       <TransparentModalView
         visible={!!pressedQuiz}
         onBackdropPress={clearSelection}

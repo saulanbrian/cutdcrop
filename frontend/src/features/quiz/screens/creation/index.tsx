@@ -1,7 +1,6 @@
 import { Summary } from "@/src/api/types/summary";
 import { FormFooter, ThemedScreen } from "@/src/components/ui";
-import { QuizNavigationProp } from "../../navigation/types";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,15 +9,15 @@ import GenerateQuizButton from "./GenerateQuizButton";
 import QuizCreationForm from "./QuizCreationForm";
 
 function QuizCreationScreen() {
-  const navigation = useNavigation<QuizNavigationProp>();
+  const router = useRouter();
   const { theme } = useUnistyles();
   const { bottom } = useSafeAreaInsets();
 
   const [selectedSummary, setSelectedSummary] = useState<Summary>();
 
   const handleCreated = useCallback(() => {
-    navigation.replace("CreationSuccess");
-  }, [navigation]);
+    router.replace("/creation-success/quiz");
+  }, [router]);
 
   const footerHint = selectedSummary
     ? undefined

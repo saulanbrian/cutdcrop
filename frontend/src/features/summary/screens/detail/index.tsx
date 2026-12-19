@@ -1,24 +1,17 @@
 import { useGetSummary } from "@/src/api/queries/summary";
-import { LoadingScreen, ThemedScreen } from "@/src/components/ui";
-import { SummaryStackParamList } from "../../navigation/types";
-import { RouteProp, useRoute } from "@react-navigation/native";
-import { Suspense, useMemo } from "react";
+import { ThemedScreen } from "@/src/components/ui";
+import { useLocalSearchParams } from "expo-router";
+import { useMemo } from "react";
 import { ScrollView } from "react-native";
 import Markdown, { MarkdownProps } from "react-native-markdown-display";
 import { StyleSheet } from "react-native-unistyles";
 
-type SummaryDetailRouteProp = RouteProp<SummaryStackParamList, "SummaryDetail">;
-
 function SummaryDetailScreen() {
-  const {
-    params: { id },
-  } = useRoute<SummaryDetailRouteProp>();
+  const { id } = useLocalSearchParams<{ id: string }>();
 
   return (
     <ThemedScreen style={styles.screen}>
-      <Suspense fallback={<LoadingScreen />}>
-        <Content id={id} />
-      </Suspense>
+      <Content id={id} />
     </ThemedScreen>
   );
 }

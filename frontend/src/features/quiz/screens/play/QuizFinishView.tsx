@@ -1,6 +1,5 @@
 import { ThemedButton, ThemedScreen, ThemedText } from "@/src/components/ui";
-import { QuizNavigationProp } from "../../navigation/types";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
@@ -27,7 +26,7 @@ function QuizFinishView({
   isSaving
 }: QuizFinishViewProps) {
 
-  const navigation = useNavigation<QuizNavigationProp>()
+  const router = useRouter()
   const score = useSharedValue(0)
 
   useEffect(() => {
@@ -45,12 +44,12 @@ function QuizFinishView({
   const handleViewResult = useCallback(() => {
     // Replace the finished quiz so system back goes to the quiz list instead
     // of landing on the score screen again.
-    navigation.replace("QuizResult", { id })
-  }, [id, navigation])
+    router.replace({ pathname: "/quiz/result/[id]", params: { id } })
+  }, [id, router])
 
   const handleSkip = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
+    router.back()
+  }, [router])
 
   return (
     <ThemedScreen center style={styles.screen}>

@@ -1,22 +1,16 @@
 import { useGetSummary } from "@/src/api/queries/summary";
-import { LoadingScreen, ThemedScreen } from "@/src/components/ui";
+import { ThemedScreen } from "@/src/components/ui";
 import PdfDocument from "../../components/PdfDocument";
-import { SummaryStackParamList } from "../../navigation/types";
-import { RouteProp, useRoute } from "@react-navigation/native";
-import { Suspense } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { StyleSheet } from "react-native-unistyles";
-
-type _RouteProp = RouteProp<SummaryStackParamList, "SummaryPdfView">;
 
 function SummaryPdfView() {
 
-  const { params: { summaryId } } = useRoute<_RouteProp>()
+  const { summaryId } = useLocalSearchParams<{ summaryId: string }>()
 
   return (
     <ThemedScreen style={styles.screen}>
-      <Suspense fallback={<LoadingScreen />}>
-        <Content id={summaryId} />
-      </Suspense>
+      <Content id={summaryId} />
     </ThemedScreen>
   )
 }

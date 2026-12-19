@@ -43,6 +43,25 @@ module.exports = defineConfig([
               message:
                 "Import palette values only inside src/theme; use theme.colors from useUnistyles elsewhere.",
             },
+          ],
+        },
+      ],
+    },
+  },
+  // Features must not import each other's internals or form import cycles.
+  // Route files in src/app are the composition root and may import screens.
+  {
+    files: ["src/features/**/*.{ts,tsx}"],
+    settings: {
+      "import/resolver": {
+        typescript: { project: "./tsconfig.json" },
+      },
+    },
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
             {
               group: [
                 "@/src/features/*/components/*",
@@ -54,17 +73,6 @@ module.exports = defineConfig([
           ],
         },
       ],
-    },
-  },
-  // Features must not import each other's internals or form import cycles.
-  {
-    files: ["src/features/**/*.{ts,tsx}"],
-    settings: {
-      "import/resolver": {
-        typescript: { project: "./tsconfig.json" },
-      },
-    },
-    rules: {
       "import/no-cycle": ["error", { ignoreExternal: true }],
     },
   },

@@ -36,7 +36,7 @@ src/api/
 │   └── auth.ts             # session helper (getUserIdAsync) — exception, not a table
 ├── mappers/                # pure row → view-model functions, one file per table (summary.ts, quiz.ts)
 ├── storage/                # one file per Supabase STORAGE BUCKET
-│   └── summary_bucket.ts   # only functions that call supabase.storage
+│   └── summary-bucket.ts   # only functions that call supabase.storage
 ├── queries/                # react-query hooks — the layer screens/components should call; filenames also singular (summary.ts, quiz.ts, profile.ts)
 ├── cache/                  # cache edits + realtime link; filenames singular (summary.ts, quiz.ts), plus keys.ts
 ├── hooks/  types/
@@ -52,53 +52,72 @@ src/api/
   - `services` ✗ `storage` ✗ `server` ✗ `queries` ✗ `cache`
 - **Named exports only** in `src/api/` — no default exports.
 - **Types hold shapes, mappers hold conversions.** `src/api/types/` declares the table shapes: the raw `*Row`, the joined select shapes (`*RowWithQuiz`, `*RowWithSummary`, …) and the view models (`Summary`, `Quiz`, `QuizListItem`). `src/api/mappers/` turns a row into its view model. `services/` only calls supabase: no type declarations and no mapper functions inside it. `cache/` declares no types.
-- **Cache edits go through `cache/`**: screens and components call `useSummaryCache` / `useQuizCache` / `useSummaryRealtimeSync` / `useQuizRealtimeSync`; raw `queryClient.setQueryData` stays inside `cache/`. `cache/keys.ts` owns the query keys. A cross-list rule (a summary and its quiz move together) lives in the cache hook that owns the delete, with a comment saying so. Both realtime sync hooks mount once in `MainTabNavigator`, so a list screen that unmounts does not drop events.
+- **Cache edits go through `cache/`**: screens and components call `useSummaryCache` / `useQuizCache` / `useSummaryRealtimeSync` / `useQuizRealtimeSync`; raw `queryClient.setQueryData` stays inside `cache/`. `cache/keys.ts` owns the query keys. A cross-list rule (a summary and its quiz move together) lives in the cache hook that owns the delete, with a comment saying so. Both realtime sync hooks mount once in `src/app/_layout.tsx` (`RealtimeSync`), so a list screen that unmounts does not drop events.
 - Supabase fallback writes belong in `services/` (`markSummaryError(id)`), never inline in `server/` request functions.
 
 ### Naming
 
 Casing tells you what a thing is before you open it.
 
-- **Folders:** `lowercase` / kebab-case are containers and namespaces — `features/`, `screens/`, `list/`, `pdf-view/`, `hooks/`, `ui/`, `navigation/`. **PascalCase is a component unit**: one component split across files, whose `index.tsx` is the component — `SummaryCard/`, `SummaryActions/`, `FloatingTabBar/`. No PascalCase folder inside a PascalCase folder; subcomponents are sibling files (`SummaryList/index.tsx` + `ListItem.tsx`).
-- **Files:** PascalCase **iff** the module's primary export is a React component (`Countdown.tsx`, `RootNavigator.tsx`); kebab-case for everything else (`use-quiz-tracking.ts`, `types.ts`, `sound-provider.tsx`). Extension follows content: `.tsx` only when the file contains JSX.
+- **Folders:** `lowercase` / kebab-case are containers and namespaces — `features/`, `screens/`, `list/`, `pdf-view/`, `hooks/`, `ui/`, `navigation/`, `app/`. **PascalCase is a component unit**: one component split across files, whose `index.tsx` is the component — `SummaryCard/`, `SummaryActions/`, `FloatingTabBar/`. No PascalCase folder inside a PascalCase folder; subcomponents are sibling files (`SummaryList/index.tsx` + `ListItem.tsx`).
+- **Files:** PascalCase **iff** the module's primary export is a React component (`Countdown.tsx`); kebab-case for everything else (`use-quiz-tracking.ts`, `types.ts`, `sound-provider.tsx`). Extension follows content: `.tsx` only when the file contains JSX.
 - **`index.ts` vs `index.tsx`:** a barrel / public surface uses `index.ts`; a screen or component unit uses `index.tsx`.
-- **Feature-owned screens:** `features/<feature>/screens/<screen>/` with short role names only — no feature prefix, no `screen` suffix (`list/`, `creation/`, `play/`, `result/`, `sign-in/`, `pdf-view/`, `account/`). Component *names* keep a prefix where it means something (`SummaryCard` is shared across features; `QuizStackNavigator` sits beside `SummaryStackNavigator`).
+- **Feature-owned screens:** `features/<feature>/screens/<screen>/` with short role names only — no feature prefix, no `screen` suffix (`list/`, `creation/`, `play/`, `result/`, `sign-in/`, `pdf-view/`, `account/`). Component *names* keep a prefix where it means something (`SummaryCard`).
+- **Route files** in `src/app/` follow Expo Router naming (`_layout.tsx`, `index.tsx`, `[id].tsx`, `(tabs)/`, `auth/`). Screen routes are the composition layer (see below); layout files own navigator config.
 - **List components** whose primary render is a list still carry a `List` suffix: `SummaryList/`, `QuizList/`.
-- **Exceptions:** `App.tsx` (Expo entry — never rename) and feature public-surface barrels.
+- **Exceptions:** feature public-surface barrels. (`App.tsx` is gone — `package.json` points `main` at `./index.js`, which configures Unistyles then loads `expo-router/entry`.)
 - Case-sensitive filesystems (Linux CI, Android builds): imports must match path casing exactly. Case-only renames need two-step `git mv` (`git mv Quiz tmp && git mv tmp quiz`) so macOS checkouts stay safe.
 
-### Feature structure and placement
+### Feature structure and routing
 
 ```
 src/
 ├── api/                              # unchanged — see above
-├── theme/  constants/  utils/  components/ui/   # cross-cutting
-├── navigation/                       # app-wide wiring + navigator chrome
-│   ├── RootNavigator.tsx  MainTabNavigator.tsx
-│   ├── linking.ts  navigation-ref.ts  types.ts
-│   └── components/                   # AppHeader, MainHeader, UserBadge, FloatingTabBar/
-└── features/
-    └── <feature>/
-        ├── index.ts                  # public surface — only when consumed outside the feature
-        ├── navigation/               # stack navigator + types (every feature with screens has one)
-        ├── components/               # shared by 2+ screens of this feature
-        ├── hooks/  utils/  constants/   # non-component units shared by 2+ screens
-        └── screens/<screen>/
-            ├── index.tsx             # orchestrator + state
-            └── <Section>.tsx         # sections directly here, never in a components/ folder
+├── theme/  constants/  utils/        # cross-cutting
+├── components/
+│   ├── ui/                           # shared presentational primitives
+│   └── navigation/                   # AppHeader, MainHeader, UserBadge, FloatingTabBar/
+├── features/
+│   └── <feature>/
+│       ├── index.ts                  # public surface — only when consumed outside the feature
+│       ├── components/               # shared by 2+ screens of this feature
+│       ├── hooks/  utils/  constants/   # non-component units shared by 2+ screens
+│       └── screens/<screen>/
+│           ├── index.tsx             # orchestrator + state
+│           └── <Section>.tsx         # sections directly here, never in a components/ folder
+└── app/                              # file-based routes — composition layer around feature screens
+    ├── _layout.tsx                   # providers, realtime sync, root Stack + Stack.Protected
+    ├── index.tsx                     # boot screen: fonts, nav bar, loader, session redirect
+    ├── auth/{_layout,sign-in,sign-up}.tsx
+    ├── (tabs)/                       # exactly three files
+    │   ├── _layout.tsx               # Tabs + FloatingTabBar + MainHeader
+    │   ├── summary.tsx               # /summary
+    │   └── quiz.tsx                  # /quiz
+    ├── summary/                      # sibling of (tabs), own Stack
+    │   ├── _layout.tsx
+    │   └── create.tsx  [id].tsx  pdf-preview/[summaryId].tsx
+    ├── quiz/                         # sibling of (tabs), own Stack
+    │   ├── _layout.tsx
+    │   └── create.tsx  play/[id].tsx  result/[id].tsx
+    ├── profile/index.tsx
+    └── creation-success/[kind].tsx
 ```
 
-- **Every screen** lives at `features/<feature>/screens/<screen>/` — no exceptions and no top-level `src/screens/`.
-- Pick the deepest tier covering **all** consumers; consumers count transitively. One screen → inside that screen folder. 2+ screens of one feature → that feature's `components/`, `hooks/`, `utils/`, or `constants/`. Across features → the owning feature's `index.ts`. Generic UI → `components/ui/`; navigator chrome → `navigation/components/`; domain-agnostic helpers → `src/utils/` or `src/hooks/`. `src/api/` is the only layer that stays outside features.
-- **Shared across features:** the component stays in the owning feature and is re-exported from that feature's `index.ts`. Consumers import `@/src/features/<owner>` — never `@/src/features/<owner>/components/...` or `/screens/...`. Today the only such export is `SummaryCard` (used by quiz creation). Screens are **not** exported this way: each feature with screens has a `navigation/` stack that wires them, and app-level navigation imports that stack from `@/src/features/<owner>/navigation`.
+- **Every screen** lives at `features/<feature>/screens/<screen>/` — no exceptions and no `src/screens/`.
+- **Expo Router owns navigation.** There are no hand-written navigators, param-list types, or `linking.ts`. Screen route files export a named route component that renders `<ScreenBoundary><Screen /></ScreenBoundary>` — bare `export { default } from` is not detected by the router's scanner. There is no `(app)` group: the root layout lists `index`, `auth`, and the protected screens (`(tabs)`, `summary`, `quiz`, `profile/index`, `creation-success/[kind]`) directly in its `Stack`. `(tabs)` has exactly three files — a flat tab file and a same-named feature folder are different URLs (`summary.tsx` → `/summary`, `summary/create.tsx` → `/summary/create`), not a conflict. A directory with `_layout.tsx` registers under its folder name (`summary`, `quiz`, `auth`); one without registers as `folder/index` (`profile/index`). Use the exact name in `<Stack.Screen>`/`<Tabs.Screen>` and keyed maps, or the layout warns and lookups return `undefined`. Navigation uses `useRouter`, `useLocalSearchParams`, `<Link>`, and typed hrefs. Deep links come from file paths — the one legacy URL `/summarize` is redirected to `/summary/create` by the `expo-router` plugin in `app.json`. `experiments.typedRoutes` is on; `web.output` stays `single`.
+- **Route files are the composition layer.** Every screen route renders `<ScreenBoundary>` (error boundary + Suspense with a `LoadingScreen` fallback) around the feature screen. A screen-local context the route must mount is a named export of that screen folder's `index.tsx` — e.g. `QuizSoundProvider` — and is wrapped there, not in the screen. Screen files own only UI and state: no Suspense, no providers, no boundaries. `ThemedScreen` is a plain themed `View`.
+- **Boot screen owns startup; root layout owns the shell.** `index.js` only configures Unistyles before `expo-router/entry` (Expo Router evaluates route modules before layouts). `src/app/index.tsx` calls `SplashScreen.preventAutoHideAsync()` at module scope, loads fonts, hides the Android nav bar, renders `LoadingScreen` until fonts and session resolve, then redirects to `/auth/sign-in` or `/summary` using `useSession()`. `src/app/_layout.tsx` wraps the navigator in `SafeAreaProvider`, `QueryClientProvider`, `GestureHandlerRootView`, `BottomSheetModalProvider`, and `Toast`, mounts `RealtimeSync` once, and drives `Stack.Protected` from the same `useSession()` hook.
+- Pick the deepest tier covering **all** consumers; consumers count transitively. One screen → inside that screen folder. 2+ screens of one feature → that feature's `components/`, `hooks/`, `utils/`, or `constants/`. Across features → the owning feature's `index.ts`. Generic UI → `components/ui/`; navigator chrome → `components/navigation/`; domain-agnostic helpers → `src/utils/` or `src/hooks/`. `src/api/` is the only layer that stays outside features.
+- **Shared across features:** the component stays in the owning feature and is re-exported from that feature's `index.ts`. Consumers import `@/src/features/<owner>` — never `@/src/features/<owner>/components/...` or `/screens/...`. Today the only such export is `SummaryCard` (used by quiz creation). The ESLint deep-import pattern is scoped to `src/features/**`, so `src/app/` route files can import screens.
 - **No cycles.** A feature may import another feature's public surface; two features must not import each other. `import/no-cycle` and the deep-import pattern in `eslint.config.js` enforce this. If two features need each other, extract the shared concept upward (`components/ui/` or `src/utils/`).
 - **Promotion trigger:** when a domain component is used by 3+ features and no longer has a clear owner, move it to a top-level shared domain folder. That is a deliberate decision, not an automatic consequence of a second consumer.
-- `navigation/components/` may import from `ui/`, never the reverse.
+- `components/navigation/` may import from `ui/`, never the reverse.
+- **SDK 53 transition debt:** `FloatingTabBar`/`TabBarChip` still import the `BottomTabBarProps` type and `ExitConfirmationModal` uses `NavigationAction`/`useNavigation` for its `beforeRemove` guard. SDK 53 allows external `@react-navigation` imports; SDK 56+ forbids them, so repoint during the SDK upgrade. `useFocusEffect` already comes from `expo-router`.
 
 ### Screen orchestrator rule
 
 - `<screen>/index.tsx` is only the orchestrator + state holder: it composes section components and passes `onX` props. Sections are sibling files in the same screen folder and own their markup **and** their `StyleSheet` slice. A section with supporting files becomes a PascalCase folder (`SummaryActions/`, `SummaryCreationForm/`) whose `index.tsx` is the section.
-- Sibling imports within a folder are fine — the screen folder is itself a unit. Intra-feature cross-folder imports are relative (`../../navigation/types`); cross-feature imports go through the public surface.
+- Sibling imports within a folder are fine — the screen folder is itself a unit. Intra-feature cross-folder imports are relative (`../../hooks/use-summary-creation-form`); cross-feature imports go through the public surface.
 - **Context only at ≥3 levels of prop drilling.** Same-level sections receive props from the screen (or a screen-local hook like `use-summary-creation-form.ts`), not context.
 - **`export default` is always the last statement of the file** when other declarations share it (applies repo-wide, except barrels).
 
@@ -131,7 +150,7 @@ npx expo start -c       # after renames: clear Metro cache
 ```
 
 - Do **not** use `yarn` for anything: `/usr/bin/yarn` on this machine is an unrelated Python tool. Use `npx expo lint` / `npx eslint` (never `yarn lint`) and `npm install` (never `yarn install` — `npx expo install` also defaults to yarn here when a `yarn.lock` exists). `package-lock.json` is the lockfile.
-- npm does not always hoist transitive deps that Metro needs (`expo-asset` ended up nested under `expo/` and unresolvable from `expo-font`). Such packages must be declared as **direct dependencies** in `package.json` so they land top-level.
+- npm does not always hoist transitive deps that Metro needs (`expo-asset` ended up nested under `expo/` and unresolvable from `expo-font`). Such packages must be declared as **direct dependencies** in `package.json` so they land top-level. Keep `@babel/runtime` on 7.x for SDK 53 — a Babel 8 peer install breaks dev bundles with `Unable to resolve "@babel/runtime/regenerator"`.
 - `npx eslint src` also enforces the feature-boundary rules (no deep imports into another feature, no import cycles). Both `eslint-plugin-import` and `eslint-import-resolver-typescript` are declared as direct devDependencies for that reason.
 
 ### Known gap: no app test suite

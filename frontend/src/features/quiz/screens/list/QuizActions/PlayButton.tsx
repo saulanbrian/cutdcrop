@@ -1,9 +1,8 @@
 import { useCallback } from "react";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Ionicons } from "@expo/vector-icons";
-import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { ActionTile, ThemedText } from "@/src/components/ui";
-import { QuizStackParamList } from "../../../navigation/types";
+import { useRouter } from "expo-router";
 import { QuizListItem } from "@/src/api/types/quiz";
 
 type PlayButtonProps = {
@@ -14,13 +13,13 @@ type PlayButtonProps = {
 function PlayButton({ quiz, onDismiss }: PlayButtonProps) {
   const { theme } = useUnistyles();
   const { id, status } = quiz;
-  const navigation = useNavigation<NavigationProp<QuizStackParamList>>();
+  const router = useRouter();
 
   const handlePress = useCallback(() => {
     if (status !== "success") return;
     onDismiss();
-    navigation.navigate("QuizPlayScreen", { id });
-  }, [id, navigation, onDismiss, status]);
+    router.navigate({ pathname: "/quiz/play/[id]", params: { id } });
+  }, [id, onDismiss, router, status]);
 
   return (
     <ActionTile

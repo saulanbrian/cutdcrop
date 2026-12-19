@@ -1,9 +1,8 @@
 import { useCallback } from "react";
-import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Ionicons } from "@expo/vector-icons";
 import { ActionTile, ThemedText } from "@/src/components/ui";
-import { SummaryNavigationProp } from "../../../navigation/types";
+import { useRouter } from "expo-router";
 import { Summary } from "@/src/api/types/summary";
 
 type OpenButtonProps = {
@@ -12,14 +11,14 @@ type OpenButtonProps = {
 };
 
 function OpenButton({ summary, onDismiss }: OpenButtonProps) {
-  const navigation = useNavigation<SummaryNavigationProp>();
+  const router = useRouter();
   const { theme } = useUnistyles();
   const { id } = summary;
 
   const handleOpen = useCallback(() => {
-    navigation.navigate("SummaryDetail", { id });
+    router.navigate({ pathname: "/summary/[id]", params: { id } });
     onDismiss();
-  }, [id, onDismiss, navigation]);
+  }, [id, onDismiss, router]);
 
   return (
     <ActionTile onPress={handleOpen} style={styles.button}>

@@ -26,6 +26,17 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      [
+        "expo-router",
+        {
+          "redirects": [
+            {
+              "source": "/summarize",
+              "destination": "/summary/create"
+            }
+          ]
+        }
+      ],
       "react-native-edge-to-edge",
       [
         "expo-splash-screen",
@@ -47,6 +58,9 @@
       "expo-web-browser",
       "expo-audio"
     ],
+    "experiments": {
+      "typedRoutes": true
+    },
     "extra": {
       "eas": {
         "projectId": "f43539bf-dbf1-482f-81ad-aa8bae672aa7"

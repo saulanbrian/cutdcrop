@@ -1,6 +1,4 @@
-import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { View, ViewProps } from "react-native";
-import ErrorBoundary from "react-native-error-boundary";
 import { StyleSheet } from "react-native-unistyles";
 
 type ThemedScreenProps = ViewProps & {
@@ -16,20 +14,16 @@ function ThemedScreen({
   ...props
 }: ThemedScreenProps) {
 
-  const { reset } = useQueryErrorResetBoundary()
-
   return (
-    <ErrorBoundary onError={reset}>
-      <View
-        style={[
-          styles.container,
-          !padded && styles.unpadded,
-          center && styles.centered,
-          style,
-        ]}
-        {...props}
-      />
-    </ErrorBoundary>
+    <View
+      style={[
+        styles.container,
+        !padded && styles.unpadded,
+        center && styles.centered,
+        style,
+      ]}
+      {...props}
+    />
   )
 }
 

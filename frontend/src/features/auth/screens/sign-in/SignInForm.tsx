@@ -7,9 +7,8 @@ import {
   ThemedTextInput,
 } from "@/src/components/ui";
 import GoogleButton from "./GoogleButton";
-import { AuthStackNavigationProp } from "../../navigation/types";
 import { supabase } from "@/supabase/client";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import { AuthError } from "@supabase/supabase-js";
 import { MutationStatus } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
@@ -117,11 +116,11 @@ const MethodSeparator = ({ color }: { color: string }) => {
 
 const SignupAnchor = () => {
 
-  const navigation = useNavigation<AuthStackNavigationProp>()
+  const router = useRouter()
 
   const handlePress = useCallback(() => {
-    navigation.navigate("SignUp")
-  }, [navigation])
+    router.navigate("/auth/sign-up")
+  }, [router])
 
   return (
     <PressableScale

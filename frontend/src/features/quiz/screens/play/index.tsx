@@ -1,14 +1,12 @@
 import { useGetQuiz } from "@/src/api/queries/quiz";
 import {
   ExitConfirmationModal,
-  LoadingScreen,
   ThemedAlert,
   ThemedScreen,
 } from "@/src/components/ui";
 import QuizSoundProvider, { useQuizSound } from "./sound-provider";
-import { QuizStackParamList } from "../../navigation/types";
-import { RouteProp, useFocusEffect, useRoute } from "@react-navigation/native";
-import { Suspense, useCallback } from "react";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback } from "react";
 import { ScrollView } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import Countdown from "./Countdown";
@@ -17,20 +15,10 @@ import QuizForm from "./QuizForm";
 import { useQuizSubmission } from "./hooks/use-quiz-submission";
 import { useQuizTracking } from "./hooks/use-quiz-tracking";
 
-type QuizPlayScreenRouteProp = RouteProp<QuizStackParamList, "QuizPlayScreen">;
-
 function QuizPlayScreen() {
-  const {
-    params: { id },
-  } = useRoute<QuizPlayScreenRouteProp>();
+  const { id } = useLocalSearchParams<{ id: string }>();
 
-  return (
-    <QuizSoundProvider>
-      <Suspense fallback={<LoadingScreen />}>
-        <Content id={id} />
-      </Suspense>
-    </QuizSoundProvider>
-  );
+  return <Content id={id} />;
 }
 
 const Content = ({ id }: { id: string }) => {
@@ -125,5 +113,8 @@ const styles = StyleSheet.create(theme => ({
     paddingBottom: theme.space.xxxl,
   },
 }));
+
+// The route mounts this provider; quiz play is its only consumer.
+export { QuizSoundProvider };
 
 export default QuizPlayScreen;

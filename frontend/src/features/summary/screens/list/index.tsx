@@ -1,9 +1,5 @@
-import {
-  LoadingScreen,
-  ThemedScreen,
-  TransparentModalView,
-} from "@/src/components/ui";
-import { Suspense, useCallback, useState } from "react";
+import { ThemedScreen, TransparentModalView } from "@/src/components/ui";
+import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import SummaryListSection from "./SummaryListSection";
@@ -20,9 +16,7 @@ function SummaryListScreen() {
 
   return (
     <ThemedScreen style={styles.screen}>
-      <Suspense fallback={<LoadingScreen />}>
-        <SummaryListSection onPressSummary={setPressedSummary} />
-      </Suspense>
+      <SummaryListSection onPressSummary={setPressedSummary} />
       <TransparentModalView
         visible={!!pressedSummary}
         onBackdropPress={clearSelection}

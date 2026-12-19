@@ -1,8 +1,7 @@
 import { useGetLatestResponse, useGetQuiz } from "@/src/api/queries/quiz";
-import { LoadingScreen, ThemedScreen, ThemedText } from "@/src/components/ui";
-import { QuizStackParamList } from "../../navigation/types";
-import { RouteProp, useRoute } from "@react-navigation/native";
-import { Suspense, useMemo, useState } from "react";
+import { ThemedScreen, ThemedText } from "@/src/components/ui";
+import { useLocalSearchParams } from "expo-router";
+import { useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import NotFound from "./NotFound";
@@ -10,17 +9,13 @@ import QuestionReview from "./QuestionReview";
 import ReviewFilter, { ReviewFilterValue } from "./ReviewFilter";
 import ResultSummary from "./ResultSummary";
 
-type QuizResultRouteProp = RouteProp<QuizStackParamList, 'QuizResult'>
-
 function QuizResultScreen() {
 
-  const { params: { id } } = useRoute<QuizResultRouteProp>()
+  const { id } = useLocalSearchParams<{ id: string }>()
 
   return (
     <ThemedScreen style={styles.screen}>
-      <Suspense fallback={<LoadingScreen />}>
-        <Content id={id} />
-      </Suspense>
+      <Content id={id} />
     </ThemedScreen>
   )
 }

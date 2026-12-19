@@ -1,9 +1,8 @@
 import { useCallback } from "react";
 import { useUnistyles } from "react-native-unistyles";
 import { Ionicons } from "@expo/vector-icons";
-import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { ActionTile, ThemedText } from "@/src/components/ui";
-import { MainTabParamList } from "@/src/navigation/types";
+import { useRouter } from "expo-router";
 import { QuizListItem } from "@/src/api/types/quiz";
 
 type AttachmentButtonProps = {
@@ -14,15 +13,12 @@ type AttachmentButtonProps = {
 function AttachmentButton({ quiz, onDismiss }: AttachmentButtonProps) {
   const { theme } = useUnistyles();
   const { ref: summaryId } = quiz;
-  const navigation = useNavigation<NavigationProp<MainTabParamList>>();
+  const router = useRouter();
 
   const handlePress = useCallback(() => {
     onDismiss();
-    navigation.navigate("Summary", {
-      screen: "SummaryDetail",
-      params: { id: summaryId },
-    });
-  }, [navigation, onDismiss, summaryId]);
+    router.navigate({ pathname: "/summary/[id]", params: { id: summaryId } });
+  }, [onDismiss, router, summaryId]);
 
   return (
     <ActionTile onPress={handlePress}>

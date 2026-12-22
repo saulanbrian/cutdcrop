@@ -33,7 +33,6 @@ function SummaryList({
       extraData={data}
       keyExtractor={(item) => item.id}
       showsVerticalScrollIndicator={false}
-      estimatedItemSize={theme.size.summaryRowEstimate}
       decelerationRate={0.5}
       contentContainerStyle={styles.listContent}
       renderItem={({ item: summary, index }) => (

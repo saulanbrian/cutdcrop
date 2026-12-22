@@ -1,13 +1,11 @@
-import * as FileSystem from "expo-file-system"
+import * as FileSystem from "expo-file-system/legacy"
 
 
 export default async function checkFileSize({
-  uri,
-  options
+  uri
 }: {
   uri: string;
-  options?: FileSystem.InfoOptions
 }): Promise<number | null> {
-  const file = await FileSystem.getInfoAsync(uri, { size: true })
+  const file = await FileSystem.getInfoAsync(uri)
   return file.exists && !file.isDirectory ? file.size : null
 }

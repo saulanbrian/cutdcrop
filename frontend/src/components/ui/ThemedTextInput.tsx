@@ -1,5 +1,6 @@
 import { forwardRef, useState } from "react";
 import { TextInput, TextInputProps } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { useUnistyles } from "react-native-unistyles";
 
 type ThemedTextInputProps = TextInputProps & {
@@ -8,7 +9,7 @@ type ThemedTextInputProps = TextInputProps & {
   bare?: boolean
 }
 
-const ThemedTextInput = forwardRef<TextInput, ThemedTextInputProps>(function ThemedTextInput({
+const ThemedTextInput = forwardRef<TextInputInstance, ThemedTextInputProps>(function ThemedTextInput({
   error,
   bare,
   style,

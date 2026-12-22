@@ -1,4 +1,4 @@
-import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,7 +20,8 @@ type FloatingTabBarProps = BottomTabBarProps & {
 function FloatingTabBar({
   state,
   descriptors,
-  navigation,
+  emitter,
+  navigateToTab,
   actions,
 }: FloatingTabBarProps) {
   const { theme } = useUnistyles();
@@ -50,7 +51,8 @@ function FloatingTabBar({
                 route={route}
                 options={descriptors[route.key].options}
                 focused={state.index === state.routes.indexOf(route)}
-                navigation={navigation}
+                emitter={emitter}
+                navigateToTab={navigateToTab}
               />
             ))}
         </View>

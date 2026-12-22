@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { usePreventRemove } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import ThemedAlert from "./ThemedAlert";
-import { NavigationAction, useNavigation } from "@react-navigation/native";
 
 type ExitConfirmationModalProps = {
   title: string;
@@ -19,24 +19,22 @@ function ExitConfirmationModal({
 }: ExitConfirmationModalProps) {
 
   const [visible, setVisible] = useState(false)
-  const navigation = useNavigation()
-  const navAction = useRef<NavigationAction>(null)
+  const [blockRemoval, setBlockRemoval] = useState(true)
+  const repeatRef = useRef<(() => void) | null>(null)
+
+  const disablePrevention = usePreventRemove(blockRemoval, ({ repeat }) => {
+    repeatRef.current = repeat
+    setVisible(true)
+  })
 
   const onDispatch = useCallback(() => {
-    navigation.dispatch(navAction.current!)
-  }, [navigation])
+    // Allow the blocked removal, then replay the exact action that was blocked.
+    setBlockRemoval(false)
+    disablePrevention()
+    repeatRef.current?.()
+  }, [disablePrevention])
 
-  useEffect(() => {
-
-    const beforeRemove = navigation.addListener("beforeRemove", e => {
-      e.preventDefault()
-      navAction.current = e.data.action
-      setVisible(true)
-    })
-
-    return beforeRemove
-
-  }, [navigation])
+  const onCancel = useCallback(() => setVisible(false), [])
 
   return <ThemedAlert
     title={title}
@@ -49,7 +47,7 @@ function ExitConfirmationModal({
     }}
     secondaryAction={{
       title: secondaryTitle,
-      onDispatch: () => setVisible(false)
+      onDispatch: onCancel,
     }}
   />
 }

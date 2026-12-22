@@ -9,7 +9,7 @@ import {
   TAB_BAR_HEIGHT,
 } from "@/src/components/navigation";
 import type { TabName } from "@/src/components/navigation";
-import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import type { BottomTabBarProps } from "expo-router/js-tabs";
 
 type TabIcon = {
   focused: keyof typeof Ionicons.glyphMap;
@@ -48,7 +48,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? icon.focused : icon.idle}
               size={iconSize}
-              color={color}
+              color={typeof color === "string" ? color : theme.colors.onSurface}
             />
           ),
         };

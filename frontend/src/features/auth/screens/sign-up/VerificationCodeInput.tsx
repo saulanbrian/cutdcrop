@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Pressable, TextInput } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { ThemedText, ThemedView } from "@/src/components/ui";
 import { StyleSheet } from "react-native-unistyles";
 
@@ -13,7 +14,7 @@ function VerificationCodeInput({
   const [code, setCode] = useState<string[]>(
     new Array(CODE_LENGTH).fill(null)
   )
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<TextInputInstance>(null)
 
   const handleCodeChange = useCallback((c: string) => {
     setRawCode(c)

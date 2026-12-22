@@ -29,7 +29,6 @@ function QuizList({ data, onPressQuiz, ...flashListProps }: QuizListProps) {
       extraData={data}
       keyExtractor={(item) => item.id}
       showsVerticalScrollIndicator={false}
-      estimatedItemSize={theme.size.quizRowEstimate}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       contentContainerStyle={styles.listContent}
       renderItem={({ item }) => (

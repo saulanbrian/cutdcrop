@@ -2,7 +2,7 @@ import { PressableScale } from "@/src/components/ui";
 import { Ionicons } from "@expo/vector-icons";
 import { decode } from "base64-arraybuffer";
 import { Image } from "expo-image";
-import * as FileSystem from "expo-file-system"
+import * as FileSystem from "expo-file-system/legacy"
 import * as ImagePicker from "expo-image-picker"
 import { useCallback } from "react";
 import { View } from "react-native";

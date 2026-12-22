@@ -23,7 +23,7 @@ function QuestionReviewOption({
     : picked
       ? "wrong"
       : "muted";
-  optionStyles.useVariants({ state });
+  const variantStyles = optionStyles.useVariants({ state });
 
   const marker = trueOrFalse
     ? option.value === "true"
@@ -40,19 +40,19 @@ function QuestionReviewOption({
       : option.value;
 
   return (
-    <View style={optionStyles.option}>
+    <View style={variantStyles.option}>
       <View style={optionStyles.row}>
-        <ThemedText style={optionStyles.label}>{label}</ThemedText>
+        <ThemedText style={variantStyles.label}>{label}</ThemedText>
         {marker && (
           <Entypo
             name={marker}
             size={theme.size.icon.md}
-            style={[optionStyles.icon, optionStyles.marker]}
+            style={[variantStyles.icon, optionStyles.marker]}
           />
         )}
       </View>
       {picked && (
-        <ThemedText variant="caption" style={optionStyles.caption}>
+        <ThemedText variant="caption" style={variantStyles.caption}>
           Your answer
         </ThemedText>
       )}

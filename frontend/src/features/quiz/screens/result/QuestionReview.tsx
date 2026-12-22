@@ -14,14 +14,14 @@ type QuestionReviewProps = {
 function QuestionResultBadge({ correct }: { correct: boolean }) {
   const { theme } = useUnistyles();
   const status = correct ? "correct" : "wrong";
-  badgeStyles.useVariants({ status });
+  const badgeVariantStyles = badgeStyles.useVariants({ status });
 
   return (
-    <View style={badgeStyles.badge}>
+    <View style={badgeVariantStyles.badge}>
       <Entypo
         name={correct ? "check" : "cross"}
         size={theme.size.icon.sm}
-        style={badgeStyles.icon}
+        style={badgeVariantStyles.icon}
       />
     </View>
   );

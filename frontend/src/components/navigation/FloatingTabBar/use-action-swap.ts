@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability -- Reanimated SharedValues intentionally mutate .value. */
 import { useEffect, useState } from "react";
 import {
   runOnJS,
@@ -26,7 +27,6 @@ export function useActionSwap(action: TabBarAction | undefined) {
     if (action === shownAction) return;
 
     if (reduceMotion) {
-      setShownAction(action);
       return;
     }
 
@@ -62,5 +62,5 @@ export function useActionSwap(action: TabBarAction | undefined) {
     transform: [{ scale: reduceMotion ? 1 : scale.value }],
   }));
 
-  return { shownAction, style };
+  return { shownAction: reduceMotion ? action : shownAction, style };
 }

@@ -1,9 +1,11 @@
+/* eslint-disable react-hooks/immutability -- Expo Audio player.loop is an external imperative native player property. */
 import { useAudioPlayer } from "expo-audio";
 import {
   createContext,
   PropsWithChildren,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
 } from "react";
 
@@ -42,6 +44,10 @@ export default function QuizSoundProvider({ children }: PropsWithChildren) {
   const quizBackgroundMusic = useAudioPlayer(quizBackgroundMusicSource);
   const quizAnswerClickSound = useAudioPlayer(quizAnswerClickSoundSource);
 
+  useEffect(() => {
+    quizBackgroundMusic.loop = true;
+  }, [quizBackgroundMusic]);
+
   const sounds = useMemo(
     () => ({
       countdownTick: countDownTick,
@@ -54,9 +60,6 @@ export default function QuizSoundProvider({ children }: PropsWithChildren) {
   const play = useCallback(
     (soundName: SoundName) => {
       const sound = sounds[soundName];
-      if (soundName === "quizBackgroundMusic") {
-        sound.loop = true;
-      }
       sound.seekTo(0);
       sound.play();
     },

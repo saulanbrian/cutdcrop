@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability -- Reanimated SharedValues intentionally mutate .value. */
 import { ReactNode } from "react";
 import {
   Pressable,

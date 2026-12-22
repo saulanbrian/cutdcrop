@@ -3,7 +3,7 @@ import getFileSize from "@/src/utils/file-system/get-file-size";
 import { Ionicons } from "@expo/vector-icons";
 import { decode } from "base64-arraybuffer";
 import * as DocumentPicket from "expo-document-picker"
-import * as FileSystem from "expo-file-system"
+import * as FileSystem from "expo-file-system/legacy"
 import { useCallback } from "react";
 import Toast from "react-native-toast-message";
 import { useUnistyles } from "react-native-unistyles";

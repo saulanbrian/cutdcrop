@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import { View, ViewProps } from "react-native";
+import type { ViewInstance } from "react-native";
 import Animated from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 
@@ -9,7 +10,7 @@ export type ThemedViewProps = ViewProps & {
   level?: ThemedSurface
 }
 
-const ThemedView = forwardRef<View, ThemedViewProps>(function ThemedView({
+const ThemedView = forwardRef<ViewInstance, ThemedViewProps>(function ThemedView({
   style,
   level = "canvas",
   ...props

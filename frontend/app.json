@@ -7,13 +7,11 @@
     "icon": "./assets/images/new-icon.png",
     "scheme": "cutdcrop",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "jsEngine": "hermes",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.saulanbrian.cutdcrop"
     },
     "android": {
-      "edgeToEdgeEnabled": true,
       "package": "com.saulanbrian.cutdcrop",
       "permissions": [
         "android.permission.RECORD_AUDIO",
@@ -37,7 +35,6 @@
           ]
         }
       ],
-      "react-native-edge-to-edge",
       [
         "expo-splash-screen",
         {

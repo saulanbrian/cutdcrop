@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUnistyles } from "react-native-unistyles";
 import {
@@ -11,14 +11,11 @@ import {
 import type { TabName } from "@/src/components/navigation";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 
-type TabIcon = {
-  focused: keyof typeof Ionicons.glyphMap;
-  idle: keyof typeof Ionicons.glyphMap;
-};
+type TabIcon = keyof typeof MaterialIcons.glyphMap;
 
 const TAB_ICONS: Record<TabName, TabIcon> = {
-  summary: { focused: "book", idle: "book-outline" },
-  quiz: { focused: "help-circle", idle: "help-circle-outline" },
+  summary: "menu-book",
+  quiz: "quiz",
 };
 
 export default function TabsLayout() {
@@ -44,9 +41,9 @@ export default function TabsLayout() {
             paddingBottom: tabBarClearance,
           },
           tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
-          tabBarIcon: ({ focused, color, size: iconSize }) => (
-            <Ionicons
-              name={focused ? icon.focused : icon.idle}
+          tabBarIcon: ({ color, size: iconSize }) => (
+            <MaterialIcons
+              name={icon}
               size={iconSize}
               color={typeof color === "string" ? color : theme.colors.onSurface}
             />

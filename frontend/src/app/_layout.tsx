@@ -46,6 +46,14 @@ export default function RootLayout() {
                     <Stack.Screen name="summary" />
                     <Stack.Screen name="quiz" />
                     <Stack.Screen
+                      name="quiz-create"
+                      options={{
+                        presentation: "transparentModal",
+                        animation: "fade",
+                        contentStyle: { backgroundColor: "transparent" },
+                      }}
+                    />
+                    <Stack.Screen
                       name="profile/index"
                       options={{ headerShown: true, title: "Profile" }}
                     />

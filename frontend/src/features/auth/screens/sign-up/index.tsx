@@ -1,4 +1,4 @@
-import { ThemedScreen, ThemedText, ThemedTextInput, ActionButton } from "@/src/components/ui";
+import { ThemedScreen, ThemedText, ThemedTextInput, ThemedButton } from "@/src/components/ui";
 import { supabase } from "@/supabase/client";
 import { AuthError } from "@supabase/supabase-js";
 import { MutationStatus } from "@tanstack/react-query";
@@ -61,9 +61,9 @@ function SignUpScreen() {
           {error.message}
         </ThemedText>
       )}
-      <ActionButton
-        title={"Continue"}
-        status={status}
+      <ThemedButton
+        title="Continue"
+        loading={status === "pending"}
         onPress={handlePress}
         disabled={!email || !password}
         style={styles.button}

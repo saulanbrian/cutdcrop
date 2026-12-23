@@ -63,7 +63,7 @@ export function useSummaryRealtimeSync() {
     table: "summaries",
     handlers: {
       insert: row => cache.insert(toSummary(row)),
-      update: row => cache.update(String(row.id), row),
+      update: row => cache.update(String(row.id), toSummary(row)),
       remove: cache.removeById,
     },
   })

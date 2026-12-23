@@ -1,17 +1,16 @@
 import {
+  ThemedButton,
   FormFooter,
-  PressableScale,
   ThemedScreen,
-  ThemedText,
   TransparentModalView,
   TransparentModalViewRef,
 } from "@/src/components/ui";
 import { ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import CreateSummaryButton from "./CreateSummaryButton";
+import CreateButton from "./CreateButton";
 import SamplePdfPreview from "./SamplePdfPreview";
-import SummaryCreationForm from "./SummaryCreationForm";
+import Form from "./Form";
 import { useSummaryCreationForm } from "./hooks/use-summary-creation-form";
 import { useSubmitSummary } from "./hooks/use-submit-summary";
 import { useRef } from "react";
@@ -65,7 +64,7 @@ function SummaryCreationScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <SummaryCreationForm
+        <Form
           title={title}
           description={description}
           cover={cover}
@@ -76,16 +75,15 @@ function SummaryCreationScreen() {
           onDocumentChange={setDocument}
           pdfFooter={
             /* Opens the sample-PDF preview; "Try it now" creates a demo summary for users without their own PDF */
-            <PressableScale
-              accessibilityRole="button"
+            <ThemedButton
+              variant="ghost"
               haptic="none"
               onPress={() => sampleRef.current?.toggle()}
               style={styles.samplePdfModalButton}
-            >
-              <ThemedText variant="subhead" tone="brand">
-                Don&apos;t have a PDF? Try a sample
-              </ThemedText>
-            </PressableScale>
+              title="Don't have a PDF? Try a sample"
+              textVariant="subhead"
+              textTone="brand"
+            />
           }
         />
       </ScrollView>
@@ -93,7 +91,7 @@ function SummaryCreationScreen() {
         hint={footerHint}
         style={{ paddingBottom: bottom + theme.space.md }}
       >
-        <CreateSummaryButton
+        <CreateButton
           disabled={!canSubmit}
           status={submitStatus}
           onSubmit={handleSubmit}

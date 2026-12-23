@@ -3,9 +3,9 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { QuizListItem } from "@/src/api/types/quiz";
-import QuizListSection from "./QuizListSection";
-import QuizCard from "./QuizCard";
-import QuizActions from "./QuizActions";
+import Actions from "./Actions";
+import Card from "./Card";
+import ListSection from "./ListSection";
 
 function QuizListScreen() {
   const [pressedQuiz, setPressedQuiz] = useState<QuizListItem>();
@@ -16,15 +16,15 @@ function QuizListScreen() {
 
   return (
     <ThemedScreen style={styles.screen}>
-      <QuizListSection onPressQuiz={setPressedQuiz} />
+      <ListSection onPressQuiz={setPressedQuiz} />
       <TransparentModalView
         visible={!!pressedQuiz}
         onBackdropPress={clearSelection}
       >
         {!!pressedQuiz && (
           <View style={styles.modalContent}>
-            <QuizCard {...pressedQuiz} />
-            <QuizActions quiz={pressedQuiz} onDismiss={clearSelection} />
+            <Card {...pressedQuiz} />
+            <Actions quiz={pressedQuiz} onDismiss={clearSelection} />
           </View>
         )}
       </TransparentModalView>

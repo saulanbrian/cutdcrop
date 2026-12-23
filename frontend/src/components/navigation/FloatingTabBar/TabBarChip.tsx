@@ -1,7 +1,7 @@
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { PressableScale, ThemedText } from "@/src/components/ui";
+import { ThemedButton } from "@/src/components/ui";
 
 type TabBarChipProps = {
   route: BottomTabBarProps["state"]["routes"][number];
@@ -50,30 +50,27 @@ function TabBarChip({
 
   return (
     <View style={styles.item}>
-      <PressableScale
+      <ThemedButton
         accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-        accessibilityRole="button"
         accessibilityState={{ selected: focused }}
-        feedback="row"
+        variant="ghost"
         haptic="selection"
+        overlayColor={
+          focused ? colors.primaryContainer : colors.surfaceContainerLow
+        }
         overlayRadius={radius.full}
         onPress={onPress}
         onLongPress={onLongPress}
         style={[styles.chip, focused && styles.chipActive]}
-      >
-        {options.tabBarIcon?.({
+        icon={options.tabBarIcon?.({
           focused,
           color: focused ? colors.onPrimary : inactiveTint,
-          size: size.icon.md,
+          size: size.icon.inline,
         })}
-        <ThemedText
-          variant="labelMd"
-          tone={focused ? "onAccent" : "secondary"}
-          numberOfLines={1}
-        >
-          {label}
-        </ThemedText>
-      </PressableScale>
+        title={label}
+        textVariant="labelLg"
+        textTone={focused ? "onAccent" : "secondary"}
+      />
     </View>
   );
 }
@@ -88,8 +85,9 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     justifyContent: "center",
     gap: theme.space.sm,
-    height: theme.size.tabChip,
+    minHeight: theme.size.tabChip,
     paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.sm,
     borderRadius: theme.radius.full,
   },
   chipActive: {

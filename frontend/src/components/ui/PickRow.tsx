@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import PressableScale from "./PressableScale";
+import PressableSurface from "./PressableSurface";
 import ThemedText from "./ThemedText";
 
 export type PickRowVariant = "row" | "slot";
@@ -38,23 +38,16 @@ function PickRow({
   const slot = variant === "slot"
 
   return (
-    <PressableScale
+    <PressableSurface
       accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityRole="button"
-      clip={false}
       disabled={disabled}
-      feedback="row"
       haptic="impact"
       onPress={onPress}
       overlayRadius={theme.radius.lg}
-      style={style}
+      style={[{ backgroundColor: theme.colors.surfaceContainerLowest }, style]}
     >
       <View
-        style={[
-          styles.container,
-          slot ? styles.slot : styles.row,
-          disabled && styles.disabled,
-        ]}
+        style={[styles.container, slot ? styles.slot : styles.row]}
       >
         <View style={[styles.iconWell, slot && styles.iconWellSlot]}>
           {icon}
@@ -71,7 +64,7 @@ function PickRow({
         </View>
         {!slot ? trailing : null}
       </View>
-    </PressableScale>
+    </PressableSurface>
   )
 }
 
@@ -84,7 +77,6 @@ const styles = StyleSheet.create(theme => ({
   },
   row: {
     alignItems: "center",
-    backgroundColor: theme.colors.surfaceContainerLowest,
     borderColor: theme.colors.outlineVariant,
     boxShadow: theme.elevation.card,
     flexDirection: "row",
@@ -92,14 +84,10 @@ const styles = StyleSheet.create(theme => ({
   },
   slot: {
     alignItems: "center",
-    backgroundColor: theme.colors.surfaceContainerLowest,
     borderColor: theme.colors.outline,
     borderStyle: "dashed",
     gap: theme.space.sm,
     paddingVertical: theme.space.xxl,
-  },
-  disabled: {
-    opacity: 0.5,
   },
   iconWell: {
     alignItems: "center",

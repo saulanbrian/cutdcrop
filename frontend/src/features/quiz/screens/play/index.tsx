@@ -10,8 +10,8 @@ import { useCallback } from "react";
 import { ScrollView } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import Countdown from "./Countdown";
-import QuizFinishView from "./QuizFinishView";
-import QuizForm from "./QuizForm";
+import FinishView from "./FinishView";
+import QuestionForm from "./QuestionForm";
 import { useQuizSubmission } from "./hooks/use-quiz-submission";
 import { useQuizTracking } from "./hooks/use-quiz-tracking";
 
@@ -60,7 +60,7 @@ const Content = ({ id }: { id: string }) => {
   if (isFinished) {
     return (
       <>
-        <QuizFinishView
+        <FinishView
           score={score}
           numberOfQuestions={totalQuestions}
           id={id}
@@ -92,7 +92,7 @@ const Content = ({ id }: { id: string }) => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.content}
         >
-          <QuizForm
+          <QuestionForm
             question={question}
             index={index}
             total={totalQuestions}

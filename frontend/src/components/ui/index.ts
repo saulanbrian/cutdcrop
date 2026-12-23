@@ -14,7 +14,9 @@ export { default as ThemedTextInput } from './ThemedTextInput'
 export { default as FloatingActionButton } from "./FloatingActionButton";
 export type { FloatingActionButtonProps } from "./FloatingActionButton";
 export { default as ThemedButton } from "./ThemedButton";
-export type { ThemedButtonProps, ThemedButtonSize, ThemedButtonVariant } from "./ThemedButton";
+export type { ThemedButtonProps, ThemedButtonVariant } from "./ThemedButton";
+export { default as PressableSurface } from "./PressableSurface";
+export type { PressableSurfaceProps, PressableSurfaceHaptic } from "./PressableSurface";
 export { default as AppLogo } from './AppLogo'
 export { default as Avatar } from './Avatar'
 export { default as CreationSuccessScreen } from "./CreationSuccessScreen";
@@ -22,14 +24,8 @@ export { default as EmptyQueryScreen } from './EmptyQueryScreen'
 export { default as TransparentModalView } from './TransparentModalView'
 export type { TransparentModalViewRef } from "./TransparentModalView"
 export { default as ExitConfirmationModal } from './ExitConfirmationModal'
-export { default as ActionButton } from "./ActionButton"
-export type { ActionButtonProps } from "./ActionButton"
-export { AnimatedActionButton } from "./ActionButton"
 export { default as ActionTile } from "./ActionTile";
 export type { ActionTileProps } from "./ActionTile";
-export { default as PressableScale } from "./PressableScale";
-export type { PressFeedback, PressHaptic, PressableScaleProps } from "./PressableScale";
-export { default as IconButton } from "./IconButton";
 export { default as StatusBadge } from "./StatusBadge";
 export type { StatusBadgeTone } from "./StatusBadge";
 export { default as FilterChips } from "./FilterChips";

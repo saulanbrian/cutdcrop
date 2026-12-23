@@ -1,8 +1,7 @@
 import { useAuth } from "@/src/api/hooks/auth/use-auth";
 import {
-  ActionButton,
   AnimatedThemedView,
-  PressableScale,
+  ThemedButton,
   ThemedText,
   ThemedTextInput,
 } from "@/src/components/ui";
@@ -81,11 +80,10 @@ function SignInForm() {
         secureTextEntry
         textContentType="password"
       />
-      <ActionButton
-        title={"Sign in"}
-        status={status}
+      <ThemedButton
+        title={status === "pending" ? "Signing in..." : "Sign in"}
+        loading={status === "pending"}
         onPress={hanldeSignIn}
-        pendingText={"Signing in..."}
         disabled={!email || !password}
         style={styles.submitButton}
       />
@@ -123,17 +121,15 @@ const SignupAnchor = () => {
   }, [router])
 
   return (
-    <PressableScale
-      accessibilityRole="button"
-      feedback="button"
+    <ThemedButton
+      variant="ghost"
       haptic="none"
       onPress={handlePress}
       style={styles.anchorButton}
-    >
-      <ThemedText variant="subhead" tone="brand">
-        Don&apos;t have an account? Sign up
-      </ThemedText>
-    </PressableScale>
+      title="Don't have an account? Sign up"
+      textVariant="subhead"
+      textTone="brand"
+    />
   )
 }
 

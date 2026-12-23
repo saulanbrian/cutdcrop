@@ -1,1 +1,2 @@
-export { default as SummaryCard } from "./components/SummaryCard";
+export { default as SummaryBase } from "./components/SummaryBase";
+export type { SummaryBaseProps } from "./components/SummaryBase";

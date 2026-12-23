@@ -1,5 +1,5 @@
 import { useAuth } from "@/src/api/hooks/auth/use-auth";
-import { ThemedScreen, ThemedText, ActionButton } from "@/src/components/ui";
+import { ThemedScreen, ThemedText, ThemedButton } from "@/src/components/ui";
 import VerificationCodeInput from "./VerificationCodeInput";
 import { supabase } from "@/supabase/client";
 import { AuthError } from "@supabase/supabase-js";
@@ -45,10 +45,9 @@ function Verification({ email }: { email: string }) {
           {error.message}
         </ThemedText>
       )}
-      <ActionButton
-        title={"Verify"}
-        status={status}
-        pendingText={"Verifying..."}
+      <ThemedButton
+        title={status === "pending" ? "Verifying..." : "Verify"}
+        loading={status === "pending"}
         onPress={handlePress}
         disabled={verification.split('').length < 8}
         style={styles.button}

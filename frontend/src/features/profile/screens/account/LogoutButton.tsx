@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useAuth } from "@/src/api/hooks/auth/use-auth";
-import { PressableScale, ThemedAlert, ThemedText } from "@/src/components/ui";
+import { ThemedButton, ThemedAlert } from "@/src/components/ui";
 
 function LogoutButton() {
   const { theme } = useUnistyles();
@@ -16,22 +16,21 @@ function LogoutButton() {
 
   return (
     <View>
-      <PressableScale
-        accessibilityRole="button"
-        feedback="button"
-        haptic="impact"
+      <ThemedButton
+        variant="ghost"
         onPress={handlePress}
         style={styles.button}
-      >
-        <FontAwesome
-          name="sign-out"
-          color={theme.colors.error}
-          size={theme.size.icon.md}
-        />
-        <ThemedText variant="headline" tone="danger">
-          Log out
-        </ThemedText>
-      </PressableScale>
+        icon={
+          <FontAwesome
+            name="sign-out"
+            color={theme.colors.error}
+            size={theme.size.icon.md}
+          />
+        }
+        title="Log out"
+        textVariant="headline"
+        textTone="danger"
+      />
       <ThemedAlert
         visible={confirmVisible}
         title="Sign out"

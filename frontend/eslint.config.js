@@ -34,7 +34,7 @@ module.exports = defineConfig([
                 "TouchableWithoutFeedback",
               ],
               message:
-                "Use PressableScale from @/src/components/ui so presses animate and haptics fire.",
+                "Use PressableSurface or ThemedButton from @/src/components/ui so presses animate and haptics fire.",
             },
           ],
           patterns: [

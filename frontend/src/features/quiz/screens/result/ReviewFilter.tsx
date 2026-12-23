@@ -1,4 +1,4 @@
-import { PressableScale, ThemedText } from "@/src/components/ui";
+import { ThemedButton } from "@/src/components/ui";
 import { View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 
@@ -44,11 +44,10 @@ const Segment = ({
   const { theme } = useUnistyles()
 
   return (
-    <PressableScale
+    <ThemedButton
+      variant="ghost"
       accessibilityRole="tab"
       accessibilityState={{ selected }}
-      clip={false}
-      feedback="row"
       haptic="selection"
       onPress={onPress}
       overlayRadius={theme.radius.full}
@@ -59,14 +58,10 @@ const Segment = ({
           boxShadow: theme.elevation.card,
         },
       ]}
-    >
-      <ThemedText
-        variant="labelLg"
-        tone={selected ? "primary" : "secondary"}
-      >
-        {label}
-      </ThemedText>
-    </PressableScale>
+      title={label}
+      textVariant="labelLg"
+      textTone={selected ? "primary" : "secondary"}
+    />
   )
 }
 

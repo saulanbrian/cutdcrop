@@ -18,7 +18,6 @@ export default function QuizLayout() {
         headerBackButtonDisplayMode: "minimal",
       }}
     >
-      <Stack.Screen name="create" options={{ title: "New quiz" }} />
       <Stack.Screen name="play/[id]" options={{ title: "Quiz" }} />
       <Stack.Screen name="result/[id]" options={{ title: "Results" }} />
     </Stack>

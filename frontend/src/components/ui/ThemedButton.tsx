@@ -6,112 +6,162 @@ import {
   TextStyle,
   ViewStyle,
 } from "react-native";
-import Animated from "react-native-reanimated";
 import { useUnistyles } from "react-native-unistyles";
-import ThemedText from "./ThemedText";
-import PressableScale from "./PressableScale";
+import ThemedText, { ThemedTextProps, ThemedTextTone } from "./ThemedText";
+import PressableSurface, { PressableSurfaceHaptic } from "./PressableSurface";
 
-export type ThemedButtonVariant = "primary" | "secondary" | "quiet" | "danger"
-export type ThemedButtonSize = "sm" | "md" | "lg"
+/** Variants from Stitch `components/button.html`. */
+export type ThemedButtonVariant =
+  | "primary"
+  | "secondary"
+  | "with-icon"
+  | "accent"
+  | "destructive"
+  | "destructive-icon"
+  | "icon"
+  | "ghost";
 
 export type ThemedButtonProps = Omit<PressableProps, "style" | "children"> & {
-  title?: string
-  children?: ReactNode
-  variant?: ThemedButtonVariant
-  size?: ThemedButtonSize
-  loading?: boolean
-  style?: StyleProp<ViewStyle>
-  textStyle?: StyleProp<TextStyle>
-  icon?: ReactNode
-}
+  title?: string;
+  icon?: ReactNode;
+  variant?: ThemedButtonVariant;
+  textVariant?: ThemedTextProps["variant"];
+  textTone?: ThemedTextTone;
+  haptic?: PressableSurfaceHaptic;
+  loading?: boolean;
+  /** Pressed-state tint. Defaults to the Stitch hover color of the variant. */
+  overlayColor?: string;
+  overlayRadius?: number;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+};
 
+/**
+ * Single button primitive for the app. Renders an icon and/or title using the
+ * Stitch button variants; use PressableSurface for custom composite rows.
+ */
 function ThemedButton({
   title,
-  children,
+  icon,
   variant = "primary",
-  size = "md",
-  loading,
+  textVariant,
+  textTone,
+  haptic,
+  loading = false,
+  overlayColor,
+  overlayRadius,
   disabled,
   style,
   textStyle,
-  icon,
   ...props
 }: ThemedButtonProps) {
+  const { theme } = useUnistyles();
+  const { colors, radius, space, size, border } = theme;
 
-  const { theme } = useUnistyles()
-  const { colors, space, radius, size: sizes, border } = theme
+  const iconOnly = variant === "icon" || variant === "destructive-icon";
+  const outlined =
+    variant === "secondary" ||
+    variant === "icon" ||
+    variant === "destructive-icon";
 
-  const variantStyles: Record<ThemedButtonVariant, ViewStyle> = {
-    primary: { backgroundColor: colors.primary },
-    secondary: {
-      backgroundColor: colors.surfaceContainerLow,
-      borderWidth: border.hairline,
-      borderColor: colors.outline,
-    },
-    quiet: { backgroundColor: "transparent" },
-    danger: {
-      backgroundColor: colors.errorContainer,
-      borderWidth: border.hairline,
-      borderColor: colors.error,
-    },
-  }
+  const geometry: ViewStyle = iconOnly
+    ? { width: size.cardIcon, height: size.cardIcon, padding: 0 }
+    : variant === "ghost"
+      ? {}
+      : {
+          minHeight: size.control.md,
+          paddingHorizontal: space.lg,
+          paddingVertical: space.sm,
+          gap:
+            variant === "with-icon" ||
+            variant === "accent" ||
+            variant === "destructive"
+              ? space.xs
+              : space.sm,
+        };
 
-  const labelColor: Record<ThemedButtonVariant, string> = {
-    primary: colors.onPrimary,
-    secondary: colors.onSurface,
-    quiet: colors.primary,
-    danger: colors.error,
-  }
+  const skin: ViewStyle = {
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    borderRadius: variant === "icon" ? radius.full : radius.md,
+    backgroundColor: {
+      primary: colors.primary,
+      secondary: colors.surfaceContainerLowest,
+      "with-icon": colors.primary,
+      accent: colors.secondary,
+      destructive: colors.error,
+      "destructive-icon": colors.surfaceContainerLowest,
+      icon: colors.surfaceContainerLowest,
+      ghost: "transparent",
+    }[variant],
+    borderWidth: outlined ? border.outline : 0,
+    borderColor: outlined ? colors.outlineVariant : "transparent",
+  };
 
-  const sizeStyles: Record<ThemedButtonSize, ViewStyle> = {
-    sm: { minHeight: sizes.control.sm, paddingHorizontal: space.md },
-    md: { minHeight: sizes.control.md, paddingHorizontal: space.lg },
-    lg: { minHeight: sizes.control.lg, paddingHorizontal: space.xl },
-  }
+  const defaultTone = (
+    {
+      primary: "onAccent",
+      secondary: "brand",
+      "with-icon": "onAccent",
+      accent: "onSecondary",
+      destructive: "onError",
+      "destructive-icon": "danger",
+      icon: "primary",
+      ghost: "secondary",
+    } satisfies Record<ThemedButtonVariant, ThemedTextTone>
+  )[variant];
 
-  const inactive = disabled || loading
+  const defaultOverlay =
+    overlayColor ??
+    {
+      primary: colors.primaryContainer,
+      secondary: colors.surfaceContainerLow,
+      "with-icon": colors.primaryContainer,
+      accent: colors.pressedOverlay,
+      destructive: colors.pressedOverlay,
+      "destructive-icon": colors.errorContainer,
+      icon: colors.surfaceContainerLow,
+      ghost: colors.surfaceContainerLow,
+    }[variant];
+
+  const indicatorColor =
+    defaultTone === "onAccent"
+      ? colors.onPrimary
+      : defaultTone === "onSecondary"
+        ? colors.onSecondary
+        : defaultTone === "onError"
+          ? colors.onError
+          : colors.primary;
 
   return (
-    <PressableScale
+    <PressableSurface
       {...props}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !!inactive, busy: !!loading }}
-      disabled={inactive}
-      feedback="button"
-      haptic={variant === "quiet" ? "none" : "impact"}
-      style={[
-        {
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: space.sm,
-          borderRadius: radius.md,
-          opacity: inactive ? 0.5 : 1,
-        },
-        sizeStyles[size],
-        variantStyles[variant],
-        style,
-      ]}
+      accessibilityState={{
+        disabled: !!(disabled || loading),
+        busy: loading,
+        ...props.accessibilityState,
+      }}
+      haptic={haptic ?? (variant === "ghost" ? "none" : "impact")}
+      overlayColor={defaultOverlay}
+      overlayRadius={
+        overlayRadius ?? (variant === "icon" ? radius.full : radius.md)
+      }
+      disabled={disabled || loading}
+      style={[geometry, skin, style]}
     >
-      {loading ? (
-        <ActivityIndicator color={labelColor[variant]} />
-      ) : (
-        <>
-          {icon}
-          {children ?? (
-            <ThemedText
-              variant={size === "sm" ? "subhead" : "headline"}
-              style={[{ color: labelColor[variant] }, textStyle]}
-            >
-              {title}
-            </ThemedText>
-          )}
-        </>
-      )}
-    </PressableScale>
-  )
+      {loading ? <ActivityIndicator color={indicatorColor} /> : icon}
+      {title ? (
+        <ThemedText
+          variant={textVariant ?? "labelLg"}
+          tone={textTone ?? defaultTone}
+          style={textStyle}
+        >
+          {title}
+        </ThemedText>
+      ) : null}
+    </PressableSurface>
+  );
 }
 
-export const AnimatedThemedButton = Animated.createAnimatedComponent(ThemedButton)
-
-export default ThemedButton
+export default ThemedButton;

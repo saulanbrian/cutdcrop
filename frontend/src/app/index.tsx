@@ -1,6 +1,6 @@
 import { useSession } from "@/src/api/hooks/auth/use-session";
 import { LoadingScreen } from "@/src/components/ui";
-import { FontAwesome, Ionicons } from "@expo/vector-icons";
+import { FontAwesome, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { Redirect, SplashScreen } from "expo-router";
 import * as Fonts from "expo-font";
 import * as SystemNavigationBar from "expo-navigation-bar";
@@ -13,6 +13,7 @@ async function loadFonts() {
     await Fonts.loadAsync({
       ...FontAwesome.font,
       ...Ionicons.font,
+      ...MaterialIcons.font,
       "InstrumentSerif-Regular": require("@/assets/fonts/InstrumentSerif-Regular.ttf"),
       "PlusJakartaSans-SemiBold": require("@/assets/fonts/PlusJakartaSans-SemiBold.ttf"),
       "PlusJakartaSans-Bold": require("@/assets/fonts/PlusJakartaSans-Bold.ttf"),

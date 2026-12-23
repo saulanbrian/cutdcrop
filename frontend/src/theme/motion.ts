@@ -2,6 +2,8 @@ export const motion = {
   fast: 120,
   base: 220,
   slow: 220,
+  /** Collapsible tray opacity, per the Stitch Summaries mockup. */
+  fade: 180,
 } as const
 
 /**

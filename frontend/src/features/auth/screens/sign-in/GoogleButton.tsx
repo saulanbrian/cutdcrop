@@ -7,7 +7,7 @@ import { useAuth } from '@/src/api/hooks/auth/use-auth'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 import { StyleProp, ViewStyle } from 'react-native'
 import { useCallback } from 'react'
-import { PressableScale, ThemedText } from '@/src/components/ui'
+import { ThemedButton } from '@/src/components/ui'
 import { AntDesign } from '@expo/vector-icons'
 import Toast from 'react-native-toast-message'
 
@@ -49,23 +49,21 @@ function GoogleButton({ style }: GoogleButtonProps) {
   }, [saveUserId])
 
   return (
-    <PressableScale
-      accessibilityRole="button"
+    <ThemedButton
+      variant="ghost"
       accessibilityLabel="Continue with Google"
-      feedback="button"
-      haptic="impact"
       onPress={signIn}
       style={[styles.button, style]}
-    >
-      <AntDesign
-        name={"google"}
-        color={theme.colors.onSurface}
-        size={theme.size.icon.md}
-      />
-      <ThemedText variant="headline">
-        Continue with Google
-      </ThemedText>
-    </PressableScale>
+      icon={
+        <AntDesign
+          name={"google"}
+          color={theme.colors.onSurface}
+          size={theme.size.icon.md}
+        />
+      }
+      title="Continue with Google"
+      textVariant="headline"
+    />
   )
 }
 

@@ -1,5 +1,5 @@
 export const size = {
-  icon: { xs: 12, sm: 16, md: 20, lg: 24, xl: 32 },
+  icon: { xs: 12, sm: 16, inline: 18, md: 20, lg: 24, emptyState: 28, xl: 32 },
   control: { sm: 36, md: 48, lg: 56 },
   dot: { sm: 6, md: 8 },
   hit: 44,
@@ -15,9 +15,9 @@ export const size = {
   /** Inset between the quiz progress ring track and its outer edge. */
   ringInset: 6,
   /** Round create button in the docked tab bar. */
-  action: 56,
-  /** Tab bar chip height. */
-  tabChip: 40,
+  action: 48,
+  /** Tab bar chip height (8px vertical padding + 20px label line height). */
+  tabChip: 36,
   /** Skeleton bar height (summary list). */
   skeletonHeight: 10,
   /** Skeleton bar widths (summary list). */

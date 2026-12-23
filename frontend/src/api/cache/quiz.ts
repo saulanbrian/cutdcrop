@@ -20,6 +20,15 @@ export function useQuizCache() {
       if (mapInfiniteDataResult(data).some((row) => row.id === quiz.id)) return;
       return insertAtTop(data, quiz);
     });
+    // Cross-list rule: a new quiz claims its summary so quiz creation won't re-offer it.
+    linkSummaryQuiz(quiz.id, quiz.ref);
+  }
+
+  function linkSummaryQuiz(quizId: string, summaryId: string) {
+    queryClient.setQueryData<PageData<Summary>>(summariesKey, (data) => {
+      if (!data) return;
+      return updateRow(data, summaryId, { quizId });
+    });
   }
 
   function update(id: string, fields: Partial<QuizListItem>) {
@@ -45,7 +54,7 @@ export function useQuizCache() {
     });
   }
 
-  return { insert, update, remove, removeById };
+  return { insert, update, remove, removeById, linkSummaryQuiz };
 }
 
 export function useQuizRealtimeSync() {
@@ -54,7 +63,11 @@ export function useQuizRealtimeSync() {
   useRealtimeQuerySync<QuizRow>({
     table: "quizzes",
     handlers: {
-      update: (row) => cache.update(String(row.id), row),
+      insert: (row) => cache.linkSummaryQuiz(String(row.id), row.ref),
+      update: (row) => {
+        cache.update(String(row.id), row);
+        cache.linkSummaryQuiz(String(row.id), row.ref);
+      },
       remove: cache.removeById,
     },
   });

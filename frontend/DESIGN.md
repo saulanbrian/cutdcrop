@@ -202,12 +202,16 @@ motion:
     duration: 220ms
     delay: 0ms
     timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  tray-fade:
+    duration: 180ms
+    delay: 0ms
+    timingFunction: ease
 ```
 
 ## Voice & Content Strategy
 
 - **Tone of voice:** Encouraging, clear, and academic without being stiff. Speak directly to the student ("Ready to study", "Resume quiz", "Retry upload") rather than using generic system phrasing ("No description provided", "Ready to play").
-- **Capitalisation:** Sentence case for all headings, card titles (preserving user-given document names like `Philo`, `taxsession`, `lo1`), buttons, and status pills.
+- **Capitalisation:** Sentence case for all headings, card titles (preserving user-given document names like `Philo`, `taxsession`, `lo1`), buttons, and status pills. Stitch component sheets use title case for a few primary CTAs (`Generate Quiz`, `Read Summary`, `Go to Summaries`) — follow the sheet when one exists.
 - **Terminology:** Use **Summaries** for uploaded/generated study guides and **Quizzes** for active-recall question sets.
 - **Button and action labels:** Actionable verb phrases (`Read summary`, `Resume quiz`, `Retry upload`, `New summary`, `Generate quiz`).
 - **Empty, loading, and error states:** Failed items explain what happened and surface a direct `Retry` button inline.
@@ -219,7 +223,7 @@ Component implementations live as individual HTML sticker sheet files in
 `components/`. Each file contains the canonical, styled HTML components with
 `<!-- COMPONENT: name -->` comment markers. Read each file before use.
 
-- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
+- **Button** → `@components/button.html` — `button-primary`, `button-primary-disabled`, `button-secondary`, `button-icon`, `button-with-icon`, `button-accent`, `button-destructive`, `button-destructive-icon`, `button-ghost`
 - **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
 - **Chip** → `@components/chip.html` — `chip-action`, `chip-input`, `chip-with-icon`
 - **Tabs** → `@components/tabs.html` — `tabs-horizontal`, `tabs-with-icon`

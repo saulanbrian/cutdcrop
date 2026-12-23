@@ -10,6 +10,8 @@ export type ThemedTextTone =
   | "disabled"
   | "brand"
   | "onAccent"
+  | "onSecondary"
+  | "onError"
   | "success"
   | "warning"
   | "danger";
@@ -36,6 +38,8 @@ function ThemedText({
     disabled: colors.textDisabled,
     brand: colors.primary,
     onAccent: colors.onPrimary,
+    onSecondary: colors.onSecondary,
+    onError: colors.onError,
     success: colors.success,
     warning: colors.warning,
     danger: colors.error,

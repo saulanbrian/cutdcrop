@@ -38,7 +38,7 @@ function FloatingTabBar({
       pointerEvents="box-none"
       style={[
         styles.container,
-        { paddingBottom: insets.bottom + theme.space.md },
+        { paddingBottom: insets.bottom + theme.space.sm },
       ]}
     >
       <View style={styles.group}>
@@ -79,7 +79,7 @@ const styles = StyleSheet.create((theme) => ({
     borderTopWidth: theme.border.outline,
     borderTopColor: theme.colors.outlineVariant,
     paddingHorizontal: theme.space.page,
-    paddingTop: theme.space.md,
+    paddingTop: theme.space.sm,
   },
   group: {
     minHeight: theme.size.action,

@@ -1,5 +1,5 @@
 import {
-  ActionButton,
+  ThemedButton,
   ThemedText,
   ThemedView,
 } from "@/src/components/ui";
@@ -24,11 +24,10 @@ function SamplePdfPreview({ onTry, tryStatus }: SamplePdfPreviewProps) {
       <View style={styles.pdfContainer}>
         <PdfDocument path="sample.pdf" />
       </View>
-      <ActionButton
+      <ThemedButton
         onPress={() => onTry()}
-        title={"Try it now"}
-        status={tryStatus}
-        pendingText={"Creating summary..."}
+        title={tryStatus === "pending" ? "Creating summary..." : "Try it now"}
+        loading={tryStatus === "pending"}
       />
     </ThemedView>
   );

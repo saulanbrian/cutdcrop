@@ -56,7 +56,7 @@ function ThemedAlert({
           <View style={styles.actionsContainer}>
             <ThemedButton
               title={primaryAction.isPending ? undefined : primaryAction.title}
-              variant={primaryAction.warning ? "danger" : "primary"}
+              variant={primaryAction.warning ? "destructive" : "primary"}
               loading={primaryAction.isPending}
               disabled={primaryAction.isPending}
               onPress={primaryAction.onDispatch}
@@ -65,7 +65,7 @@ function ThemedAlert({
             {secondaryAction && (
               <ThemedButton
                 title={secondaryAction.title}
-                variant="quiet"
+                variant="ghost"
                 onPress={secondaryAction.onDispatch}
                 style={styles.action}
               />
@@ -101,6 +101,8 @@ const styles = StyleSheet.create(theme => ({
   },
   action: {
     flex: 1,
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.sm,
   },
 }))
 

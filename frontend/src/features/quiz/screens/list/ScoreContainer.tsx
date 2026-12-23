@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialIcons } from "@expo/vector-icons";
 import { QuizListItem } from "@/src/api/types/quiz";
 import { ThemedText } from "@/src/components/ui";
 import { View } from "react-native";
@@ -22,8 +22,8 @@ export const ScoreContainer = ({ score, questionCount }: ScoreContainerProps) =>
         accessibilityLabel="Quiz not started"
         accessible
       >
-        <Ionicons
-          name="play"
+        <MaterialIcons
+          name="play-arrow"
           size={theme.size.icon.lg}
           color={theme.colors.primary}
         />

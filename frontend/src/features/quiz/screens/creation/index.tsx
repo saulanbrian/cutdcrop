@@ -1,11 +1,14 @@
 import {
+  BottomSheetFooter,
   BottomSheetModal,
   BottomSheetView,
   type BottomSheetBackdropProps,
+  type BottomSheetFooterProps,
 } from "@gorhom/bottom-sheet";
 import { useCallback } from "react";
 import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import Footer from "./Footer";
 import Header from "./Header";
 import SheetBackdrop from "./SheetBackdrop";
@@ -14,10 +17,13 @@ import { useAvailableSummaries } from "./hooks/use-available-summaries";
 import { useCreateQuiz } from "./hooks/use-create-quiz";
 import { useQuizCreationSheet } from "./hooks/use-quiz-creation-sheet";
 
-const SHEET_SNAP_POINTS = ["35%", "65%", "92%"];
+const SHEET_SNAP_POINTS = ["40%", "56%", "92%"];
 const INITIAL_SNAP_INDEX = 1;
 
 function QuizCreationScreen() {
+  const { bottom } = useSafeAreaInsets();
+  const { theme } = useUnistyles();
+  const footerInset = Math.max(bottom, theme.space.xl);
   const {
     summaries,
     selectedSummary,
@@ -45,6 +51,19 @@ function QuizCreationScreen() {
     ),
     [close],
   );
+  const renderFooter = useCallback(
+    (props: BottomSheetFooterProps) => (
+      <BottomSheetFooter {...props} bottomInset={footerInset}>
+        <Footer
+          isEmpty={summaries.length === 0}
+          disabled={!selectedSummary}
+          status={status}
+          onSubmit={generate}
+        />
+      </BottomSheetFooter>
+    ),
+    [footerInset, summaries.length, selectedSummary, status, generate],
+  );
 
   return (
     <View style={styles.host} onLayout={handleHostLayout}>
@@ -56,6 +75,7 @@ function QuizCreationScreen() {
         enablePanDownToClose
         topInset={topInset}
         backdropComponent={renderBackdrop}
+        footerComponent={renderFooter}
         handleIndicatorStyle={styles.handleIndicator}
         handleStyle={styles.handle}
         backgroundStyle={styles.sheetBackground}
@@ -71,11 +91,6 @@ function QuizCreationScreen() {
             onLoadMore={loadMore}
             onSelectSummary={(summary) => selectSummary(summary.id)}
           />
-          <Footer
-            disabled={!selectedSummary}
-            status={status}
-            onSubmit={generate}
-          />
         </BottomSheetView>
       </BottomSheetModal>
     </View>
@@ -88,8 +103,8 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: "transparent",
   },
   handle: {
-    paddingTop: theme.space.sm,
-    paddingBottom: theme.space.sm,
+    paddingTop: theme.space.xs,
+    paddingBottom: theme.space.xs,
   },
   handleIndicator: {
     width: theme.size.cardIcon,
@@ -102,7 +117,9 @@ const styles = StyleSheet.create((theme) => ({
   },
   sheetContent: {
     flex: 1,
+    gap: theme.space.lg,
     paddingHorizontal: theme.space.page,
+    paddingTop: theme.space.xs,
   },
 }));
 

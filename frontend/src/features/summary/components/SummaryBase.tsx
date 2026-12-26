@@ -1,5 +1,4 @@
 import { MaterialIcons } from "@expo/vector-icons";
-import { ReactNode } from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Summary } from "@/src/api/types/summary";
@@ -8,36 +7,32 @@ import extractMonthAndDay from "@/src/utils/extract-month-and-day";
 
 export type SummaryBaseProps = {
   summary: Summary;
-  /** Trailing control, e.g. the selection check in quiz creation. */
-  trailing?: ReactNode;
   style?: StyleProp<ViewStyle>;
   rowStyle?: StyleProp<ViewStyle>;
   pressStyle?: StyleProp<ViewStyle>;
   overlayRadius?: number;
   onPress?: () => void;
   expanded?: boolean;
+  selectable?: boolean;
   selected?: boolean;
-  radio?: boolean;
   accessibilityLabel?: string;
   haptic?: "impact" | "selection" | "none";
 };
 
 /**
  * Collapsed summary row shared by the summary list and quiz creation.
- * Status chrome, title, date, and body live here; each consumer supplies its
- * own press/expand or selection wrapper.
+ * Selectable rows replace the date with a state-aware check control.
  */
 function SummaryBase({
   summary,
-  trailing,
   style,
   rowStyle,
   pressStyle,
   overlayRadius,
   onPress,
   expanded,
-  selected,
-  radio,
+  selectable = false,
+  selected = false,
   accessibilityLabel,
   haptic = "selection",
 }: SummaryBaseProps) {
@@ -69,16 +64,35 @@ function SummaryBase({
         />
       </View>
       <View style={styles.details}>
-        <View style={styles.titleRow}>
+        <View
+          style={[styles.titleRow, selectable && styles.selectableTitleRow]}
+        >
           <ThemedText variant="titleMd" numberOfLines={1} style={styles.title}>
             {summary.title}
           </ThemedText>
-          <ThemedText
-            variant="monoMd"
-            tone={isPending ? "brand" : "secondary"}
-          >
-            {isPending ? "AI reading" : extractMonthAndDay(summary.created_at)}
-          </ThemedText>
+          {selectable ? (
+            <View
+              style={[
+                styles.selectionCheck,
+                selected && styles.selectedCheck,
+              ]}
+            >
+              {selected ? (
+                <MaterialIcons
+                  color={theme.colors.onPrimary}
+                  name="check"
+                  size={theme.size.icon.sm}
+                />
+              ) : null}
+            </View>
+          ) : (
+            <ThemedText
+              variant="monoMd"
+              tone={isPending ? "brand" : "secondary"}
+            >
+              {isPending ? "AI reading" : extractMonthAndDay(summary.created_at)}
+            </ThemedText>
+          )}
         </View>
         {isError ? (
           <>
@@ -104,7 +118,6 @@ function SummaryBase({
           </ThemedText>
         )}
       </View>
-      {trailing}
     </View>
   );
 
@@ -113,14 +126,20 @@ function SummaryBase({
   return (
     <PressableSurface
       accessibilityLabel={accessibilityLabel}
-      accessibilityRole={radio ? "radio" : "button"}
+      accessibilityRole={selectable ? "radio" : "button"}
       accessibilityState={
-        radio ? { checked: !!selected } : expanded !== undefined ? { expanded } : undefined
+        selectable ? { checked: selected } : expanded !== undefined ? { expanded } : undefined
       }
       haptic={haptic}
       onPress={onPress}
+      overlayColor={
+        selectable ? theme.colors.primaryTint : theme.colors.pressedOverlay
+      }
       overlayRadius={overlayRadius ?? theme.radius.card}
-      style={pressStyle}
+      style={[
+        pressStyle,
+        selectable && selected && styles.selectedRow,
+      ]}
     >
       {content}
     </PressableSurface>
@@ -134,6 +153,23 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space.sm,
     paddingVertical: theme.space.lg,
     paddingHorizontal: theme.space.xs,
+  },
+  selectedRow: {
+    backgroundColor: theme.colors.primaryTint,
+  },
+  selectionCheck: {
+    width: theme.size.icon.lg,
+    height: theme.size.icon.lg,
+    borderRadius: theme.radius.full,
+    borderColor: theme.colors.outlineVariant,
+    borderWidth: theme.border.outline,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  selectedCheck: {
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
   iconTile: {
     width: theme.size.cardIcon,
@@ -158,6 +194,9 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "baseline",
     gap: theme.space.sm,
+  },
+  selectableTitleRow: {
+    alignItems: "center",
   },
   title: {
     flex: 1,

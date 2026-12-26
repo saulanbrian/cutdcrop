@@ -1,6 +1,6 @@
 import { MaterialIcons } from "@expo/vector-icons";
-import { useUnistyles } from "react-native-unistyles";
-import ThemedButton from "./ThemedButton";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import PressableSurface from "./PressableSurface";
 
 export type FloatingActionButtonProps = {
   /** Accessible name — the button renders icon-only. */
@@ -9,6 +9,7 @@ export type FloatingActionButtonProps = {
   icon?: keyof typeof MaterialIcons.glyphMap;
 };
 
+/** Round primary create action; keeps its icon centered without font-padding clipping. */
 function FloatingActionButton({
   label,
   onPress,
@@ -17,25 +18,39 @@ function FloatingActionButton({
   const { theme } = useUnistyles();
 
   return (
-    <ThemedButton
+    <PressableSurface
       accessibilityLabel={label}
-      variant="primary"
+      accessibilityRole="button"
+      haptic="impact"
+      overlayColor={theme.colors.primaryContainer}
+      overlayRadius={theme.radius.full}
       onPress={onPress}
-      style={{
-        width: theme.size.action,
-        height: theme.size.action,
-        padding: 0,
-        borderRadius: theme.radius.full,
-      }}
-      icon={
-        <MaterialIcons
-          name={icon}
-          size={theme.size.icon.lg}
-          color={theme.colors.onPrimary}
-        />
-      }
-    />
+      style={styles.button}
+    >
+      <MaterialIcons
+        name={icon}
+        size={theme.size.icon.lg}
+        color={theme.colors.onPrimary}
+        includeFontPadding={false}
+        style={styles.icon}
+      />
+    </PressableSurface>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  button: {
+    width: theme.size.action,
+    height: theme.size.action,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  icon: {
+    lineHeight: theme.size.icon.lg,
+    textAlignVertical: "center",
+  },
+}));
 
 export default FloatingActionButton;

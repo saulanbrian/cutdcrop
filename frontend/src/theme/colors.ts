@@ -51,6 +51,7 @@ type Palette = {
   focusRing: string;
   errorContainerSoft: string;
   primarySoft: string;
+  primaryTint: string;
 }
 
 export const colors: Palette = {
@@ -105,5 +106,6 @@ export const colors: Palette = {
   disabledOverlay: 'rgba(120,120,128,0.12)',
   errorContainerSoft: '#FFDAD666',
   primarySoft: '#4333711A',
+  primaryTint: '#4333710D',
   focusRing: 'rgba(67,51,113,0.35)',
 }

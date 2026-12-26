@@ -1,4 +1,4 @@
-import { ThemedButton, ThemedText } from "@/src/components/ui";
+import { PressableSurface, ThemedText } from "@/src/components/ui";
 import { MaterialIcons } from "@expo/vector-icons";
 import { View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
@@ -13,26 +13,26 @@ function Header({ onClose }: HeaderProps) {
   return (
     <View style={styles.header}>
       <View style={styles.headerCopy}>
-        <ThemedText variant="headline">Generate AI quiz</ThemedText>
-        <ThemedText variant="caption" tone="secondary">
+        <ThemedText variant="headlineMd">Generate AI quiz</ThemedText>
+        <ThemedText variant="bodySm" tone="secondary">
           Pick a ready summary to turn into a quiz.
         </ThemedText>
       </View>
-      <ThemedButton
+      <PressableSurface
         accessibilityLabel="Close"
-        variant="icon"
+        accessibilityRole="button"
         haptic="none"
-        overlayColor={theme.colors.surfaceContainerLow}
+        overlayColor={theme.colors.surfaceContainerHigh}
+        overlayRadius={theme.radius.full}
         onPress={onClose}
         style={styles.closeButton}
-        icon={
-          <MaterialIcons
-            color={theme.colors.onSurfaceVariant}
-            name="close"
-            size={theme.size.icon.md}
-          />
-        }
-      />
+      >
+        <MaterialIcons
+          color={theme.colors.onSurfaceVariant}
+          name="close"
+          size={theme.size.icon.md}
+        />
+      </PressableSurface>
     </View>
   );
 }
@@ -53,6 +53,7 @@ const styles = StyleSheet.create((theme) => ({
     width: theme.size.control.sm,
     height: theme.size.control.sm,
     borderRadius: theme.radius.full,
+    borderWidth: 0,
     backgroundColor: theme.colors.surfaceContainerLow,
     alignItems: "center",
     justifyContent: "center",

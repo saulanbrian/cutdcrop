@@ -7,11 +7,14 @@ import {
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { LogBox } from "react-native";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "@/src/toast-config";
 import { useSession } from "@/src/api/hooks/auth/use-session";
 import { useSummaryRealtimeSync } from "@/src/api/cache/summary";
 import { useQuizRealtimeSync } from "@/src/api/cache/quiz";
+
+LogBox.ignoreLogs(["Dependencies should only be used on the web"]);
 
 const queryClient = new QueryClient();
 

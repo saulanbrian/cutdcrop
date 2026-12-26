@@ -24,6 +24,8 @@ function GenerateButton({
           color={theme.colors.onPrimary}
           name="auto-awesome"
           size={theme.size.icon.md}
+          includeFontPadding={false}
+          style={{ lineHeight: theme.size.icon.md, textAlignVertical: "center" }}
         />
       }
       title="Generate Quiz"

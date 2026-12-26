@@ -1,9 +1,8 @@
 import { Summary } from "@/src/api/types/summary";
-import { ThemedButton, ThemedText } from "@/src/components/ui";
+import { ThemedText } from "@/src/components/ui";
 import { SummaryBase } from "@/src/features/summary";
 import { BottomSheetFlatList } from "@gorhom/bottom-sheet";
 import { MaterialIcons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 
@@ -24,7 +23,6 @@ function SummaryPicker({
   onLoadMore,
   onSelectSummary,
 }: SummaryPickerProps) {
-  const router = useRouter();
   const { theme } = useUnistyles();
 
   return (
@@ -57,18 +55,6 @@ function SummaryPicker({
             Summarize a PDF or study note first, then come back here to generate
             a quiz.
           </ThemedText>
-          <ThemedButton
-            variant="with-icon"
-            icon={
-              <MaterialIcons
-                name="menu-book"
-                size={theme.size.icon.md}
-                color={theme.colors.onPrimary}
-              />
-            }
-            title="Go to Summaries"
-            onPress={() => router.dismissTo("/summary")}
-          />
         </View>
       }
       ListFooterComponent={
@@ -95,36 +81,15 @@ type SummaryOptionProps = {
 };
 
 function SummaryOption({ selected, summary, onPress }: SummaryOptionProps) {
-  const { theme } = useUnistyles();
-
   return (
     <SummaryBase
       summary={summary}
-      radio
+      selectable
       selected={selected}
       accessibilityLabel={`${summary.title}, ready for a quiz`}
       haptic="selection"
       onPress={onPress}
-      overlayRadius={theme.radius.md}
-      pressStyle={[styles.option, selected && styles.selectedOption]}
-      style={styles.optionBase}
-      rowStyle={styles.optionRow}
-      trailing={
-        <View
-          style={[
-            styles.check,
-            selected ? styles.selectedCheck : styles.unselectedCheck,
-          ]}
-        >
-          {selected ? (
-            <MaterialIcons
-              color={theme.colors.onPrimary}
-              name="check"
-              size={theme.size.icon.sm}
-            />
-          ) : null}
-        </View>
-      }
+      style={styles.optionRow}
     />
   );
 }
@@ -143,7 +108,7 @@ const styles = StyleSheet.create((theme) => ({
   emptyIcon: {
     alignItems: "center",
     backgroundColor: theme.colors.surfaceVariant,
-    borderRadius: theme.radius.tile,
+    borderRadius: theme.radius.sm,
     height: theme.size.control.md,
     justifyContent: "center",
     width: theme.size.control.md,
@@ -152,35 +117,13 @@ const styles = StyleSheet.create((theme) => ({
     maxWidth: 240,
     textAlign: "center",
   },
-  option: {
-    borderRadius: theme.radius.md,
-  },
-  selectedOption: {
-    backgroundColor: theme.colors.primarySoft,
-  },
-  optionBase: {
-    flex: 1,
-  },
   optionRow: {
     alignItems: "center",
-  },
-  check: {
-    alignItems: "center",
-    borderRadius: theme.radius.full,
-    height: theme.size.icon.lg,
-    justifyContent: "center",
-    width: theme.size.icon.lg,
-  },
-  selectedCheck: {
-    backgroundColor: theme.colors.primary,
-  },
-  unselectedCheck: {
-    borderColor: theme.colors.outlineVariant,
-    borderWidth: theme.border.outline,
+    paddingHorizontal: theme.space.sm,
   },
   divider: {
-    backgroundColor: theme.colors.outlineVariant,
-    height: theme.border.hairline,
+    backgroundColor: theme.colors.outline,
+    height: theme.border.thin,
   },
 }));
 

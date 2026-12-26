@@ -14,13 +14,12 @@ export function useAvailableSummaries() {
     [data],
   );
 
-  const [selectedId, setSelectedId] = useState<string | undefined>(
-    () => summaries[0]?.id,
+  const [selectedId, setSelectedId] = useState<string | undefined>();
+  // Keep the selection empty until the user chooses a summary. If a selected
+  // summary disappears from the current list, the quiz action becomes disabled.
+  const selectedSummary = summaries.find(
+    (summary) => summary.id === selectedId,
   );
-  // Derive from the current list so a summary removed by a cache update falls
-  // back to the first available one instead of leaving the selection blank.
-  const selectedSummary =
-    summaries.find((summary) => summary.id === selectedId) ?? summaries[0];
 
   const selectSummary = useCallback((id: string) => setSelectedId(id), []);
 

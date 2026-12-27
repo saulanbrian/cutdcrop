@@ -89,6 +89,7 @@ function SummaryOption({ selected, summary, onPress }: SummaryOptionProps) {
       accessibilityLabel={`${summary.title}, ready for a quiz`}
       haptic="selection"
       onPress={onPress}
+      pressStyle={styles.optionPress}
       style={styles.optionRow}
     />
   );
@@ -116,6 +117,9 @@ const styles = StyleSheet.create((theme) => ({
   emptyHint: {
     maxWidth: 240,
     textAlign: "center",
+  },
+  optionPress: {
+    borderRadius: theme.radius.card,
   },
   optionRow: {
     alignItems: "center",

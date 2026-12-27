@@ -1,12 +1,8 @@
 import { FormSection } from "@/src/components/ui";
-import {
-  CreationCover,
-  CreationDocument,
-} from "../hooks/use-summary-creation-form";
-import { ReactNode } from "react";
+import { CreationDocument } from "../hooks/use-summary-creation-form";
+import { MutationStatus } from "@tanstack/react-query";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import CoverInput from "./CoverInput";
 import DescriptionInput from "./DescriptionInput";
 import DocumentInput from "./DocumentInput";
 import TitleInput from "./TitleInput";
@@ -14,46 +10,51 @@ import TitleInput from "./TitleInput";
 type FormProps = {
   title: string;
   description: string;
-  cover: CreationCover | null;
   document: CreationDocument | null;
-  /** Quiet action under the PDF picker, owned by the screen. */
-  pdfFooter?: ReactNode;
+  onTrySample: () => void;
+  sampleStatus: MutationStatus;
+  onPreviewDocument: (document: CreationDocument) => void;
   onTitleChange: (title: string) => void;
   onDescriptionChange: (description: string) => void;
-  onCoverChange: (cover: CreationCover | null) => void;
   onDocumentChange: (document: CreationDocument | null) => void;
 };
 
 function Form({
   title,
   description,
-  cover,
   document,
-  pdfFooter,
+  onTrySample,
+  sampleStatus,
+  onPreviewDocument,
   onTitleChange,
   onDescriptionChange,
-  onCoverChange,
   onDocumentChange,
 }: FormProps) {
   return (
     <View style={styles.container}>
+      <FormSection label="Source PDF">
+        <View style={styles.source}>
+          <DocumentInput
+            document={document}
+            onChange={onDocumentChange}
+            onTrySample={onTrySample}
+            sampleStatus={sampleStatus}
+            onPreview={onPreviewDocument}
+          />
+        </View>
+      </FormSection>
+
       <View style={styles.details}>
-        <CoverInput cover={cover} onChange={onCoverChange} />
-        <View style={styles.fields}>
+        <View style={styles.field}>
           <TitleInput value={title} onChange={onTitleChange} />
-          <View style={styles.rule} />
+        </View>
+        <View style={styles.field}>
           <DescriptionInput
             value={description}
             onChange={onDescriptionChange}
           />
         </View>
       </View>
-      <FormSection label="Source PDF">
-        <View style={styles.source}>
-          <DocumentInput document={document} onChange={onDocumentChange} />
-          {pdfFooter}
-        </View>
-      </FormSection>
     </View>
   );
 }
@@ -63,20 +64,13 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space.md,
   },
   details: {
-    alignItems: "flex-start",
-    flexDirection: "row",
     gap: theme.space.lg,
   },
-  fields: {
-    flex: 1,
-    gap: theme.space.sm,
+  field: {
+    width: "100%",
   },
   source: {
     gap: theme.space.sm,
-  },
-  rule: {
-    backgroundColor: theme.colors.outlineVariant,
-    height: theme.border.hairline,
   },
 }));
 

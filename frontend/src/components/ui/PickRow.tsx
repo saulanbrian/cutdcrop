@@ -16,10 +16,11 @@ export type PickRowProps = {
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  footer?: ReactNode;
 };
 
 /**
- * A full-width control that adds or picks something: a file, a cover, a summary.
+ * A full-width control that adds or picks something: a file or a summary.
  * `row` reads as a filled item, `slot` reads as an empty target.
  */
 function PickRow({
@@ -32,6 +33,7 @@ function PickRow({
   disabled,
   accessibilityLabel,
   style,
+  footer,
 }: PickRowProps) {
 
   const { theme } = useUnistyles()
@@ -63,6 +65,7 @@ function PickRow({
           ) : null}
         </View>
         {!slot ? trailing : null}
+        {slot ? footer : null}
       </View>
     </PressableSurface>
   )

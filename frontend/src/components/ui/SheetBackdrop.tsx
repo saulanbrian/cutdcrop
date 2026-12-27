@@ -13,7 +13,7 @@ type SheetBackdropProps = {
   onDismiss: () => void;
 };
 
-/** Custom backdrop keeps the blur/scrim fade independent of @gorhom/bottom-sheet's web-only backdrop deps. */
+/** Custom backdrop keeps the blur/scrim fade independent of @gorhom/bottom-sheet's backdrop deps. */
 function SheetBackdrop({ animatedIndex, onDismiss }: SheetBackdropProps) {
   const opacity = useAnimatedStyle(() => ({
     opacity: interpolate(

@@ -9,9 +9,10 @@ import Toast from "react-native-toast-message";
 type UseCreateQuizArgs = {
   summary?: Summary;
   onCreated: () => void;
+  onClose: () => void;
 };
 
-export function useCreateQuiz({ summary, onCreated }: UseCreateQuizArgs) {
+export function useCreateQuiz({ summary, onCreated, onClose }: UseCreateQuizArgs) {
   const quizCache = useQuizCache();
 
   const { status, mutate } = useMutation<QuizListItem>({
@@ -37,6 +38,7 @@ export function useCreateQuiz({ summary, onCreated }: UseCreateQuizArgs) {
         text1: "Couldn't generate quiz",
         text2: e.message,
       });
+      onClose();
     },
     onSuccess: (quiz) => {
       quizCache.insert(quiz);

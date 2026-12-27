@@ -1,29 +1,11 @@
 import { supabase } from "@/supabase/client";
 import { getUserIdAsync } from "@/src/api/services/auth";
 
-export type UploadCoverProps = {
-  cover: ArrayBuffer;
-  coverName: string;
-  summaryTitle: string;
-}
-
-export async function uploadCover({
-  cover,
-  coverName,
-  summaryTitle
-}: UploadCoverProps) {
-
-  const userId = await getUserIdAsync()
-  const formattedSummaryTitle = summaryTitle.split(' ').join('-').toLowerCase()
-  const path = `${userId}/${formattedSummaryTitle}/cover/${coverName}`
-
-  const { data, error } = await supabase.storage
-    .from('summary_bucket')
-    .upload(path, cover, {
-      contentType: 'image/jpeg'
-    })
-
-  return { data, error, uri: path }
+export function getDocumentPublicUrl(path: string) {
+  return supabase.storage
+    .from("summary_bucket")
+    .getPublicUrl(path)
+    .data.publicUrl;
 }
 
 export async function uploadDocument({

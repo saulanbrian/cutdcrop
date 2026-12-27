@@ -5,13 +5,13 @@ import {
   type BottomSheetBackdropProps,
   type BottomSheetFooterProps,
 } from "@gorhom/bottom-sheet";
+import { SheetBackdrop } from "@/src/components/ui";
 import { useCallback } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import Footer from "./Footer";
 import Header from "./Header";
-import SheetBackdrop from "./SheetBackdrop";
 import SummaryPicker from "./SummaryPicker";
 import { useAvailableSummaries } from "./hooks/use-available-summaries";
 import { useCreateQuiz } from "./hooks/use-create-quiz";
@@ -24,6 +24,7 @@ function QuizCreationScreen() {
   const { bottom } = useSafeAreaInsets();
   const { theme } = useUnistyles();
   const footerInset = Math.max(bottom, theme.space.xl);
+
   const {
     summaries,
     selectedSummary,
@@ -33,6 +34,7 @@ function QuizCreationScreen() {
     isFetchingNextPage,
     loadMore,
   } = useAvailableSummaries();
+
   const {
     sheetRef,
     topInset,
@@ -41,16 +43,20 @@ function QuizCreationScreen() {
     handleDismiss,
     handleCreated,
   } = useQuizCreationSheet();
+
   const { status, generate } = useCreateQuiz({
     summary: selectedSummary,
     onCreated: handleCreated,
+    onClose: close,
   });
+
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
       <SheetBackdrop animatedIndex={props.animatedIndex} onDismiss={close} />
     ),
     [close],
   );
+
   const renderFooter = useCallback(
     (props: BottomSheetFooterProps) => (
       <BottomSheetFooter {...props} bottomInset={footerInset}>

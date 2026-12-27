@@ -1,15 +1,14 @@
 import { insertSummary } from "@/src/api/services/summary";
-import { uploadCover, uploadDocument } from "@/src/api/storage/summary-bucket";
+import { uploadDocument } from "@/src/api/storage/summary-bucket";
 import { Summary } from "@/src/api/types/summary";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback } from "react";
 import Toast from "react-native-toast-message";
-import { CreationCover, CreationDocument } from "./use-summary-creation-form";
+import { CreationDocument } from "./use-summary-creation-form";
 
 type UseSubmitSummaryArgs = {
   title: string;
   description: string;
-  cover: CreationCover | null;
   document: CreationDocument | null;
   onSummaryCreated: (summary: Summary) => void;
 };
@@ -17,7 +16,6 @@ type UseSubmitSummaryArgs = {
 export function useSubmitSummary({
   title,
   description,
-  cover,
   document,
   onSummaryCreated,
 }: UseSubmitSummaryArgs) {
@@ -39,24 +37,10 @@ export function useSubmitSummary({
         );
       }
 
-      let coverUrl: string | null = null;
-
-      if (cover?.file && cover?.fileName) {
-        const { uri } = await uploadCover({
-          cover: cover.file,
-          coverName: cover.fileName,
-          summaryTitle: title,
-        });
-        coverUrl = uri;
-      }
-      //can ignore error because cover_url is an optional field
-      //and it will be editable in case upload doesnt work
-
       const data = await insertSummary({
         title,
         description: description.trim() === "" ? null : description,
         document_url: documentUrl,
-        cover_url: coverUrl,
       });
 
       return data;

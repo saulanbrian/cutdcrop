@@ -3,8 +3,6 @@ export const size = {
   control: { sm: 36, md: 48, lg: 56 },
   dot: { sm: 6, md: 8 },
   hit: 44,
-  /** Cover poster beside the title, 3:4. */
-  poster: 72,
   tile: 72,
   /** Icon tile on a list row or failed card. */
   cardIcon: 40,

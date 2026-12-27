@@ -14,5 +14,4 @@ export type Summary = SummaryRow & {
 /** The fields the creation flow writes on a new summary row. */
 export type InsertSummaryFields = Pick<Summary, "description" | "title"> & {
   document_url: string;
-  cover_url: string | null;
 }

@@ -31,5 +31,6 @@ export type { StatusBadgeTone } from "./StatusBadge";
 export { default as FilterChips } from "./FilterChips";
 export type { FilterChipOption } from "./FilterChips";
 export { default as ListHeader } from "./ListHeader";
+export { default as SheetBackdrop } from "./SheetBackdrop";
 export type { ThemedTextProps, ThemedTextTone } from "./ThemedText";
 export type { ThemedSurface, ThemedViewProps } from "./ThemedView";
